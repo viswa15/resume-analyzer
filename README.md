@@ -3,111 +3,165 @@
 ![React](https://img.shields.io/badge/Frontend-TanStack%20Start-61DAFB?logo=react&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Backend-Node.js-339933?logo=node.js&logoColor=white)
 ![Express](https://img.shields.io/badge/Framework-Express.js-000000?logo=express&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-336791?logo=postgresql&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/Database-Neon%20Postgres-336791?logo=postgresql&logoColor=white)
 ![Google Gemini](https://img.shields.io/badge/AI-Google%20Gemini-4285F4?logo=google&logoColor=white)
 ![Tests](https://img.shields.io/badge/Tests-Jest%20%2B%20Supertest-15c213?logo=jest&logoColor=white)
 
-A full-stack, AI-powered resume analysis platform. Users upload a PDF resume and get structured
-data extraction, a 1-10 rating, and actionable feedback - plus three AI features built on top of
-that analysis: **JD matching with an ATS score**, a **chat interface grounded in the resume**, and
-an **AI bullet-point rewriter**. Every account only ever sees its own resumes.
+**An end-to-end job-search workspace built around your resume.** Upload a PDF once and
+DeepKlarity turns it into a structured profile, rates it, and then helps with every step after
+that: checking it against a job description, tailoring it, writing the cover letter, finding live
+openings that fit your experience, and tracking the applications you send.
+
+🌐 **Live app:** https://resume-analyzer-liard-nine.vercel.app
+🧪 **Interactive API docs (Swagger):** https://resume-analyzer-7lfr.onrender.com/api/docs
+
+> The API runs on Render's free tier. A scheduled GitHub Action keeps it warm, but if it has been
+> idle, the first request can take up to a minute.
 
 ---
 
-## ✨ Features
+## ✨ What you can do
 
-- **AI-Powered Analysis** - Google Gemini extracts structured data (contact info, skills,
-  experience, projects) from a PDF resume and rates it 1-10 with concrete improvement feedback.
-- **JD Match & ATS Score** - paste a job description against any stored resume and get a match
-  score, matched/missing keywords, ATS-formatting red flags, and a recommendation.
-- **Chat With Your Resume** - ask free-form questions about a candidate; answers stream in token by
-  token over Server-Sent Events (with a Stop button), grounded only in that resume's text, and the
-  conversation is persisted per resume.
-- **Tailored Resume + PDF Export** - one Gemini call rewrites a resume for a pasted job description
-  using only facts already in it (contact details, employers and dates are restored from the stored
-  resume, never trusted from the model), shows before/after ATS and keyword scores, and exports an
-  ATS-friendly single-column PDF rendered locally with `pdfkit`.
-- **Rule-Based ATS Checker** - instant checks on contact info, section headings, length, action
-  verbs, quantified bullets, passive phrasing and layout, plus keyword coverage against a pasted job
-  description. Zero LLM calls, so it never spends Gemini quota.
-- **Insights Dashboard** - resume rating and JD-match score trends, the skills you are most often
-  missing, and an application funnel with response/interview/offer rates (Recharts, no extra AI calls).
-- **AI Bullet-Point Rewriter** - one click on any work-experience bullet returns a stronger,
+### 1. Understand your resume
+- **AI analysis on upload.** Gemini extracts contact details, summary, work experience,
+  education, technical and soft skills, projects and certifications into structured data, then
+  rates the resume 1-10 with specific improvement areas and upskilling suggestions. The PDF is
+  parsed and analyzed **once**; everything after reuses the stored result.
+- **Chat with your resume.** Ask anything ("Is this ready for a senior role?", "What's my
+  weakest section?"). Answers stream in word by word, can be stopped mid-answer, are grounded
+  only in that resume's text, and the conversation is saved per resume.
+- **Rule-based ATS checker.** Instant checks for contact info, section headings, length, action
+  verbs, quantified bullets, passive phrasing and layout, plus keyword coverage against a pasted
+  job description. **No AI calls**, so it's free to run as often as you like.
+
+### 2. Target a specific job
+- **JD match score.** Paste a job description to get a match score, matched and missing
+  keywords, ATS formatting red flags and a recommendation. Every match is saved, so you can see
+  your scores trend over time.
+- **Tailored resume + PDF export.** One AI call rewrites the resume for a job description using
+  only facts already in it. Contact details, employers and dates are restored from the stored
+  resume rather than trusted from the model, so nothing can be invented. A before/after view
+  shows the ATS and keyword score change, and you can export an ATS-friendly single-column PDF.
+- **Bullet-point rewriter.** One click on any experience bullet returns a stronger,
   metric-driven rewrite plus alternative phrasings.
-- **Live Job Matching** - pulls current openings from Adzuna and ranks them against a resume's
-  skills, with a one-click "track application" action.
-- **AI Cover Letter Generator** - drafts a tailored cover letter from a pasted job description,
-  grounded only in that resume's actual experience.
-- **Application Tracker** - a lightweight CRM for the job search: save roles, move them through
-  saved/applied/interviewing/offer/rejected, and keep notes per application.
-- **Curated Learning Roadmaps** - original, hand-written roadmaps across five career tracks,
-  cross-referenced against a candidate's latest resume to show which steps are already covered.
-- **Accounts & Ownership** - JWT-based signup/login; every resume, chat, and rewrite is scoped to
-  its owner. Nobody sees anyone else's uploads.
-- **Searchable, Paginated History** - filter by file name, candidate name, or email; browse
-  results a page at a time instead of loading the whole table.
-- **Hardened API** - Zod input validation, per-route rate limiting, Helmet security headers,
-  structured (Winston) logging, and a centralized error handler.
-- **Versioned DB migrations** - schema changes ship as ordered, idempotent SQL files instead of
-  manual `CREATE TABLE` steps in a README.
-- **Tested** - Jest + Supertest on the API (mocked DB/Gemini); GitHub Actions CI also type-checks
-  and builds the frontend on every push/PR.
+- **Cover letter generator.** Drafts a cover letter for a pasted job description, grounded in
+  your actual experience.
+
+### 3. Find and track jobs
+- **Live job search.** Pulls current openings from [Adzuna](https://developer.adzuna.com/) with
+  filters for location, posting age, salary range and employment type.
+- **Ranked for you, not just listed.** Results are ranked first by **experience fit** (your
+  total years against what each posting asks for: good fit → not stated → overqualified →
+  underqualified), then by **skill overlap**, with the matched and missing skills shown for each
+  role. Ranking runs locally, so browsing jobs never spends AI quota. You can also search
+  without picking a resume (for example, on behalf of a friend); results are then sorted newest
+  first.
+- **Application tracker.** Save a role in one click from the job results and move it through
+  saved → applied → interviewing → offer / rejected, with notes on each.
+
+### 4. See the bigger picture
+- **Insights dashboard.** Resume-rating and match-score trends, the skills you're most often
+  missing, and an application funnel with response, interview and offer rates.
+- **Learning roadmaps.** Hand-written learning paths for five tracks (frontend, backend,
+  data/ML, DevOps and product), checked against your latest resume to show which steps you've
+  already covered.
+- **History.** Every analyzed resume, searchable by file name, candidate name or email, with
+  pagination.
+
+### Built properly underneath
+- **Accounts and ownership.** JWT sign-up and login; every resume, chat, match and application
+  belongs to its owner and is invisible to everyone else.
+- **Hardened API.** Zod validation on every input, per-route rate limits, Helmet security
+  headers, CORS locked to the frontend, structured Winston logging and one central error handler.
+- **Resilient AI layer.** A configurable chain of Gemini models with automatic fallback, a
+  client-side requests-per-minute limiter and smart retries (see
+  [How AI usage works](#-how-ai-usage-works)).
+- **Versioned migrations.** Ordered, idempotent SQL files applied automatically on every deploy.
+- **Tested.** Jest + Supertest on the API with the database and Gemini mocked. CI type-checks and
+  builds the frontend on every push and pull request.
+
+---
+
+## 🤖 How AI usage works
+
+Only the features that genuinely need a language model call Gemini, and each one makes **a
+single request** per action:
+
+| Feature | AI calls | When |
+|---|:---:|---|
+| Resume analysis | 1 | once per upload |
+| Chat | 1 | per question (the prompt includes the resume and recent conversation) |
+| JD match score | 1 | per match |
+| Tailored resume | 1 | per tailoring run; the PDF export is generated locally |
+| Bullet rewriter | 1 | per bullet |
+| Cover letter | 1 | per letter |
+| ATS checker, job search ranking, insights, roadmaps, history, tracker | **0** | never |
+
+Job search makes **one Adzuna request per search** (20 results) and no AI calls.
+
+**Quota handling** (`backend/utils/geminiClient.js`):
+- `GEMINI_MODEL` is a comma-separated list of models tried in order. If one is withdrawn, has
+  used up its daily quota, or keeps failing, the request moves on to the next model.
+- A built-in limiter caps each model at `GEMINI_RPM_LIMIT` requests per minute (default 5), so
+  bursts queue briefly instead of failing.
+- A per-minute rate-limit error is retried once after the delay Google asks for. A daily-quota
+  error marks that model as exhausted until the reset at midnight Pacific time.
+- API rate limits per IP address (for example, 60 AI requests per 15 minutes) stop any single
+  client from draining the shared quota.
 
 ---
 
 ## 🛠️ Technology Stack
 
-| Layer      | Stack                                                                                     |
-|------------|--------------------------------------------------------------------------------------------|
+| Layer      | Stack |
+|------------|-------|
 | Frontend   | React 19, TanStack Start + Router + Query, Tailwind CSS 4, shadcn/ui (Radix), Recharts, Vite |
-| Backend    | Node.js, Express 5, JWT auth (`jsonwebtoken` + `bcryptjs`), Zod, Winston, Jest + Supertest  |
-| Database   | PostgreSQL, hand-rolled versioned SQL migrations (`backend/db/migrate.js`)                  |
-| AI         | Google Gemini (`@google/generative-ai`) - extraction, JD matching, chat, bullet rewriting   |
-| File I/O   | `multer` (backend upload handling), `pdf-parse` (PDF text extraction)                       |
-| Docs       | OpenAPI 3 spec served via Swagger UI at `/api/docs`                                         |
-| Hosting    | Vercel (frontend), Render (API + Postgres), GitHub Actions CI (test, typecheck, build)     |
+| Backend    | Node.js, Express 5, JWT auth (`jsonwebtoken` + `bcryptjs`), Zod, Winston, Helmet |
+| Database   | PostgreSQL on [Neon](https://neon.com), with versioned SQL migrations (`backend/db/migrate.js`) |
+| AI         | Google Gemini (`@google/generative-ai`) with a multi-model fallback chain |
+| Jobs data  | Adzuna Jobs API |
+| Files      | `multer` (uploads), `pdf-parse` (text extraction), `pdfkit` (tailored-resume PDF export) |
+| Docs       | OpenAPI 3 spec served by Swagger UI at `/api/docs` |
+| Testing    | Jest + Supertest (backend), TypeScript type-check + production build (frontend) |
+| Hosting    | Vercel (frontend), Render (API), Neon (Postgres), GitHub Actions (CI + keep-awake ping) |
 
 ---
 
 ## 🏛️ Architecture
 
 ```
-Browser (TanStack Start app, SSR)
-   │  JWT in Authorization header
+Browser ── TanStack Start app on Vercel (SSR)
+   │  JWT in the Authorization header
    ▼
-Express API (Helmet, rate limiting, Zod validation)
+Express API on Render ── Helmet · CORS · rate limits · Zod validation
    │
-   ├── Auth routes  ──────────────► Postgres: users
-   │
-   └── Resume routes (auth-gated) ─► Postgres: resumes, chat_messages
-            │
-            └── Gemini services: analysis · JD match · chat · bullet rewrite
+   ├── /api/auth ─────────────► users
+   ├── /api/resumes ──────────► resumes · chat_messages · match_history
+   │      ├── Gemini: analysis · chat · JD match · tailor · rewrite · cover letter
+   │      └── local:  ATS checker · PDF export
+   ├── /api/jobs ─────────────► Adzuna API, ranked locally (experience fit → skill overlap)
+   ├── /api/applications ─────► applications
+   └── /api/insights ─────────► aggregates over the tables above
+                                      │
+                              Neon Postgres (all tables)
 ```
-
-A resume is parsed once on upload (`pdf-parse`), analyzed once by Gemini, and the extracted text
-is stored alongside the structured analysis - so JD matching and chat don't need to re-parse the
-PDF on every request.
 
 ---
 
 ## 🚀 Getting Started
 
-**Prerequisites:** Node.js 20+ (22 for the frontend), npm, a running PostgreSQL instance
-(local or hosted).
+**Prerequisites:** Node.js 20+ (22 for the frontend), npm, and a PostgreSQL database (local, or
+a free [Neon](https://neon.com) project).
 
 ### 1. Backend
 
 ```bash
 cd backend
 npm install
-cp .env.example .env      # fill in DB_*, JWT_SECRET, GOOGLE_API_KEY
-npm run migrate           # creates/updates all tables
-npm run dev                # http://localhost:3001, auto-reloads
+cp .env.example .env      # fill in the DB connection, JWT_SECRET and GOOGLE_API_KEY
+npm run migrate           # creates or updates all tables (safe to re-run)
+npm run dev               # http://localhost:3001, auto-reloads
 ```
-
-The migration runner (`backend/db/migrate.js`) creates the database schema for you - there's no
-manual SQL to paste into `psql` anymore. It's idempotent, so it's safe to re-run after pulling new
-migration files.
 
 ### 2. Frontend
 
@@ -115,22 +169,23 @@ migration files.
 cd frontend
 npm install
 cp .env.example .env      # set VITE_API_BASE_URL if the backend isn't on localhost:3001
-npm run dev                 # http://localhost:8080
+npm run dev               # http://localhost:8080
 ```
 
-### Running the test suites
+### Tests
 
 ```bash
-cd backend && npm test                         # Jest + Supertest, DB and Gemini calls are mocked
+cd backend && npm test                         # Jest + Supertest; DB and Gemini are mocked
 cd frontend && npm run typecheck && npm run build
 ```
 
-These also run automatically on every push/PR via `.github/workflows/ci.yml`.
+Both run automatically on every push and pull request (`.github/workflows/ci.yml`).
 
 ### API docs
 
-With the backend running, open `http://localhost:3001/api/docs` for an interactive Swagger UI
-generated from `backend/openapi.yaml`.
+Open `http://localhost:3001/api/docs` locally, or the [live Swagger UI](https://resume-analyzer-7lfr.onrender.com/api/docs).
+To call protected endpoints: run **POST /auth/login** (or `/auth/register`), copy the `token`
+from the response, click **Authorize** and paste it in.
 
 ---
 
@@ -138,29 +193,29 @@ generated from `backend/openapi.yaml`.
 
 ### `backend/.env`
 
-| Variable          | Required        | Notes                                                             |
-|--------------------|:---------------:|---------------------------------------------------------------------|
-| `PORT`             | no (3001)       | API port                                                            |
-| `NODE_ENV`         | no              | `development` \| `production` \| `test`                             |
-| `DB_USER` / `DB_HOST` / `DB_DATABASE` / `DB_PASSWORD` / `DB_PORT` | yes (unless `DATABASE_URL` set) | Local/dev Postgres connection |
-| `DATABASE_URL`     | prod only       | Overrides the `DB_*` vars, e.g. on Render                            |
-| `DB_SSL`           | no (`false`)    | Set `true` for managed Postgres that requires SSL                    |
-| `JWT_SECRET`       | **yes**         | Long random string signing auth tokens                               |
-| `JWT_EXPIRES_IN`   | no (`7d`)       | Token lifetime                                                       |
-| `GOOGLE_API_KEY`   | **yes**         | Your Gemini API key                                                  |
-| `GEMINI_MODEL`     | no              | Comma-separated fallback chain, tried in order (e.g. `gemini-3.6-flash,gemini-flash-latest,gemini-flash-lite-latest`); defaults to `gemini-flash-latest` alone. A withdrawn/invalid model, an exhausted daily quota, or repeated transient failures falls forward to the next one automatically.    |
-| `ADZUNA_APP_ID`    | no              | App ID from https://developer.adzuna.com/ - job matching returns a friendly 503 if unset |
-| `ADZUNA_APP_KEY`   | no              | App key from the same Adzuna registration                            |
-| `ADZUNA_COUNTRY`   | no (`in`)       | Adzuna country code to search (e.g. `in`, `us`, `gb`)                 |
-| `CORS_ORIGIN`      | no (any)        | Comma-separated frontend origins allowed to call the API, e.g. your Vercel URL |
-| `LOG_LEVEL`        | no (`info`)     | Winston log level                                                    |
+| Variable | Required | Notes |
+|---|:---:|---|
+| `PORT` | no (3001) | API port |
+| `NODE_ENV` | prod: **yes** | `production` turns on the startup check that `DATABASE_URL` and `GOOGLE_API_KEY` are set |
+| `DATABASE_URL` | prod: **yes** | Postgres connection string. Takes priority over the `DB_*` variables. For Neon, use the **pooled** string |
+| `DB_USER` / `DB_HOST` / `DB_DATABASE` / `DB_PASSWORD` / `DB_PORT` | if no `DATABASE_URL` | Separate fields for a local Postgres |
+| `DB_SSL` | no (`false`) | Set `true` for hosted Postgres such as Neon |
+| `JWT_SECRET` | **yes** | Long random string that signs auth tokens |
+| `JWT_EXPIRES_IN` | no (`7d`) | Token lifetime |
+| `GOOGLE_API_KEY` | **yes** | Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey) |
+| `GEMINI_MODEL` | no | Comma-separated fallback chain, e.g. `gemini-3.6-flash,gemini-flash-latest,gemini-flash-lite-latest`. Defaults to `gemini-flash-latest` |
+| `GEMINI_RPM_LIMIT` | no (`5`) | Requests per minute allowed per model; match your key's quota |
+| `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` | for job search | Free keys from https://developer.adzuna.com/. Without them, job search returns a friendly "not configured" message |
+| `ADZUNA_COUNTRY` | no (`in`) | Country to search: `in`, `us`, `gb`, ... |
+| `CORS_ORIGIN` | prod: recommended | Comma-separated frontend URLs allowed to call the API. Unset allows any site |
+| `LOG_LEVEL` | no (`info`) | Winston log level |
 
 ### `frontend/.env`
 
-| Variable            | Notes                                              |
-|---------------------|-----------------------------------------------------|
-| `VITE_API_BASE_URL` | Base URL of the backend API (no trailing `/api`)    |
-| `DEPLOY_TARGET`     | Build-time only, optional: Nitro preset such as `vercel` or `netlify` |
+| Variable | Notes |
+|---|---|
+| `VITE_API_BASE_URL` | Backend URL **without** `/api`. Baked in at build time, and the production build fails if it's missing |
+| `DEPLOY_TARGET` | Optional build-time Nitro preset such as `vercel` or `netlify` |
 
 ---
 
@@ -168,70 +223,78 @@ generated from `backend/openapi.yaml`.
 
 ```
 backend/
-  app.js                Express app (exported separately for testing)
-  server.js              Boots the app: validates env, starts listening
+  app.js                 Express app (exported separately for tests)
+  server.js              Validates env, starts listening
   config/env.js          Fails fast on missing required env vars
-  db/
-    migrate.js            Applies pending SQL migrations
-    migrations/*.sql       Versioned schema changes
-  middleware/             auth, validate, rateLimiter, errorHandler
-  validators/              Zod request schemas
-  services/                analysisService, jdMatchService, chatService, rewriteService
-  controllers/, routes/    authController/Routes, resumeController/Routes
-  tests/                   Jest + Supertest
+  db/migrate.js          Applies pending SQL migrations
+  db/migrations/*.sql    Versioned schema changes
+  middleware/            auth, validate, rateLimiter, errorHandler
+  validators/            Zod request schemas
+  services/              analysis, chat, jdMatch, tailor, rewrite, coverLetter (Gemini);
+                         ats, adzuna, pdf (local, no AI)
+  utils/geminiClient.js  Model fallback chain, rate limiter, retries
+  controllers/, routes/  auth, resumes, jobs, applications, insights
+  openapi.yaml           API spec behind Swagger UI
+  tests/                 Jest + Supertest
 
-frontend/
-  src/
-    routes/                File-based routes (TanStack Router): login, history, resumes/$id/*, jobs, ...
-    components/            resume-app.tsx (feature pages) and ui/ (shadcn primitives)
-    lib/                   resume-api.ts (typed API client), auth, useApiAction, content-profile
-    server.ts, start.ts    SSR entry + error/CSRF middleware
+frontend/src/
+  routes/                File-based routes: login, register, history, jobs, applications,
+                         insights, roadmaps, guide, resumes/$id (overview, chat, match, ats,
+                         tailor, cover-letter, jobs)
+  components/            Feature pages and ui/ (shadcn primitives)
+  lib/resume-api.ts      Typed API client
+
+.github/workflows/
+  ci.yml                 Backend tests, frontend type-check and build
+  keep-backend-awake.yml Pings /api/health every 10 minutes
 ```
 
 ---
 
 ## ☁️ Deployment
 
-Frontend on **Vercel**, API + Postgres on **Render**. Deploy the backend first, because the
-frontend needs its URL at build time.
+The live setup is **Neon** (database) → **Render** (API) → **Vercel** (frontend). Set them up in
+that order, because each step needs the previous one's URL.
 
-### 1. Backend (Render)
+### 1. Database (Neon)
+1. Create a free project at [neon.com](https://neon.com) in the same region as your Render
+   service (for example, US West 2 / Oregon).
+2. Copy the **pooled** connection string from **Connect**.
 
-The `render.yaml` Blueprint at the repo root provisions a free Postgres database and a Node web
-service (root dir `backend`, `npm install` then `npm run migrate && npm start`), wiring
-`DATABASE_URL` between them automatically. `JWT_SECRET` is generated for you.
+Neon's free databases don't expire, and they wake from idle in about a second. Render's free
+Postgres is deleted after 30 days.
 
-1. Push this repo to GitHub.
-2. In Render: **New +** → **Blueprint** → select this repo.
-3. When prompted, fill in the secret values: `GOOGLE_API_KEY` (required), and optionally
-   `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` (job search). Leave `CORS_ORIGIN` empty for now.
-4. Once it's live, copy the service URL (e.g. `https://resume-analyzer-backend.onrender.com`)
-   and check `<url>/api/health` returns `{"status":"ok"}`.
+### 2. API (Render)
+1. **New +** → **Web Service** → select this repo.
+2. Root directory: `backend` · Build command: `npm install` · Start command:
+   `npm run migrate && npm start` (this runs migrations on every deploy; it's idempotent).
+3. Environment: `NODE_ENV=production`, `DATABASE_URL` (the Neon string), `DB_SSL=true`,
+   `JWT_SECRET`, `GOOGLE_API_KEY`, and optionally `GEMINI_MODEL`, `ADZUNA_APP_ID`,
+   `ADZUNA_APP_KEY`, `ADZUNA_COUNTRY`.
+4. Check that `<your-url>/api/health` returns `{"status":"ok"}`.
 
-Free Render services sleep after ~15 minutes idle, so the first request after a pause can take
-30-60 seconds. Render's free Postgres also expires after 30 days unless you upgrade it.
+> `render.yaml` is a Blueprint alternative, but it provisions Render's own free Postgres, which
+> expires after 30 days. If you use it, replace its `DATABASE_URL` with your Neon string.
 
-### 2. Frontend (Vercel)
+**Staying awake:** free Render services sleep after 15 idle minutes.
+`.github/workflows/keep-backend-awake.yml` pings `/api/health` every 10 minutes to prevent that.
+Update `HEALTH_URL` in that file if your service URL is different. GitHub pauses scheduled
+workflows after 60 days without repo activity; re-enable it from the **Actions** tab.
 
-1. **Add New → Project** → import this repo.
-2. Set **Root Directory** to `frontend`. Leave framework preset, build command and output
-   directory on their defaults (the build writes Vercel's output format itself).
-3. Add environment variables:
-   - `VITE_API_BASE_URL` = your Render URL from above (no trailing `/api`)
-   - `DEPLOY_TARGET` = `vercel`
-4. Deploy.
+### 3. Frontend (Vercel)
+1. **Add New → Project** → import this repo, with **Root Directory** set to `frontend`.
+2. Environment: `VITE_API_BASE_URL` = your Render URL (no `/api`), `DEPLOY_TARGET=vercel`.
+3. Deploy. Redeploy whenever the backend URL changes, because it's baked into the build.
 
-`VITE_API_BASE_URL` is baked in at build time, so redeploy the frontend if the backend URL changes.
-
-### 3. Lock CORS to your frontend
-
-Back in Render → the web service → **Environment**, set `CORS_ORIGIN` to your Vercel URL (e.g.
-`https://your-app.vercel.app`, comma-separate several) and save. The service redeploys itself.
+### 4. Lock down CORS
+In Render, set `CORS_ORIGIN` to your Vercel URL (no trailing slash; separate several with
+commas). Only your frontend can then call the API from a browser.
 
 ---
 
 ## 🗺️ Possible Next Steps
 
-- Vector-embedding-based semantic search across a user's whole resume history
-- Multi-format uploads (DOCX via `mammoth`)
-- A second LLM provider as an automatic fallback if Gemini errors/rate-limits
+- A second LLM provider as an automatic fallback when Gemini's free quota runs out
+- Semantic search across a user's resume history with vector embeddings
+- DOCX uploads (via `mammoth`)
+- Saving job searches with alerts for new matching postings

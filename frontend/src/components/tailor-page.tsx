@@ -32,7 +32,7 @@ export function TailorPage() {
   const [description, setDescription] = useState("");
   const [result, setResult] = useState<TailorResult | null>(null);
   const [downloading, setDownloading] = useState(false);
-  const tailor = useApiAction(api.tailorResume);
+  const tailor = useApiAction(api.tailorResume, { success: "Tailored resume ready" });
 
   const submit = async () => {
     if (!id || description.trim().length < 30) return;
@@ -55,6 +55,7 @@ export function TailorPage() {
       link.download = `${base}-tailored.pdf`;
       link.click();
       URL.revokeObjectURL(url);
+      toast.success("PDF downloaded");
     } catch (caught) {
       toast.error(caught instanceof Error ? caught.message : "Couldn't create the PDF. Try again.");
     } finally {

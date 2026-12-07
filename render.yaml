@@ -37,6 +37,8 @@ services:
         value: gemini-3.6-flash,gemini-flash-latest,gemini-flash-lite-latest
       - key: GEMINI_RPM_LIMIT
         value: "5"
+      - key: GROQ_API_KEY
+        sync: false
       - key: ADZUNA_APP_ID
         sync: false
       - key: ADZUNA_APP_KEY

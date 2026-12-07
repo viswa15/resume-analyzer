@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { ApiError, api, type User } from "./resume-api";
+import { TOKEN_KEY, hasStoredSession } from "./session";
 
 type AuthContextValue = {
   user: User | null;
@@ -34,12 +36,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(nextUser);
     },
     signOut: () => {
-      window.localStorage.removeItem("resume_analyzer_token");
+      window.localStorage.removeItem(TOKEN_KEY);
       setUser(null);
+      toast.success("Signed out");
       void navigate({ to: "/login" });
     },
     handleUnauthorized: () => {
-      window.localStorage.removeItem("resume_analyzer_token");
+      // Several requests can fail at once when a session expires; the toast id shows it only once.
+      if (hasStoredSession()) toast.error("Your session has expired. Please sign in again.", { id: "session-expired" });
+      window.localStorage.removeItem(TOKEN_KEY);
       setUser(null);
       void navigate({ to: "/login" });
     },

@@ -2,6 +2,7 @@
 const logger = require('./logger');
 const ApiError = require('./ApiError');
 const { createRateLimiter } = require('./rateLimiter');
+const { createGroqModel } = require('./groqModel');
 
 // Errors worth retrying on the SAME model: transient server/network failures.
 // Not retried: 400/401/403/404 and JSON-parse/validation errors - those are
@@ -14,9 +15,12 @@ const RETRYABLE_MESSAGE = /fetch failed|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN
 // with GEMINI_RPM_LIMIT if your key's actual per-minute quota is different
 // (shown in a 429 error body, or https://ai.google.dev/gemini-api/docs/rate-limits).
 const RPM_LIMIT = Number(process.env.GEMINI_RPM_LIMIT) || 5;
+// Groq's free tier allows more requests per minute than Gemini's; check your
+// limits at https://console.groq.com/settings/limits and set GROQ_RPM_LIMIT.
+const GROQ_RPM_LIMIT = Number(process.env.GROQ_RPM_LIMIT) || 30;
 const limiters = new Map(); // model name -> rate limiter
-const limiterFor = (name) => {
-  if (!limiters.has(name)) limiters.set(name, createRateLimiter(RPM_LIMIT, 60_000));
+const limiterFor = ({ name, rpm }) => {
+  if (!limiters.has(name)) limiters.set(name, createRateLimiter(rpm || RPM_LIMIT, 60_000));
   return limiters.get(name);
 };
 
@@ -34,6 +38,7 @@ const extractStatus = (err) => {
 // version). Read both so we back off for as long as Google actually asked,
 // instead of guessing with fixed exponential backoff.
 const extractRetryDelayMs = (err) => {
+  if (err.retryAfterMs) return err.retryAfterMs; // Groq's retry-after header
   const fromDetails = Array.isArray(err.errorDetails)
     ? err.errorDetails.find((d) => d['@type'] && d['@type'].includes('RetryInfo'))
     : undefined;
@@ -48,7 +53,8 @@ const extractRetryDelayMs = (err) => {
 // (we've seen limits as low as 20/day on the free tier for some models)
 // will not clear up for hours - it resets once a day. Retrying that just
 // burns more of an already-exhausted daily budget for no chance of success.
-const isDailyQuotaError = (err) => /PerDay/i.test(err.message || '');
+// Groq words it as "... on requests per day (RPD)" or "tokens per day (TPD)".
+const isDailyQuotaError = (err) => /PerDay|per day|\((RPD|TPD)\)/i.test(err.message || '');
 // Google returns 404 when a model name is invalid OR has been withdrawn
 // from this key/tier ("no longer available to new users") - either way,
 // retrying the same model name can never succeed; only a different model
@@ -68,7 +74,57 @@ const nextPacificMidnightMs = () => {
   return nextMidnightShifted + PACIFIC_UTC_OFFSET_HOURS * 3600 * 1000;
 };
 const dailyQuotaExhaustedUntil = new Map(); // model name -> timestamp ms
-const DAILY_QUOTA_MESSAGE = "Today's free-tier Gemini request quota is used up on every configured model (resets daily, roughly at midnight Pacific time). Add another model to GEMINI_MODEL, or wait for the reset.";
+const DAILY_QUOTA_MESSAGE = "Today's free-tier AI request quota is used up on every configured model (Gemini resets daily, roughly at midnight Pacific time). Add another model to GEMINI_MODEL or GROQ_MODEL, or wait for the reset.";
+
+const isCoolingDown = (name) => Date.now() < (dailyQuotaExhaustedUntil.get(name) || 0);
+
+// Groq says exactly how long a daily limit lasts (retry-after); Gemini doesn't,
+// so for Gemini we wait for its known reset time.
+const markDailyQuotaExhausted = (name, err) => {
+  dailyQuotaExhaustedUntil.set(name, err.retryAfterMs ? Date.now() + err.retryAfterMs : nextPacificMidnightMs());
+};
+
+/**
+ * Reserves a rate-limit slot on chain[index] for a request. If that model is
+ * at its per-minute limit but a later model in the chain has a free slot,
+ * returns false so the caller moves on to it instead of queueing - this is
+ * what lets several users be served at once rather than one after another.
+ * Only when every remaining model is busy does it wait here for a slot.
+ * @returns {Promise<boolean>} true = slot reserved on this model; false = use a later one
+ */
+const reserveSlot = async (chain, index) => {
+  const limiter = limiterFor(chain[index]);
+  if (limiter.tryAcquire()) return true;
+
+  const laterHasRoom = chain
+    .slice(index + 1)
+    .some((entry) => !isCoolingDown(entry.name) && limiterFor(entry).hasCapacity());
+  if (laterHasRoom) {
+    logger.info(`AI model "${chain[index].name}" is at its per-minute limit, using the next model with free capacity`);
+    return false;
+  }
+
+  await limiter.acquire();
+  return true;
+};
+
+/**
+ * Groq models to append after the Gemini ones. Empty unless GROQ_API_KEY is set.
+ * Model ids change over time; see https://console.groq.com/docs/models.
+ */
+const buildGroqEntries = (generationConfig) => {
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) return [];
+  const names = (process.env.GROQ_MODEL || 'openai/gpt-oss-120b,qwen/qwen3.8-27b')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return names.map((model) => ({
+    name: `groq:${model}`,
+    rpm: GROQ_RPM_LIMIT,
+    model: createGroqModel({ apiKey, model, generationConfig }),
+  }));
+};
 
 /**
  * Builds an ordered list of { name, model } from a comma-separated
@@ -87,10 +143,11 @@ const buildModelChain = (genAI, generationConfig) => {
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
-  return names.map((name) => ({
+  const geminiEntries = names.map((name) => ({
     name,
     model: genAI.getGenerativeModel(generationConfig ? { model: name, generationConfig } : { model: name }),
   }));
+  return [...geminiEntries, ...buildGroqEntries(generationConfig)];
 };
 
 // Maps the last error seen after every model in the chain failed onto the
@@ -135,7 +192,7 @@ const generateWithRetry = async (chain, prompt, { maxRetries = 1 } = {}) => {
     const hasFallback = modelIndex < chain.length - 1;
     const fallbackNote = hasFallback ? ', falling back to the next configured model' : '';
 
-    if (Date.now() < (dailyQuotaExhaustedUntil.get(name) || 0)) {
+    if (isCoolingDown(name)) {
       lastErr = new ApiError(429, DAILY_QUOTA_MESSAGE);
       continue;
     }
@@ -144,7 +201,14 @@ const generateWithRetry = async (chain, prompt, { maxRetries = 1 } = {}) => {
     let brokeToNextModel = false;
 
     for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
-      await limiterFor(name).acquire();
+      if (attempt === 0) {
+        if (!(await reserveSlot(chain, modelIndex))) {
+          brokeToNextModel = true;
+          break;
+        }
+      } else {
+        await limiterFor(chain[modelIndex]).acquire();
+      }
 
       try {
         const result = await model.generateContent(prompt);
@@ -179,7 +243,7 @@ const generateWithRetry = async (chain, prompt, { maxRetries = 1 } = {}) => {
         const isRateLimit = status === 429;
 
         if (isRateLimit && isDailyQuotaError(err)) {
-          dailyQuotaExhaustedUntil.set(name, nextPacificMidnightMs());
+          markDailyQuotaExhausted(name, err);
           logger.error(`Gemini daily free-tier quota exhausted for "${name}"${fallbackNote}`, {
             message: err.message,
             resetsAt: new Date(dailyQuotaExhaustedUntil.get(name)).toISOString(),
@@ -250,8 +314,9 @@ const streamWithFallback = async (chain, prompt, onChunk) => {
 
   let lastErr;
 
-  for (const { name, model } of chain) {
-    if (Date.now() < (dailyQuotaExhaustedUntil.get(name) || 0)) {
+  for (let modelIndex = 0; modelIndex < chain.length; modelIndex += 1) {
+    const { name, model } = chain[modelIndex];
+    if (isCoolingDown(name)) {
       lastErr = new ApiError(429, DAILY_QUOTA_MESSAGE);
       continue;
     }
@@ -260,7 +325,11 @@ const streamWithFallback = async (chain, prompt, onChunk) => {
     let emitted = false;
 
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      await limiterFor(name).acquire();
+      if (attempt === 0) {
+        if (!(await reserveSlot(chain, modelIndex))) break; // a later model has room
+      } else {
+        await limiterFor(chain[modelIndex]).acquire();
+      }
 
       try {
         const result = await model.generateContentStream(prompt);
@@ -279,7 +348,7 @@ const streamWithFallback = async (chain, prompt, onChunk) => {
         const status = extractStatus(err);
 
         if (status === 429 && isDailyQuotaError(err)) {
-          dailyQuotaExhaustedUntil.set(name, nextPacificMidnightMs());
+          markDailyQuotaExhausted(name, err);
           logger.error(`Gemini daily free-tier quota exhausted for "${name}" (stream)`, { message: err.message });
           break;
         }

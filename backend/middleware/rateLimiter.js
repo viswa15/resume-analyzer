@@ -1,9 +1,18 @@
 // backend/middleware/rateLimiter.js
 const rateLimit = require('express-rate-limit');
 
+// Limits on signed-in routes count per account, not per IP address: several
+// people testing from one office or campus network share an IP, and would
+// otherwise share (and quickly exhaust) a single budget. These limiters run
+// after requireAuth, so req.user is set; the IP is only a fallback.
+const perAccount = (req) => (req.user?.id ? `user:${req.user.id}` : req.ip);
+
+// Only FAILED sign-in/sign-up attempts count, so a group registering from the
+// same network isn't blocked, while password guessing still is.
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 20,
+  skipSuccessfulRequests: true,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many auth attempts. Please try again later.' },
@@ -12,6 +21,7 @@ const authLimiter = rateLimit({
 const uploadLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 30,
+  keyGenerator: perAccount,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many uploads. Please try again later.' },
@@ -20,6 +30,7 @@ const uploadLimiter = rateLimit({
 const aiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 60,
+  keyGenerator: perAccount,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many AI requests. Please slow down and try again shortly.' },
@@ -28,6 +39,7 @@ const aiLimiter = rateLimit({
 const jobsLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 40,
+  keyGenerator: perAccount,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many job searches. Please try again in a few minutes.' },
@@ -36,6 +48,7 @@ const jobsLimiter = rateLimit({
 const exportLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 60,
+  keyGenerator: perAccount,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many exports. Please try again in a few minutes.' },

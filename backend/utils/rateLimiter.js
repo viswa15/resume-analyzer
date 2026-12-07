@@ -35,7 +35,27 @@ const createRateLimiter = (maxPerWindow, windowMs) => {
     }
   };
 
-  return { acquire };
+  /**
+   * Reserves a slot only if one is free right now; never waits. Lets callers
+   * spill over to another model instead of queueing behind a busy one.
+   * @returns {boolean} whether a slot was reserved
+   */
+  const tryAcquire = () => {
+    prune();
+    if (timestamps.length < maxPerWindow) {
+      timestamps.push(Date.now());
+      return true;
+    }
+    return false;
+  };
+
+  /** @returns {boolean} whether a slot is free right now (reserves nothing) */
+  const hasCapacity = () => {
+    prune();
+    return timestamps.length < maxPerWindow;
+  };
+
+  return { acquire, tryAcquire, hasCapacity };
 };
 
 module.exports = { createRateLimiter };

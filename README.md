@@ -69,6 +69,9 @@ openings that fit your experience, and tracking the applications you send.
   pagination.
 
 ### Built properly underneath
+- **Clear feedback.** Toast notifications confirm completed actions (analysis ready, match
+  scored, PDF downloaded, application saved) and surface every error, including an expired
+  session.
 - **Accounts and ownership.** JWT sign-up and login; every resume, chat, match and application
   belongs to its owner and is invisible to everyone else.
 - **Hardened API.** Zod validation on every input, per-route rate limits, Helmet security
@@ -99,15 +102,21 @@ single request** per action:
 
 Job search makes **one Adzuna request per search** (20 results) and no AI calls.
 
-**Quota handling** (`backend/utils/geminiClient.js`):
+**Quota handling and concurrent users** (`backend/utils/geminiClient.js`):
 - `GEMINI_MODEL` is a comma-separated list of models tried in order. If one is withdrawn, has
   used up its daily quota, or keeps failing, the request moves on to the next model.
-- A built-in limiter caps each model at `GEMINI_RPM_LIMIT` requests per minute (default 5), so
-  bursts queue briefly instead of failing.
+- **Optional Groq fallback:** set `GROQ_API_KEY` (free at [console.groq.com](https://console.groq.com/keys))
+  and Groq-hosted models (`GROQ_MODEL`, default `llama-3.3-70b-versatile`) are added after the
+  Gemini models.
+- A built-in limiter caps each model's requests per minute (`GEMINI_RPM_LIMIT`, default 5;
+  `GROQ_RPM_LIMIT`, default 30). When a model is at its limit, a request **goes to the next model
+  with free capacity** instead of waiting, so several people can use the AI features at once.
+  Requests only queue when every model is busy.
 - A per-minute rate-limit error is retried once after the delay Google asks for. A daily-quota
   error marks that model as exhausted until the reset at midnight Pacific time.
-- API rate limits per IP address (for example, 60 AI requests per 15 minutes) stop any single
-  client from draining the shared quota.
+- API rate limits **per account** (for example, 60 AI requests per 15 minutes) stop any single
+  user from draining the shared quota, without penalizing people who share a network. Sign-in
+  limits count only failed attempts.
 
 ---
 
@@ -205,6 +214,9 @@ from the response, click **Authorize** and paste it in.
 | `GOOGLE_API_KEY` | **yes** | Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey) |
 | `GEMINI_MODEL` | no | Comma-separated fallback chain, e.g. `gemini-3.6-flash,gemini-flash-latest,gemini-flash-lite-latest`. Defaults to `gemini-flash-latest` |
 | `GEMINI_RPM_LIMIT` | no (`5`) | Requests per minute allowed per model; match your key's quota |
+| `GROQ_API_KEY` | no | Turns on Groq as an extra AI provider after Gemini. Free key from https://console.groq.com/keys |
+| `GROQ_MODEL` | no | Comma-separated Groq model ids (default `llama-3.3-70b-versatile`); see https://console.groq.com/docs/models |
+| `GROQ_RPM_LIMIT` | no (`30`) | Requests per minute allowed per Groq model |
 | `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` | for job search | Free keys from https://developer.adzuna.com/. Without them, job search returns a friendly "not configured" message |
 | `ADZUNA_COUNTRY` | no (`in`) | Country to search: `in`, `us`, `gb`, ... |
 | `CORS_ORIGIN` | prod: recommended | Comma-separated frontend URLs allowed to call the API. Unset allows any site |
@@ -294,7 +306,6 @@ commas). Only your frontend can then call the API from a browser.
 
 ## 🗺️ Possible Next Steps
 
-- A second LLM provider as an automatic fallback when Gemini's free quota runs out
 - Semantic search across a user's resume history with vector embeddings
 - DOCX uploads (via `mammoth`)
 - Saving job searches with alerts for new matching postings

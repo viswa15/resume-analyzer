@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "@tanstack/react-router";
 import { Send, Square } from "lucide-react";
+import { toast } from "sonner";
 import { AppLayout, ErrorNote, LoadingState, Mascot, PageHeader, panel, quietButton } from "./resume-app";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -78,9 +79,12 @@ export function ChatPage() {
         setMessages((current) => current.filter((m) => m.id !== answerId || m.content));
         setError("Stopped. That partial answer was not saved to your history.");
       } else {
+        const message = caught instanceof Error ? caught.message : "Something went wrong. Please try again.";
+        // An expired session gets its own toast from handleUnauthorized.
         if (isUnauthorized(caught)) handleUnauthorized();
+        else toast.error(message, { id: message });
         setMessages((current) => current.filter((m) => m.id !== answerId || m.content));
-        setError(caught instanceof Error ? caught.message : "Something went wrong. Please try again.");
+        setError(message);
       }
     } finally {
       setStreaming(false);

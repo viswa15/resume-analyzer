@@ -106,7 +106,7 @@ Job search makes **one Adzuna request per search** (20 results) and no AI calls.
 - `GEMINI_MODEL` is a comma-separated list of models tried in order. If one is withdrawn, has
   used up its daily quota, or keeps failing, the request moves on to the next model.
 - **Optional Groq fallback:** set `GROQ_API_KEY` (free at [console.groq.com](https://console.groq.com/keys))
-  and Groq-hosted models (`GROQ_MODEL`, default `llama-3.3-70b-versatile`) are added after the
+  and Groq-hosted models (`GROQ_MODEL`, default `openai/gpt-oss-120b,qwen/qwen3.8-27b`) are added after the
   Gemini models.
 - A built-in limiter caps each model's requests per minute (`GEMINI_RPM_LIMIT`, default 5;
   `GROQ_RPM_LIMIT`, default 30). When a model is at its limit, a request **goes to the next model
@@ -215,7 +215,7 @@ from the response, click **Authorize** and paste it in.
 | `GEMINI_MODEL` | no | Comma-separated fallback chain, e.g. `gemini-3.6-flash,gemini-flash-latest,gemini-flash-lite-latest`. Defaults to `gemini-flash-latest` |
 | `GEMINI_RPM_LIMIT` | no (`5`) | Requests per minute allowed per model; match your key's quota |
 | `GROQ_API_KEY` | no | Turns on Groq as an extra AI provider after Gemini. Free key from https://console.groq.com/keys |
-| `GROQ_MODEL` | no | Comma-separated Groq model ids (default `llama-3.3-70b-versatile`); see https://console.groq.com/docs/models |
+| `GROQ_MODEL` | no | Comma-separated Groq model ids (default `openai/gpt-oss-120b,qwen/qwen3.8-27b`); see https://console.groq.com/docs/models |
 | `GROQ_RPM_LIMIT` | no (`30`) | Requests per minute allowed per Groq model |
 | `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` | for job search | Free keys from https://developer.adzuna.com/. Without them, job search returns a friendly "not configured" message |
 | `ADZUNA_COUNTRY` | no (`in`) | Country to search: `in`, `us`, `gb`, ... |

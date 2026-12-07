@@ -115,7 +115,7 @@ const reserveSlot = async (chain, index) => {
 const buildGroqEntries = (generationConfig) => {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) return [];
-  const names = (process.env.GROQ_MODEL || 'llama-3.3-70b-versatile')
+  const names = (process.env.GROQ_MODEL || 'openai/gpt-oss-120b,qwen/qwen3.8-27b')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);

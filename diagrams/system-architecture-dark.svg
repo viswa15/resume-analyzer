@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1660" height="720" viewBox="0 0 1660 720">
+<defs>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#FFFFFF" stroke-opacity="0.045"/></pattern>
+<radialGradient id="vignette" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#111827" stop-opacity="0"/><stop offset="1" stop-color="#05070B" stop-opacity="0.85"/></radialGradient>
+<marker id="arrow-22D3EE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#22D3EE"/></marker><filter id="glow-22D3EE" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="#22D3EE" flood-opacity="0.28"/></filter><marker id="arrow-34D399" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#34D399"/></marker><filter id="glow-34D399" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="#34D399" flood-opacity="0.28"/></filter><marker id="arrow-A78BFA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#A78BFA"/></marker><filter id="glow-A78BFA" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="#A78BFA" flood-opacity="0.28"/></filter><marker id="arrow-F472B6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#F472B6"/></marker><filter id="glow-F472B6" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="#F472B6" flood-opacity="0.28"/></filter><marker id="arrow-FB923C" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FB923C"/></marker><filter id="glow-FB923C" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="#FB923C" flood-opacity="0.28"/></filter><marker id="arrow-FBBF24" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FBBF24"/></marker><filter id="glow-FBBF24" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="#FBBF24" flood-opacity="0.28"/></filter><marker id="arrow-CBD5E1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#CBD5E1"/></marker><filter id="glow-CBD5E1" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="#CBD5E1" flood-opacity="0.28"/></filter>
+<style>
+text { font-family: 'Segoe UI', Inter, Helvetica, Arial, sans-serif; }
+.h1 { font-size: 24px; font-weight: 700; fill: #F8FAFC; }
+.h2 { font-size: 13.5px; fill: #94A3B8; }
+.gt { font-size: 14px; font-weight: 600; letter-spacing: 0.2px; }
+.nt { font-size: 15.5px; font-weight: 600; fill: #F1F5F9; }
+.nd { font-size: 12.5px; fill: #94A3B8; }
+.el { font-size: 11.5px; font-weight: 600; }
+.tag { font-size: 10.5px; font-weight: 600; }
+.lg { font-size: 12.5px; fill: #94A3B8; }
+</style>
+</defs>
+<rect width="1660" height="720" fill="#0A0E14"/>
+<rect width="1660" height="720" fill="url(#grid)"/>
+<rect width="1660" height="720" fill="url(#vignette)"/>
+<text x="40" y="52" class="h1">Resume Analyzer · System Architecture</text>
+<text x="40" y="78" class="h2">AI resume analysis, chat, tailoring and job search · Vercel + Render + Neon · Gemini with Groq overflow</text>
+<rect x="40" y="110" width="270" height="136" rx="16" fill="#22D3EE" fill-opacity="0.035" stroke="#22D3EE" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="6 5"/>
+<svg x="58" y="123" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20"/></svg>
+<text x="84" y="137" class="gt" fill="#22D3EE">Client</text>
+<rect x="70" y="150" width="210" height="77" rx="12" fill="#0F1520" stroke="#22D3EE" stroke-width="1.6" filter="url(#glow-22D3EE)"/>
+<rect x="70" y="150" width="210" height="77" rx="12" fill="#22D3EE" fill-opacity="0.07"/>
+<rect x="84" y="163" width="28" height="28" rx="8" fill="#22D3EE" fill-opacity="0.14"/>
+<svg x="89" y="168" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
+<text x="124" y="183" class="nt">User</text>
+<text x="86" y="216" class="nd">any modern web browser</text>
+<rect x="40" y="276" width="270" height="154" rx="16" fill="#22D3EE" fill-opacity="0.035" stroke="#22D3EE" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="6 5"/>
+<svg x="58" y="289" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5A4.3 4.3 0 0 0 7 18z"/></svg>
+<text x="84" y="303" class="gt" fill="#22D3EE">Vercel</text>
+<rect x="70" y="316" width="210" height="96" rx="12" fill="#0F1520" stroke="#22D3EE" stroke-width="1.6" filter="url(#glow-22D3EE)"/>
+<rect x="70" y="316" width="210" height="96" rx="12" fill="#22D3EE" fill-opacity="0.07"/>
+<rect x="84" y="329" width="28" height="28" rx="8" fill="#22D3EE" fill-opacity="0.14"/>
+<svg x="89" y="334" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+<text x="124" y="349" class="nt">Web App</text>
+<text x="86" y="382" class="nd">TanStack Start · React 19</text>
+<text x="86" y="401" class="nd">Tailwind · sonner toasts</text>
+<rect x="40" y="460" width="270" height="136" rx="16" fill="#FBBF24" fill-opacity="0.035" stroke="#FBBF24" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="6 5"/>
+<svg x="58" y="473" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-6.9a5.4 5.4 0 0 0-1.5-3.7 5 5 0 0 0-.1-3.8s-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.3 1.6 5.1 2 5.1 2a5 5 0 0 0-.1 3.8A5.4 5.4 0 0 0 3.5 9.5c0 5.4 3.3 6.5 6.4 6.9a3.4 3.4 0 0 0-.9 2.6V22"/></svg>
+<text x="84" y="487" class="gt" fill="#FBBF24">GitHub Actions</text>
+<rect x="70" y="500" width="210" height="77" rx="12" fill="#0F1520" stroke="#FBBF24" stroke-width="1.6" filter="url(#glow-FBBF24)"/>
+<rect x="70" y="500" width="210" height="77" rx="12" fill="#FBBF24" fill-opacity="0.07"/>
+<rect x="84" y="513" width="28" height="28" rx="8" fill="#FBBF24" fill-opacity="0.14"/>
+<svg x="89" y="518" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+<text x="124" y="533" class="nt">Keep-awake cron</text>
+<text x="86" y="566" class="nd">pings /api/health · 10 min</text>
+<rect x="470" y="110" width="650" height="474" rx="16" fill="#34D399" fill-opacity="0.035" stroke="#34D399" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="6 5"/>
+<svg x="488" y="123" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></svg>
+<text x="514" y="137" class="gt" fill="#34D399">Render · Express 5 API</text>
+<rect x="500" y="150" width="290" height="96" rx="12" fill="#0F1520" stroke="#34D399" stroke-width="1.6" filter="url(#glow-34D399)"/>
+<rect x="500" y="150" width="290" height="96" rx="12" fill="#34D399" fill-opacity="0.07"/>
+<rect x="514" y="163" width="28" height="28" rx="8" fill="#34D399" fill-opacity="0.14"/>
+<svg x="519" y="168" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10c-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+<text x="554" y="183" class="nt">Middleware</text>
+<text x="516" y="216" class="nd">helmet · CORS allowlist · JWT auth</text>
+<text x="516" y="235" class="nd">zod validation · per-account limits</text>
+<rect x="800" y="150" width="290" height="96" rx="12" fill="#0F1520" stroke="#34D399" stroke-width="1.6" filter="url(#glow-34D399)"/>
+<rect x="800" y="150" width="290" height="96" rx="12" fill="#34D399" fill-opacity="0.07"/>
+<rect x="814" y="163" width="28" height="28" rx="8" fill="#34D399" fill-opacity="0.14"/>
+<svg x="819" y="168" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M6 3v12"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+<text x="854" y="183" class="nt">REST Routes</text>
+<text x="816" y="216" class="nd">auth · resumes · applications</text>
+<text x="816" y="235" class="nd">jobs · insights · Swagger docs</text>
+<rect x="500" y="300" width="290" height="96" rx="12" fill="#0F1520" stroke="#A78BFA" stroke-width="1.6" filter="url(#glow-A78BFA)"/>
+<rect x="500" y="300" width="290" height="96" rx="12" fill="#A78BFA" fill-opacity="0.07"/>
+<rect x="514" y="313" width="28" height="28" rx="8" fill="#A78BFA" fill-opacity="0.14"/>
+<svg x="519" y="318" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 14l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/></svg>
+<text x="554" y="333" class="nt">AI Services</text>
+<text x="516" y="366" class="nd">analysis · chat · bullet rewrite</text>
+<text x="516" y="385" class="nd">JD match · tailor · cover letter</text>
+<rect x="800" y="300" width="290" height="96" rx="12" fill="#0F1520" stroke="#34D399" stroke-width="1.6" filter="url(#glow-34D399)"/>
+<rect x="800" y="300" width="290" height="96" rx="12" fill="#34D399" fill-opacity="0.07"/>
+<rect x="814" y="313" width="28" height="28" rx="8" fill="#34D399" fill-opacity="0.14"/>
+<svg x="819" y="318" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+<text x="854" y="333" class="nt">Local Services</text>
+<text x="816" y="366" class="nd">PDF parse · ATS score</text>
+<text x="816" y="385" class="nd">job ranking · PDF export</text>
+<rect x="500" y="450" width="290" height="96" rx="12" fill="#0F1520" stroke="#A78BFA" stroke-width="1.6" filter="url(#glow-A78BFA)"/>
+<rect x="500" y="450" width="290" height="96" rx="12" fill="#A78BFA" fill-opacity="0.07"/>
+<rect x="514" y="463" width="28" height="28" rx="8" fill="#A78BFA" fill-opacity="0.14"/>
+<svg x="519" y="468" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+<text x="554" y="483" class="nt">Model Chain</text>
+<text x="516" y="516" class="nd">per-model RPM limits</text>
+<text x="516" y="535" class="nd">spillover · daily-quota cooldown</text>
+<rect x="1200" y="110" width="420" height="145" rx="16" fill="#F472B6" fill-opacity="0.035" stroke="#F472B6" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="6 5"/>
+<svg x="1218" y="123" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F472B6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+<text x="1244" y="137" class="gt" fill="#F472B6">Database</text>
+<rect x="1230" y="159" width="360" height="77" rx="12" fill="#0F1520" stroke="#F472B6" stroke-width="1.6" filter="url(#glow-F472B6)"/>
+<rect x="1230" y="159" width="360" height="77" rx="12" fill="#F472B6" fill-opacity="0.07"/>
+<rect x="1244" y="172" width="28" height="28" rx="8" fill="#F472B6" fill-opacity="0.14"/>
+<svg x="1249" y="177" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F472B6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+<text x="1284" y="192" class="nt">Neon Postgres</text>
+<rect x="1494" y="176" width="82" height="20" rx="10" fill="#F472B6" fill-opacity="0.15" stroke="#F472B6" stroke-opacity="0.5"/>
+<text x="1535" y="190" class="tag" fill="#F472B6" text-anchor="middle">serverless</text>
+<text x="1246" y="225" class="nd">us-west-2 · pooled connections</text>
+<rect x="1200" y="269" width="420" height="136" rx="16" fill="#FB923C" fill-opacity="0.035" stroke="#FB923C" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="6 5"/>
+<svg x="1218" y="282" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FB923C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20"/></svg>
+<text x="1244" y="296" class="gt" fill="#FB923C">External APIs</text>
+<rect x="1230" y="309" width="360" height="77" rx="12" fill="#0F1520" stroke="#FB923C" stroke-width="1.6" filter="url(#glow-FB923C)"/>
+<rect x="1230" y="309" width="360" height="77" rx="12" fill="#FB923C" fill-opacity="0.07"/>
+<rect x="1244" y="322" width="28" height="28" rx="8" fill="#FB923C" fill-opacity="0.14"/>
+<svg x="1249" y="327" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FB923C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>
+<text x="1284" y="342" class="nt">Adzuna</text>
+<text x="1246" y="375" class="nd">job search · 1 call returns 20 jobs</text>
+<rect x="1200" y="435" width="420" height="158" rx="16" fill="#A78BFA" fill-opacity="0.035" stroke="#A78BFA" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="6 5"/>
+<svg x="1218" y="448" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+<text x="1244" y="462" class="gt" fill="#A78BFA">LLM Providers</text>
+<rect x="1230" y="475" width="172" height="96" rx="12" fill="#0F1520" stroke="#A78BFA" stroke-width="1.6" filter="url(#glow-A78BFA)"/>
+<rect x="1230" y="475" width="172" height="96" rx="12" fill="#A78BFA" fill-opacity="0.07"/>
+<rect x="1244" y="488" width="28" height="28" rx="8" fill="#A78BFA" fill-opacity="0.14"/>
+<svg x="1249" y="493" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 14l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/></svg>
+<text x="1284" y="508" class="nt">Gemini</text>
+<text x="1246" y="541" class="nd">3 Flash models</text>
+<text x="1246" y="560" class="nd">tried in order</text>
+<rect x="1414" y="475" width="176" height="96" rx="12" fill="#0F1520" stroke="#A78BFA" stroke-width="1.6" filter="url(#glow-A78BFA)"/>
+<rect x="1414" y="475" width="176" height="96" rx="12" fill="#A78BFA" fill-opacity="0.07"/>
+<rect x="1428" y="488" width="28" height="28" rx="8" fill="#A78BFA" fill-opacity="0.14"/>
+<svg x="1433" y="493" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
+<text x="1468" y="508" class="nt">Groq</text>
+<rect x="1540.2" y="492" width="35.8" height="20" rx="10" fill="#A78BFA" fill-opacity="0.15" stroke="#A78BFA" stroke-opacity="0.5"/>
+<text x="1558.1000000000001" y="506" class="tag" fill="#A78BFA" text-anchor="middle">opt</text>
+<text x="1430" y="541" class="nd">gpt-oss-120b</text>
+<text x="1430" y="560" class="nd">qwen3.8-27b</text>
+<path d="M175,227 V312" fill="none" stroke="#22D3EE" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-22D3EE)"/>
+<rect x="150" y="250" width="50" height="22" rx="11" fill="#0B1018" stroke="#22D3EE" stroke-opacity="0.45"/>
+<text x="175" y="265" class="el" fill="#22D3EE" text-anchor="middle">HTTPS</text>
+<path d="M280,364 H380 V198 H496" fill="none" stroke="#22D3EE" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-22D3EE)"/>
+<rect x="319.8" y="269" width="120.4" height="22" rx="11" fill="#0B1018" stroke="#22D3EE" stroke-opacity="0.45"/>
+<text x="380" y="284" class="el" fill="#22D3EE" text-anchor="middle">REST + SSE · JWT</text>
+<path d="M280,538.5 H448 V232 H496" fill="none" stroke="#FBBF24" stroke-width="1.6" stroke-opacity="0.9" stroke-dasharray="6 5" marker-end="url(#arrow-FBBF24)"/>
+<rect x="327" y="527.5" width="82" height="22" rx="11" fill="#0B1018" stroke="#FBBF24" stroke-opacity="0.45"/>
+<text x="368" y="542.5" class="el" fill="#FBBF24" text-anchor="middle">keep-awake</text>
+<path d="M790,198 H796" fill="none" stroke="#34D399" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-34D399)"/>
+<path d="M860,246 V266 H645 V296" fill="none" stroke="#A78BFA" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-A78BFA)"/>
+<path d="M945,246 V296" fill="none" stroke="#34D399" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-34D399)"/>
+<path d="M645,396 V446" fill="none" stroke="#A78BFA" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-A78BFA)"/>
+<path d="M1090,198 H1226" fill="none" stroke="#F472B6" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-F472B6)"/>
+<rect x="1141.4" y="187" width="37.2" height="22" rx="11" fill="#0B1018" stroke="#F472B6" stroke-opacity="0.45"/>
+<text x="1160" y="202" class="el" fill="#F472B6" text-anchor="middle">SQL</text>
+<path d="M1090,348 H1226" fill="none" stroke="#FB923C" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-FB923C)"/>
+<rect x="1135" y="337" width="50" height="22" rx="11" fill="#0B1018" stroke="#FB923C" stroke-opacity="0.45"/>
+<text x="1160" y="352" class="el" fill="#FB923C" text-anchor="middle">HTTPS</text>
+<path d="M790,498 H1160 V523 H1226" fill="none" stroke="#A78BFA" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-A78BFA)"/>
+<rect x="919" y="487" width="82" height="22" rx="11" fill="#0B1018" stroke="#A78BFA" stroke-opacity="0.45"/>
+<text x="960" y="502" class="el" fill="#A78BFA" text-anchor="middle">1st choice</text>
+<path d="M645,546 V626 H1502 V575" fill="none" stroke="#A78BFA" stroke-width="1.6" stroke-opacity="0.9" stroke-dasharray="6 5" marker-end="url(#arrow-A78BFA)"/>
+<rect x="883.8" y="615" width="152.4" height="22" rx="11" fill="#0B1018" stroke="#A78BFA" stroke-opacity="0.45"/>
+<text x="960" y="630" class="el" fill="#A78BFA" text-anchor="middle">overflow or quota out</text>
+<path d="M40 678 h34" stroke="#CBD5E1" stroke-width="2" marker-end="url(#arrow-CBD5E1)"/>
+<text x="84" y="682" class="lg">request path</text>
+<path d="M190 678 h34" stroke="#CBD5E1" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arrow-CBD5E1)"/>
+<text x="234" y="682" class="lg">optional / background</text>
+<circle cx="406" cy="678" r="6" fill="#22D3EE"/>
+<text x="418" y="682" class="lg">Frontend</text>
+<circle cx="510" cy="678" r="6" fill="#34D399"/>
+<text x="522" y="682" class="lg">API</text>
+<circle cx="576.5" cy="678" r="6" fill="#A78BFA"/>
+<text x="588.5" y="682" class="lg">AI</text>
+<circle cx="635.5" cy="678" r="6" fill="#F472B6"/>
+<text x="647.5" y="682" class="lg">Database</text>
+<circle cx="739.5" cy="678" r="6" fill="#FB923C"/>
+<text x="751.5" y="682" class="lg">External</text>
+<circle cx="843.5" cy="678" r="6" fill="#FBBF24"/>
+<text x="855.5" y="682" class="lg">Ops</text>
+</svg>

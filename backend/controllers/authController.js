@@ -20,7 +20,7 @@ const toPublicUser = (user) => ({
 const register = asyncHandler(async (req, res) => {
   const { email, password, name } = req.body;
 
-  const existing = await db.query('SELECT id FROM users WHERE email = $1;', [email]);
+  const existing = await db.query('SELECT id FROM users WHERE LOWER(email) = $1;', [email]);
   if (existing.rows.length > 0) {
     throw new ApiError(409, 'An account with that email already exists.');
   }
@@ -45,7 +45,7 @@ const register = asyncHandler(async (req, res) => {
 const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
-  const { rows } = await db.query('SELECT * FROM users WHERE email = $1;', [email]);
+  const { rows } = await db.query('SELECT * FROM users WHERE LOWER(email) = $1;', [email]);
   const user = rows[0];
 
   // Deliberately vague on which part was wrong, to avoid leaking whether an email is registered.

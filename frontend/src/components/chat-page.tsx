@@ -108,9 +108,9 @@ export function ChatPage() {
           ) : undefined
         }
       />
-      <section className={`${panel} mt-6 flex min-h-[560px] flex-col p-4 md:p-6`}>
+      <section className={`${panel} mt-6 flex h-[calc(100dvh-19rem)] min-h-[380px] flex-col p-4 md:h-auto md:min-h-[560px] md:p-6`}>
         {loading ? (
-          <LoadingState label="Restoring conversation…" />
+          <div className="flex flex-1 items-center justify-center"><LoadingState label="Restoring conversation…" /></div>
         ) : loadError ? (
           <ErrorNote message={loadError} />
         ) : (
@@ -118,7 +118,7 @@ export function ChatPage() {
             {messages.length ? (
               messages.filter((m) => m.content || m.role === "user").map((message) => <ChatBubble key={message.id} message={message} />)
             ) : (
-              <div className="flex min-h-80 items-center justify-center text-center">
+              <div className="flex min-h-56 items-center justify-center text-center md:min-h-80">
                 <div>
                   <Mascot size={56} className="mx-auto" />
                   <h2 className="mt-4 font-display text-xl">Your resume is ready to discuss.</h2>

@@ -10,7 +10,8 @@
 **An end-to-end job-search workspace built around your resume.** Upload a PDF or Word resume once and
 DeepKlarity turns it into a structured profile, rates it, and then helps with every step after
 that: checking it against a job description, tailoring it, writing the cover letter, finding live
-openings that fit your experience, and tracking the applications you send.
+openings that fit your experience, alerting you when new ones appear, and tracking the
+applications you send.
 
 🌐 **Live app:** https://resume-analyzer-liard-nine.vercel.app
 🧪 **Interactive API docs (Swagger):** https://resume-analyzer-7lfr.onrender.com/api/docs

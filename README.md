@@ -1,4 +1,4 @@
-# 📄 DeepKlarity Resume Analyzer
+# 📄 Shortlist: Resume Analyzer & Job Search
 
 ![React](https://img.shields.io/badge/Frontend-TanStack%20Start-61DAFB?logo=react&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Backend-Node.js-339933?logo=node.js&logoColor=white)
@@ -8,7 +8,7 @@
 ![Tests](https://img.shields.io/badge/Tests-Jest%20%2B%20Supertest-15c213?logo=jest&logoColor=white)
 
 **An end-to-end job-search workspace built around your resume.** Upload a PDF or Word resume once and
-DeepKlarity turns it into a structured profile, rates it, and then helps with every step after
+Shortlist turns it into a structured profile, rates it, and then helps with every step after
 that: checking it against a job description, tailoring it, writing the cover letter, finding live
 openings that fit your experience, alerting you when new ones appear, and tracking the
 applications you send.

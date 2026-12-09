@@ -129,7 +129,7 @@ const buildAlertEmail = (user, sections, appUrl) => {
     + `<p>${escapeHtml(greeting)}</p><p>New postings matched your saved job ${sections.length === 1 ? 'search' : 'searches'}:</p>`
     + htmlSections
     + `<p style="margin-top:28px"><a href="${escapeHtml(appUrl)}" style="color:#b8892f">Open your saved searches</a></p>`
-    + `<p style="font-size:12px;color:#999">You get this because you turned on alerts for a saved search in DeepKlarity.</p></div>`;
+    + `<p style="font-size:12px;color:#999">You get this because you turned on alerts for a saved search in Shortlist.</p></div>`;
 
   const text = [
     greeting,

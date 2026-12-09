@@ -161,10 +161,18 @@ function token() {
   return typeof window === "undefined" ? null : window.localStorage.getItem("resume_analyzer_token");
 }
 
+/** The first field-level reason from a 400 "Validation failed." response, e.g. "Password must be at least 8 characters long." */
+function firstValidationMessage(details: unknown): string | undefined {
+  const fieldErrors = (details as { fieldErrors?: Record<string, string[] | undefined> } | undefined)?.fieldErrors;
+  if (!fieldErrors) return undefined;
+  return Object.values(fieldErrors).find((messages) => messages?.length)?.[0];
+}
+
 async function parseResponse<T>(response: Response): Promise<T> {
   const body = (await response.json().catch(() => ({}))) as { error?: string; details?: unknown };
   if (!response.ok) {
-    throw new ApiError(body.error || "Something went wrong. Please try again.", response.status, body.details);
+    const message = firstValidationMessage(body.details) || body.error || "Something went wrong. Please try again.";
+    throw new ApiError(message, response.status, body.details);
   }
   return body as T;
 }

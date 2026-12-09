@@ -1,8 +1,11 @@
 // backend/tests/resume.test.js
 jest.mock('../db', () => ({ query: jest.fn() }));
 jest.mock('../services/analysisService', () => ({
-  parsePdf: jest.fn(),
   analyzeResumeWithAI: jest.fn(),
+}));
+jest.mock('../services/documentParser', () => ({
+  ...jest.requireActual('../services/documentParser'),
+  extractResumeText: jest.fn(),
 }));
 jest.mock('../services/rewriteService', () => ({ rewriteBulletPoint: jest.fn() }));
 jest.mock('../services/adzunaService', () => ({ findJobsForResume: jest.fn() }));
@@ -10,7 +13,8 @@ jest.mock('../services/coverLetterService', () => ({ generateCoverLetter: jest.f
 
 const request = require('supertest');
 const db = require('../db');
-const { parsePdf, analyzeResumeWithAI } = require('../services/analysisService');
+const { analyzeResumeWithAI } = require('../services/analysisService');
+const { extractResumeText } = require('../services/documentParser');
 const { rewriteBulletPoint } = require('../services/rewriteService');
 const { findJobsForResume } = require('../services/adzunaService');
 const { generateCoverLetter } = require('../services/coverLetterService');
@@ -43,7 +47,7 @@ describe('Resume routes', () => {
   });
 
   it('uploads and analyzes a resume', async () => {
-    parsePdf.mockResolvedValue('Resume text long enough to pass the minimum length check.');
+    extractResumeText.mockResolvedValue('Resume text long enough to pass the minimum length check.');
     analyzeResumeWithAI.mockResolvedValue({
       name: 'Jane Doe',
       email: 'jane@example.com',
@@ -68,6 +72,43 @@ describe('Resume routes', () => {
 
     expect(res.status).toBe(201);
     expect(res.body.file_name).toBe('resume.pdf');
+  });
+
+  it('accepts a DOCX upload', async () => {
+    extractResumeText.mockResolvedValue('Resume text long enough to pass the minimum length check.');
+    analyzeResumeWithAI.mockResolvedValue({ name: 'Jane Doe', resume_rating: 7 });
+    db.query.mockResolvedValueOnce({ rows: [{ id: 2, file_name: 'resume.docx' }] });
+
+    const res = await request(app)
+      .post('/api/resumes/upload')
+      .set('Authorization', authHeader())
+      .attach('resume', Buffer.from('PK fake docx'), {
+        filename: 'resume.docx',
+        contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      });
+
+    expect(res.status).toBe(201);
+    expect(extractResumeText).toHaveBeenCalledWith(expect.objectContaining({ originalname: 'resume.docx' }));
+  });
+
+  it('rejects unsupported file types with 415', async () => {
+    const res = await request(app)
+      .post('/api/resumes/upload')
+      .set('Authorization', authHeader())
+      .attach('resume', Buffer.from('plain text'), { filename: 'resume.txt', contentType: 'text/plain' });
+
+    expect(res.status).toBe(415);
+    expect(res.body.error).toMatch(/PDF or DOCX/);
+  });
+
+  it('rejects files over 5MB with 413 instead of a 500', async () => {
+    const res = await request(app)
+      .post('/api/resumes/upload')
+      .set('Authorization', authHeader())
+      .attach('resume', Buffer.alloc(5 * 1024 * 1024 + 1), { filename: 'big.pdf', contentType: 'application/pdf' });
+
+    expect(res.status).toBe(413);
+    expect(res.body.error).toMatch(/over 5MB/);
   });
 
   it('returns 404 for a resume the caller does not own', async () => {

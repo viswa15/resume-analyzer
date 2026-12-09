@@ -4,6 +4,11 @@ const logger = require('../utils/logger');
 // Centralized error handler. Any error passed to next(err) anywhere in the
 // app (including from asyncHandler-wrapped controllers) ends up here.
 const errorHandler = (err, req, res, next) => { // eslint-disable-line no-unused-vars
+  // multer upload errors (file too large, wrong field name) are client mistakes, not 500s.
+  if (err.name === 'MulterError') {
+    err.statusCode = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+    if (err.code === 'LIMIT_FILE_SIZE') err.message = 'This file is over 5MB. Please upload a smaller file.';
+  }
   const statusCode = err.statusCode || 500;
 
   if (statusCode >= 500) {

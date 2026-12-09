@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { ArrowUp, Bot, ChartLine, ScanSearch, BookOpen, BriefcaseBusiness, Building2, Check, ChevronLeft, ChevronRight, ClipboardList, Copy, DollarSign, Eye, EyeOff, ExternalLink, FileText, Filter, History, ListChecks, LogOut, Mail, MapPin, MessageCircle, Milestone, Plus, Search, Send, Sparkles, Trash2, Upload, WandSparkles, X } from "lucide-react";
+import { ArrowUp, Bot, ChartLine, ScanSearch, BookOpen, BriefcaseBusiness, Building2, Check, ChevronLeft, ChevronRight, ClipboardList, Copy, DollarSign, Eye, EyeOff, ExternalLink, FileText, Filter, History, ListChecks, LogOut, Mail, MapPin, Menu, MessageCircle, Milestone, Plus, Search, Send, Sparkles, Trash2, Upload, WandSparkles, X } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "./ui/sheet";
 import { api, type Application, type ApplicationStatus, type ChatMessage, type CoverLetterTone, type EmploymentType, type JobMatch, type MatchResult, type Resume, type ResumeListItem, type RewriteResult, type User } from "../lib/resume-api";
 import { useApiAction } from "../lib/use-api-action";
 import { useAuth } from "../lib/auth";
@@ -140,20 +141,49 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col gap-6 self-start overflow-y-auto border-r border-border/60 px-5 py-6 md:flex">
           <Brand />
           <NavLinks />
-          <div className="mt-auto">
-            <div className={`${panel} bg-raise/60 p-3`}>
-              <div className="flex items-center gap-2 text-[11px] text-muted-foreground"><span className="pulse-dot size-1.5 rounded-full bg-brass" />AI engine online</div>
-              <div className="mt-3 flex items-center gap-3"><div className="grid size-9 shrink-0 place-items-center rounded-full bg-brass/15 text-sm font-medium text-brass">{initials(user)}</div><div className="min-w-0"><div className="truncate text-sm">{user.name || "Your account"}</div><div className="truncate text-[11px] text-muted-foreground">{user.email}</div></div></div>
-              <Button variant="outline" className={`mt-3 w-full ${quietButton}`} onClick={signOut}><LogOut />Sign out</Button>
-            </div>
-          </div>
+          <div className="mt-auto"><AccountCard user={user} onSignOut={signOut} /></div>
         </aside>
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-border/60 bg-background/85 px-5 py-4 backdrop-blur md:hidden"><Brand compact /><nav className="flex items-center gap-1"><Button asChild variant="outline" size="icon" className={quietButton}><Link to="/" aria-label="Analysis"><FileText className="size-4" /></Link></Button><Button asChild variant="outline" size="icon" className={quietButton}><Link to="/jobs" aria-label="Jobs"><BriefcaseBusiness className="size-4" /></Link></Button><Button asChild variant="outline" size="icon" className={quietButton}><Link to="/history" aria-label="History"><History className="size-4" /></Link></Button><Button asChild variant="outline" size="icon" className={quietButton}><Link to="/applications" aria-label="Applications"><ClipboardList className="size-4" /></Link></Button><Button asChild variant="outline" size="icon" className={quietButton}><Link to="/roadmaps" aria-label="Roadmaps"><Milestone className="size-4" /></Link></Button><Button asChild variant="outline" size="icon" className={quietButton}><Link to="/insights" aria-label="Insights"><ChartLine className="size-4" /></Link></Button><Button asChild variant="outline" size="icon" className={quietButton}><Link to="/guide" aria-label="Guide"><BookOpen className="size-4" /></Link></Button><Button variant="outline" size="icon" className={quietButton} onClick={signOut} aria-label="Sign out"><LogOut className="size-4" /></Button></nav></header>
-          <main className="px-5 py-6 md:px-10 md:py-8">{children}</main>
+          <MobileHeader user={user} onSignOut={signOut} />
+          <main className="px-4 py-6 sm:px-5 md:px-10 md:py-8">{children}</main>
         </div>
       </div>
     </div>
+  );
+}
+
+function AccountCard({ user, onSignOut }: { user: User; onSignOut: () => void }) {
+  return (
+    <div className={`${panel} bg-raise/60 p-3`}>
+      <div className="flex items-center gap-2 text-[11px] text-muted-foreground"><span className="pulse-dot size-1.5 rounded-full bg-brass" />AI engine online</div>
+      <div className="mt-3 flex items-center gap-3"><div className="grid size-9 shrink-0 place-items-center rounded-full bg-brass/15 text-sm font-medium text-brass">{initials(user)}</div><div className="min-w-0"><div className="truncate text-sm">{user.name || "Your account"}</div><div className="truncate text-[11px] text-muted-foreground">{user.email}</div></div></div>
+      <Button variant="outline" className={`mt-3 w-full ${quietButton}`} onClick={onSignOut}><LogOut />Sign out</Button>
+    </div>
+  );
+}
+
+// Phones get the same labelled navigation as the desktop sidebar, in a slide-out panel,
+// instead of a row of eight unlabelled icons that overflowed narrow screens.
+function MobileHeader({ user, onSignOut }: { user: User; onSignOut: () => void }) {
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => setOpen(false), [pathname]);
+  return (
+    <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-border/60 bg-background/85 px-4 py-3 backdrop-blur sm:px-5 md:hidden">
+      <Brand compact />
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger asChild>
+          <Button variant="outline" size="icon" className={`size-10 ${quietButton}`} aria-label="Open menu"><Menu className="size-5" /></Button>
+        </SheetTrigger>
+        <SheetContent side="left" className="flex w-72 flex-col gap-6 border-border/60 bg-background px-5 py-6">
+          <SheetTitle className="sr-only">Navigation</SheetTitle>
+          <SheetDescription className="sr-only">Pages and account</SheetDescription>
+          <Brand />
+          <NavLinks />
+          <div className="mt-auto"><AccountCard user={user} onSignOut={onSignOut} /></div>
+        </SheetContent>
+      </Sheet>
+    </header>
   );
 }
 
@@ -197,11 +227,11 @@ function LandingPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-border/40 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-4 sm:px-6">
           <Brand compact />
-          <div className="flex items-center gap-3">
-            <Button asChild variant="outline" className={quietButton}><Link to="/login">Sign in</Link></Button>
-            <Button asChild className="rounded-full bg-brass text-primary-foreground hover:bg-brass-lt"><Link to="/register">Create account</Link></Button>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Button asChild variant="outline" className={`px-3 sm:px-4 ${quietButton}`}><Link to="/login">Sign in</Link></Button>
+            <Button asChild className="rounded-full bg-brass px-3 text-primary-foreground hover:bg-brass-lt sm:px-4"><Link to="/register"><span className="sm:hidden">Sign up</span><span className="hidden sm:inline">Create account</span></Link></Button>
           </div>
         </div>
       </header>
@@ -322,11 +352,11 @@ function PublicPage({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-border/40 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-4 sm:px-6">
           <Brand compact />
-          <div className="flex items-center gap-3">
-            <Button asChild variant="outline" className={quietButton}><Link to="/login">Sign in</Link></Button>
-            <Button asChild className="rounded-full bg-brass text-primary-foreground hover:bg-brass-lt"><Link to="/register">Create account</Link></Button>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Button asChild variant="outline" className={`px-3 sm:px-4 ${quietButton}`}><Link to="/login">Sign in</Link></Button>
+            <Button asChild className="rounded-full bg-brass px-3 text-primary-foreground hover:bg-brass-lt sm:px-4"><Link to="/register"><span className="sm:hidden">Sign up</span><span className="hidden sm:inline">Create account</span></Link></Button>
           </div>
         </div>
       </header>

@@ -73,10 +73,13 @@ export function AtsPage() {
                   <p className="mt-2 max-w-xs text-sm text-muted-foreground">Instant, rule-based checks on structure, wording and keywords.</p>
                 </div>
               </div>
-              <div className="text-right">
-                <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Grade</div>
-                <div className="font-display text-6xl leading-none">{report.grade}</div>
-                <div className="mt-2 text-xs text-muted-foreground">
+              {/* Phones: a full-width summary row under the gauge. Wider screens: a column on the right. */}
+              <div className="flex w-full items-end justify-between border-t border-border/60 pt-4 sm:block sm:w-auto sm:border-0 sm:pt-0 sm:text-right">
+                <div>
+                  <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Grade</div>
+                  <div className="font-display text-5xl leading-none sm:text-6xl">{report.grade}</div>
+                </div>
+                <div className="text-xs text-muted-foreground sm:mt-2">
                   {report.stats.wordCount} words · {report.stats.bulletCount} bullets
                 </div>
               </div>

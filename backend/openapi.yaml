@@ -84,7 +84,7 @@ paths:
         '401': { description: Not authenticated }
   /resumes/upload:
     post:
-      summary: Upload and analyze a PDF resume
+      summary: Upload and analyze a PDF or DOCX resume (max 5MB)
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
@@ -96,10 +96,13 @@ paths:
                 resume:
                   type: string
                   format: binary
+                  description: A .pdf or .docx file. Legacy .doc is not supported.
       responses:
         '201': { description: Resume analyzed and stored }
-        '400': { description: No file uploaded / invalid file type }
-        '422': { description: PDF had no extractable text }
+        '400': { description: No file uploaded }
+        '413': { description: File is over 5MB }
+        '415': { description: Not a PDF or DOCX file }
+        '422': { description: File is unreadable or has no extractable text }
   /resumes:
     get:
       summary: List the current user's resumes (paginated, searchable)

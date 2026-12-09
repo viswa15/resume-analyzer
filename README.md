@@ -7,7 +7,7 @@
 ![Google Gemini](https://img.shields.io/badge/AI-Google%20Gemini-4285F4?logo=google&logoColor=white)
 ![Tests](https://img.shields.io/badge/Tests-Jest%20%2B%20Supertest-15c213?logo=jest&logoColor=white)
 
-**An end-to-end job-search workspace built around your resume.** Upload a PDF once and
+**An end-to-end job-search workspace built around your resume.** Upload a PDF or Word resume once and
 DeepKlarity turns it into a structured profile, rates it, and then helps with every step after
 that: checking it against a job description, tailoring it, writing the cover letter, finding live
 openings that fit your experience, and tracking the applications you send.
@@ -25,8 +25,8 @@ openings that fit your experience, and tracking the applications you send.
 ### 1. Understand your resume
 - **AI analysis on upload.** Gemini extracts contact details, summary, work experience,
   education, technical and soft skills, projects and certifications into structured data, then
-  rates the resume 1-10 with specific improvement areas and upskilling suggestions. The PDF is
-  parsed and analyzed **once**; everything after reuses the stored result.
+  rates the resume 1-10 with specific improvement areas and upskilling suggestions. The file
+  (PDF or DOCX) is parsed and analyzed **once**; everything after reuses the stored result.
 - **Chat with your resume.** Ask anything ("Is this ready for a senior role?", "What's my
   weakest section?"). Answers stream in word by word, can be stopped mid-answer, are grounded
   only in that resume's text, and the conversation is saved per resume.
@@ -129,7 +129,7 @@ Job search makes **one Adzuna request per search** (20 results) and no AI calls.
 | Database   | PostgreSQL on [Neon](https://neon.com), with versioned SQL migrations (`backend/db/migrate.js`) |
 | AI         | Google Gemini (`@google/generative-ai`) with a multi-model fallback chain |
 | Jobs data  | Adzuna Jobs API |
-| Files      | `multer` (uploads), `pdf-parse` (text extraction), `pdfkit` (tailored-resume PDF export) |
+| Files      | `multer` (uploads), `pdf-parse` and `mammoth` (PDF and DOCX text extraction), `pdfkit` (tailored-resume PDF export) |
 | Docs       | OpenAPI 3 spec served by Swagger UI at `/api/docs` |
 | Testing    | Jest + Supertest (backend), TypeScript type-check + production build (frontend) |
 | Hosting    | Vercel (frontend), Render (API), Neon (Postgres), GitHub Actions (CI + keep-awake ping) |
@@ -326,5 +326,4 @@ commas). Only your frontend can then call the API from a browser.
 ## 🗺️ Possible Next Steps
 
 - Semantic search across a user's resume history with vector embeddings
-- DOCX uploads (via `mammoth`)
 - Saving job searches with alerts for new matching postings

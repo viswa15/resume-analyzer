@@ -6,12 +6,14 @@ const requireAuth = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const { jdMatchSchema, chatSchema, rewriteSchema, coverLetterSchema, atsSchema, tailorSchema, tailoredDocumentSchema } = require('../validators/resumeValidators');
 const { uploadLimiter, aiLimiter, jobsLimiter, exportLimiter } = require('../middleware/rateLimiter');
+const { detectFormat } = require('../services/documentParser');
+const ApiError = require('../utils/ApiError');
 
 const router = express.Router();
 
 // Configure multer for file uploads.
 // We use memoryStorage to temporarily hold the file in memory as a Buffer.
-// This is efficient for passing it directly to the PDF parser without writing to disk.
+// This is efficient for passing it directly to the PDF/DOCX parser without writing to disk.
 const storage = multer.memoryStorage();
 
 const upload = multer({
@@ -20,10 +22,10 @@ const upload = multer({
     fileSize: 5 * 1024 * 1024, // 5 MB file size limit
   },
   fileFilter: (req, file, cb) => {
-    if (file.mimetype === 'application/pdf') {
+    if (detectFormat(file.mimetype, file.originalname)) {
       cb(null, true);
     } else {
-      cb(new Error('Invalid file type. Only PDF files are allowed.'), false);
+      cb(new ApiError(415, 'Invalid file type. Please upload a PDF or DOCX file.'), false);
     }
   },
 });

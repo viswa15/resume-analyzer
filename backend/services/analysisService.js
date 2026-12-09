@@ -1,7 +1,6 @@
 // backend/services/analysisService.js
 
 const { GoogleGenerativeAI } = require('@google/generative-ai');
-const pdf = require('pdf-parse');
 require('dotenv').config();
 const { buildModelChain, generateWithRetry } = require('../utils/geminiClient');
 const logger = require('../utils/logger');
@@ -9,16 +8,6 @@ const logger = require('../utils/logger');
 // Initialize the Google Gemini AI client
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
 const modelChain = buildModelChain(genAI, { responseMimeType: 'application/json', maxOutputTokens: 8192 });
-
-/**
- * Parses a PDF file buffer and extracts its text content.
- * @param {Buffer} pdfBuffer - The buffer containing the PDF file data.
- * @returns {Promise<string>} A promise that resolves with the extracted text.
- */
-const parsePdf = async (pdfBuffer) => {
-  const data = await pdf(pdfBuffer);
-  return data.text;
-};
 
 /**
  * Analyzes resume text using the Gemini LLM to extract structured data.
@@ -78,6 +67,5 @@ const analyzeResumeWithAI = async (resumeText) => {
 };
 
 module.exports = {
-  parsePdf,
   analyzeResumeWithAI,
 };

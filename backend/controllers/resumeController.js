@@ -3,7 +3,8 @@ const db = require('../db');
 const ApiError = require('../utils/ApiError');
 const logger = require('../utils/logger');
 const asyncHandler = require('../utils/asyncHandler');
-const { parsePdf, analyzeResumeWithAI } = require('../services/analysisService');
+const { analyzeResumeWithAI } = require('../services/analysisService');
+const { extractResumeText } = require('../services/documentParser');
 const { matchResumeToJob } = require('../services/jdMatchService');
 const { answerQuestionAboutResume, streamAnswerAboutResume } = require('../services/chatService');
 const { rewriteBulletPoint } = require('../services/rewriteService');
@@ -32,12 +33,12 @@ const getOwnedResume = async (resumeId, userId) => {
  */
 const uploadResume = asyncHandler(async (req, res) => {
   if (!req.file) {
-    throw new ApiError(400, 'No file uploaded. Please upload a PDF file.');
+    throw new ApiError(400, 'No file uploaded. Please upload a PDF or DOCX file.');
   }
 
-  const resumeText = await parsePdf(req.file.buffer);
+  const resumeText = await extractResumeText(req.file);
   if (!resumeText || resumeText.trim().length < 30) {
-    throw new ApiError(422, 'Could not extract readable text from this PDF. Is it a scanned image?');
+    throw new ApiError(422, 'Could not extract readable text from this file. Is it a scanned image?');
   }
 
   const analysisData = await analyzeResumeWithAI(resumeText);

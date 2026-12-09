@@ -6,7 +6,7 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "./ui/sheet";
-import { api, type Application, type ApplicationStatus, type ChatMessage, type CoverLetterTone, type EmploymentType, type JobMatch, type MatchResult, type Resume, type ResumeListItem, type RewriteResult, type User } from "../lib/resume-api";
+import { api, type Application, type ApplicationStatus, type ChatMessage, type ContentSearchResult, type CoverLetterTone, type EmploymentType, type JobMatch, type MatchResult, type Resume, type ResumeListItem, type RewriteResult, type User } from "../lib/resume-api";
 import { useApiAction } from "../lib/use-api-action";
 import { useAuth } from "../lib/auth";
 import { byRichnessThenOriginal, getResumeContentProfile, type SectionRichness } from "../lib/content-profile";
@@ -344,7 +344,83 @@ function ResumeRow({ item, onDeleted }: { item: ResumeListItem; onDeleted: (id: 
   );
 }
 
-export function HistoryPage() { const [items, setItems] = useState<ResumeListItem[]>([]); const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, totalPages: 0 }); const [query, setQuery] = useState(""); const [loading, setLoading] = useState(true); const list = useApiAction(api.listResumes); const load = async (page: number, q = query) => { try { const result = await list.run(page, 10, q); setItems(result.data); setPagination(result.pagination); } catch { /* surfaced inline */ } }; useEffect(() => { load(1).finally(() => setLoading(false)); }, []); const handleDeleted = () => { const nextPage = items.length === 1 && pagination.page > 1 ? pagination.page - 1 : pagination.page; void load(nextPage); }; return <AppLayout><PageHeader eyebrow="Archive" title="Resume history" description="Search and revisit every dossier you have analyzed." /><form className="mt-6 flex max-w-xl gap-2" onSubmit={(event) => { event.preventDefault(); void load(1); }}><div className="relative flex-1"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, email, or filename" className="h-10 rounded-full border-border/70 bg-panel pl-9" /></div><Button type="submit" className="rounded-full bg-brass text-primary-foreground hover:bg-brass-lt">Search</Button></form><div className="mt-6">{list.error && <ErrorNote message={list.error} />}{loading ? <LoadingState label="Loading your archive…" /> : items.length ? <section className={`${panel} overflow-hidden`}><div className="hidden grid-cols-[1.4fr_1fr_0.8fr_auto] gap-4 border-b border-border/60 px-5 py-3 text-[11px] uppercase tracking-[0.14em] text-muted-foreground sm:grid"><span>File</span><span>Candidate</span><span>Uploaded</span><span>Rating</span></div><div className="divide-y divide-border/60">{items.map((item) => <ResumeRow key={item.id} item={item} onDeleted={handleDeleted} />)}</div><div className="flex items-center justify-between border-t border-border/60 px-5 py-3 text-xs text-muted-foreground"><span>{pagination.total} dossier{pagination.total === 1 ? "" : "s"}</span><div className="flex items-center gap-2"><Button variant="outline" size="icon" className={quietButton} disabled={pagination.page <= 1 || list.loading} onClick={() => void load(pagination.page - 1)} aria-label="Previous page"><ChevronLeft /></Button><span>{pagination.page} / {Math.max(1, pagination.totalPages)}</span><Button variant="outline" size="icon" className={quietButton} disabled={pagination.page >= pagination.totalPages || list.loading} onClick={() => void load(pagination.page + 1)} aria-label="Next page"><ChevronRight /></Button></div></div></section> : <EmptyHistory query={query} />}</div></AppLayout>; }
+// Results within this similarity of the best match count as close; the rest fold away.
+// Gemini scores unrelated resumes only ~0.05-0.1 below a real match, so a raw percentage would mislead.
+const CLOSE_MATCH_GAP = 0.04;
+
+export function HistoryPage() {
+  const [items, setItems] = useState<ResumeListItem[]>([]);
+  const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, totalPages: 0 });
+  const [query, setQuery] = useState("");
+  const [mode, setMode] = useState<"name" | "content">("name");
+  const [loading, setLoading] = useState(true);
+  const list = useApiAction(api.listResumes);
+  const contentSearch = useApiAction(api.searchResumesByContent);
+  const [contentResults, setContentResults] = useState<{ query: string; data: ContentSearchResult[]; pending: number } | null>(null);
+  const load = async (page: number, q = query) => { try { const result = await list.run(page, 10, q); setItems(result.data); setPagination(result.pagination); } catch { /* surfaced inline */ } };
+  useEffect(() => { load(1).finally(() => setLoading(false)); }, []);
+  const handleDeleted = () => { const nextPage = items.length === 1 && pagination.page > 1 ? pagination.page - 1 : pagination.page; void load(nextPage); };
+  const switchMode = (next: "name" | "content") => {
+    if (next === mode) return;
+    setMode(next);
+    setQuery("");
+    setContentResults(null);
+    if (next === "name") void load(1, "");
+  };
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (mode === "name") return void load(1);
+    const q = query.trim();
+    if (q.length < 2) return;
+    try { const result = await contentSearch.run(q); setContentResults({ query: q, ...result }); } catch { /* surfaced inline */ }
+  };
+  return <AppLayout>
+    <PageHeader eyebrow="Archive" title="Resume history" description="Search and revisit every dossier you have analyzed." />
+    <div className="mt-6 inline-flex rounded-full border border-border/70 bg-panel p-1 text-sm" role="tablist" aria-label="Search mode">
+      {([["name", "Name or file"], ["content", "Content"]] as const).map(([value, label]) => <button key={value} type="button" role="tab" aria-selected={mode === value} onClick={() => switchMode(value)} className={`rounded-full px-4 py-1.5 transition-colors ${mode === value ? "bg-raise text-foreground ring-1 ring-border/60" : "text-muted-foreground hover:text-foreground"}`}>{value === "content" && <Sparkles className="mr-1.5 inline size-3.5 text-brass" />}{label}</button>)}
+    </div>
+    <form className="mt-3 flex max-w-xl gap-2" onSubmit={submit}>
+      <div className="relative flex-1"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input value={query} onChange={(event) => setQuery(event.target.value)} maxLength={300} placeholder={mode === "name" ? "Search name, email, or filename" : "e.g. led a Kubernetes migration"} aria-label={mode === "name" ? "Search by name, email, or filename" : "Search resume content by meaning"} className="h-10 rounded-full border-border/70 bg-panel pl-9" /></div>
+      <Button type="submit" disabled={contentSearch.loading || (mode === "content" && query.trim().length < 2)} className="rounded-full bg-brass text-primary-foreground hover:bg-brass-lt">Search</Button>
+    </form>
+    {mode === "content" && <p className="mt-2 max-w-xl text-xs text-muted-foreground">Finds resumes by what they say, not just exact words. "Container orchestration" also finds Kubernetes experience.</p>}
+    <div className="mt-6">
+      {mode === "content"
+        ? <ContentSearchResults loading={contentSearch.loading} error={contentSearch.error} results={contentResults} />
+        : <>{list.error && <ErrorNote message={list.error} />}{loading ? <LoadingState label="Loading your archive…" /> : items.length ? <section className={`${panel} overflow-hidden`}><div className="hidden grid-cols-[1.4fr_1fr_0.8fr_auto] gap-4 border-b border-border/60 px-5 py-3 text-[11px] uppercase tracking-[0.14em] text-muted-foreground sm:grid"><span>File</span><span>Candidate</span><span>Uploaded</span><span>Rating</span></div><div className="divide-y divide-border/60">{items.map((item) => <ResumeRow key={item.id} item={item} onDeleted={handleDeleted} />)}</div><div className="flex items-center justify-between border-t border-border/60 px-5 py-3 text-xs text-muted-foreground"><span>{pagination.total} dossier{pagination.total === 1 ? "" : "s"}</span><div className="flex items-center gap-2"><Button variant="outline" size="icon" className={quietButton} disabled={pagination.page <= 1 || list.loading} onClick={() => void load(pagination.page - 1)} aria-label="Previous page"><ChevronLeft /></Button><span>{pagination.page} / {Math.max(1, pagination.totalPages)}</span><Button variant="outline" size="icon" className={quietButton} disabled={pagination.page >= pagination.totalPages || list.loading} onClick={() => void load(pagination.page + 1)} aria-label="Next page"><ChevronRight /></Button></div></div></section> : <EmptyHistory query={query} />}</>}
+    </div>
+  </AppLayout>;
+}
+
+function ContentSearchResults({ loading, error, results }: { loading: boolean; error: string | null; results: { query: string; data: ContentSearchResult[]; pending: number } | null }) {
+  const [showWeaker, setShowWeaker] = useState(false);
+  useEffect(() => setShowWeaker(false), [results]);
+  if (loading) return <LoadingState label="Reading through your resumes…" />;
+  if (error) return <ErrorNote message={error} />;
+  if (!results) return null;
+  if (!results.data.length) return <section className={`${panel} flex min-h-48 flex-col items-center justify-center px-6 py-10 text-center`}><div className="grid size-12 place-items-center rounded-full border border-brass/25 text-brass"><Search /></div><h2 className="mt-4 font-display text-xl">Nothing to search yet.</h2><p className="mt-2 max-w-md text-sm text-muted-foreground">Upload a resume and it becomes searchable by content.</p></section>;
+  const best = results.data[0]!.similarity;
+  const close = results.data.filter((r) => best - r.similarity <= CLOSE_MATCH_GAP);
+  const weaker = results.data.slice(close.length);
+  return <section className={`${panel} p-5 md:p-6`}>
+    <div className="text-sm text-muted-foreground">{close.length === 1 ? "1 close match" : `${close.length} close matches`} for <span className="text-foreground">"{results.query}"</span></div>
+    {results.pending > 0 && <p className="mt-1 text-xs text-muted-foreground">{results.pending} older resume{results.pending === 1 ? " is" : "s are"} still being indexed. Search again to include {results.pending === 1 ? "it" : "them"}.</p>}
+    <div className="mt-4 space-y-3">{close.map((r, index) => <ContentResultCard key={r.id} result={r} best={index === 0} />)}</div>
+    {weaker.length > 0 && (showWeaker
+      ? <div className="mt-3 space-y-3 opacity-80">{weaker.map((r) => <ContentResultCard key={r.id} result={r} best={false} />)}</div>
+      : <Button type="button" variant="outline" className={`mt-4 rounded-full ${quietButton}`} onClick={() => setShowWeaker(true)}>Show {weaker.length} weaker match{weaker.length === 1 ? "" : "es"}</Button>)}
+  </section>;
+}
+
+function ContentResultCard({ result, best }: { result: ContentSearchResult; best: boolean }) {
+  return <Link to="/resumes/$id" params={{ id: String(result.id) }} className="block rounded-lg border border-border/60 bg-raise/40 p-4 transition-colors hover:border-brass/40 hover:bg-raise">
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="truncate text-sm">{result.file_name}</span>{best && <span className="rounded-full bg-brass/15 px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-brass">Best match</span>}</div><div className="truncate text-xs text-muted-foreground">{result.name || "Unnamed candidate"} · {formatDate(result.uploaded_at)}</div></div>
+      <div className="shrink-0 font-display text-lg text-brass-lt">{result.resume_rating}<span className="text-xs text-muted-foreground">/10</span></div>
+    </div>
+    <p className="mt-2 border-l-2 border-brass/40 pl-3 text-sm text-muted-foreground">{result.snippet}</p>
+  </Link>;
+}
 function EmptyHistory({ query }: { query: string }) { return <section className={`${panel} flex min-h-64 flex-col items-center justify-center px-6 py-12 text-center`}><div className="grid size-12 place-items-center rounded-full border border-brass/25 text-brass"><History /></div><h2 className="mt-4 font-display text-xl">{query ? "No dossiers match that search." : "Your archive is waiting."}</h2><p className="mt-2 max-w-md text-sm text-muted-foreground">{query ? "Try a different name, email, or filename." : "Upload your first resume to create a structured dossier you can return to anytime."}</p>{!query && <Button asChild className="mt-5 rounded-full bg-brass text-primary-foreground hover:bg-brass-lt"><Link to="/"><Upload />Analyze a resume</Link></Button>}</section>; }
 
 const GUIDE_STEPS: { icon: React.ReactNode; title: string; body: string }[] = [
@@ -352,7 +428,7 @@ const GUIDE_STEPS: { icon: React.ReactNode; title: string; body: string }[] = [
   { icon: <BriefcaseBusiness />, title: "2. Score it against a job description", body: "Open any resume's dossier and click \"JD match.\" Paste a job description (30 characters minimum) and click \"Score my resume.\" You'll get a 0-100 match score, matched and missing keywords, ATS formatting issues, a summary, and a recommendation, specific to that JD. Paste a different JD any time for a fresh score." },
   { icon: <MessageCircle />, title: "3. Ask the assistant", body: "From a dossier, click \"Assistant\" to open a chat grounded in that specific resume. Ask what to tailor for a role, which bullets need more proof, or how to prepare for an interview. It remembers the conversation as you go." },
   { icon: <WandSparkles />, title: "4. Rewrite weak bullets", body: "Inside a dossier's work experience section, click \"Rewrite bullet\" under any line. The assistant returns a stronger rewrite, a couple of alternatives, and a one-line reason why, each with a copy button so you can drop it straight into your resume file." },
-  { icon: <History />, title: "5. Revisit anytime", body: "Every analyzed resume is saved to History, searchable by name, email, or filename. Open an old dossier to re-run a JD match, keep chatting, or delete it if you no longer need it." },
+  { icon: <History />, title: "5. Revisit anytime", body: "Every analyzed resume is saved to History, searchable by name, email, or filename. Switch to Content to search by meaning, for example \"led a cloud migration\". Open an old dossier to re-run a JD match, keep chatting, or delete it if you no longer need it." },
 ];
 
 function PublicPage({ children }: { children: React.ReactNode }) {

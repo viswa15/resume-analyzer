@@ -35,6 +35,8 @@ router.use(requireAuth);
 
 router.post('/upload', uploadLimiter, upload.single('resume'), resumeController.uploadResume);
 router.get('/', resumeController.getAllResumes);
+// Before '/:id' so 'search' isn't read as a resume id.
+router.get('/search', aiLimiter, resumeController.searchResumesByContent);
 router.post('/rewrite', aiLimiter, validate(rewriteSchema), resumeController.rewriteBullet);
 router.get('/:id', resumeController.getResumeById);
 router.delete('/:id', resumeController.deleteResume);

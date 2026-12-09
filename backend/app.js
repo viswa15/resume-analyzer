@@ -16,6 +16,8 @@ const resumeRoutes = require('./routes/resumeRoutes');
 const applicationRoutes = require('./routes/applicationRoutes');
 const jobRoutes = require('./routes/jobRoutes');
 const insightsRoutes = require('./routes/insightsRoutes');
+const savedSearchRoutes = require('./routes/savedSearchRoutes');
+const internalRoutes = require('./routes/internalRoutes');
 const errorHandler = require('./middleware/errorHandler');
 const logger = require('./utils/logger');
 
@@ -35,7 +37,8 @@ app.use(cors(corsOrigins ? { origin: corsOrigins } : undefined));
 app.use(express.json());
 
 app.use((req, res, next) => {
-  logger.info(`${req.method} ${req.originalUrl}`);
+  // Unsubscribe links carry a secret token; keep it out of the logs.
+  logger.info(`${req.method} ${req.originalUrl.replace(/([?&]token=)[^&]+/, '$1[redacted]')}`);
   next();
 });
 
@@ -55,6 +58,8 @@ app.use('/api/resumes', resumeRoutes);
 app.use('/api/applications', applicationRoutes);
 app.use('/api/jobs', jobRoutes);
 app.use('/api/insights', insightsRoutes);
+app.use('/api/saved-searches', savedSearchRoutes);
+app.use('/api/internal', internalRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Not found.' });

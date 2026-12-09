@@ -56,6 +56,10 @@ openings that fit your experience, and tracking the applications you send.
   role. Ranking runs locally, so browsing jobs never spends AI quota. You can also search
   without picking a resume (for example, on behalf of a friend); results are then sorted newest
   first.
+- **Saved searches and job alerts.** Save up to five searches from the Jobs page. Once a day
+  each one is re-run, and postings that weren't there before show up as "N new" on the Jobs
+  page and, when email is set up, in one daily summary email. Every email has a one-click
+  unsubscribe link, and alerts can be turned off per search.
 - **Application tracker.** Save a role in one click from the job results and move it through
   saved → applied → interviewing → offer / rejected, with notes on each.
 
@@ -238,6 +242,12 @@ from the response, click **Authorize** and paste it in.
 | `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` | for job search | Free keys from https://developer.adzuna.com/. Without them, job search returns a friendly "not configured" message |
 | `ADZUNA_COUNTRY` | no (`in`) | Country to search: `in`, `us`, `gb`, ... |
 | `CORS_ORIGIN` | prod: recommended | Comma-separated frontend URLs allowed to call the API. Unset allows any site |
+| `CRON_SECRET` | for job alerts | Long random string. The daily alerts workflow sends it to `/api/internal/job-alerts/run`; without it that endpoint doesn't exist |
+| `RESEND_API_KEY` | for alert emails | From [resend.com](https://resend.com). Without it, new matches still appear in the app but no email is sent |
+| `ALERTS_FROM_EMAIL` | no | Sender, e.g. `Job Alerts <alerts@your-domain.com>`. Defaults to Resend's test sender, which only delivers to the Resend account's own email; verify a domain in Resend to email every user |
+| `APP_URL` | no | Frontend URL for links in emails. Defaults to the first `CORS_ORIGIN` |
+| `API_PUBLIC_URL` | no | Backend URL for unsubscribe links. Defaults to the URL the alerts run was called on |
+| `JOB_ALERTS_MAX_PER_RUN` / `JOB_ALERTS_DELAY_MS` | no (`50` / `2500`) | Saved searches checked per run and the pause between Adzuna calls, to stay inside Adzuna's free limits |
 | `LOG_LEVEL` | no (`info`) | Winston log level |
 
 ### `frontend/.env`
@@ -315,6 +325,12 @@ Postgres is deleted after 30 days.
 Update `HEALTH_URL` in that file if your service URL is different. GitHub pauses scheduled
 workflows after 60 days without repo activity; re-enable it from the **Actions** tab.
 
+**Job alerts:** `.github/workflows/job-alerts.yml` runs once a day (09:00 IST) and calls
+`/api/internal/job-alerts/run`. To turn it on, generate a secret (`openssl rand -hex 32`), add it
+as `CRON_SECRET` both in Render's Environment and in GitHub (**Settings → Secrets and variables →
+Actions**). Add `RESEND_API_KEY` in Render to send emails too. You can trigger a run by hand
+from the **Actions** tab.
+
 ### 3. Frontend (Vercel)
 1. **Add New → Project** → import this repo, with **Root Directory** set to `frontend`.
 2. Environment: `VITE_API_BASE_URL` = your Render URL (no `/api`), `DEPLOY_TARGET=vercel`.
@@ -323,9 +339,3 @@ workflows after 60 days without repo activity; re-enable it from the **Actions**
 ### 4. Lock down CORS
 In Render, set `CORS_ORIGIN` to your Vercel URL (no trailing slash; separate several with
 commas). Only your frontend can then call the API from a browser.
-
----
-
-## 🗺️ Possible Next Steps
-
-- Saving job searches with alerts for new matching postings

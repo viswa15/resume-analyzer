@@ -103,6 +103,76 @@ paths:
         '413': { description: File is over 5MB }
         '415': { description: Not a PDF or DOCX file }
         '422': { description: File is unreadable or has no extractable text }
+  /saved-searches:
+    get:
+      summary: List the current user's saved job searches
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: "`data` (each with `new_jobs` and `new_count`), `limit` (5) and `emailEnabled`" }
+    post:
+      summary: Save a job search; today's results are marked as seen so alerts only include later postings
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [what]
+              properties:
+                name: { type: string, maxLength: 120 }
+                what: { type: string, minLength: 2, maxLength: 200 }
+                location: { type: string, maxLength: 120 }
+                maxDaysOld: { type: integer }
+                salaryMin: { type: integer }
+                salaryMax: { type: integer }
+                employmentType: { type: string, enum: [full_time, part_time, contract, permanent] }
+                alertsEnabled: { type: boolean, default: true }
+      responses:
+        '201': { description: Saved search created }
+        '400': { description: Validation failed }
+        '409': { description: Already at the limit of 5 saved searches }
+  /saved-searches/{id}:
+    patch:
+      summary: Rename a saved search or turn its alerts on/off
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: id, required: true, schema: { type: integer } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { name: { type: string }, alertsEnabled: { type: boolean } } }
+      responses:
+        '200': { description: Updated saved search }
+        '404': { description: Not found }
+    delete:
+      summary: Delete a saved search
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: id, required: true, schema: { type: integer } }]
+      responses:
+        '204': { description: Deleted }
+        '404': { description: Not found }
+  /saved-searches/{id}/seen:
+    post:
+      summary: Clear the "new" postings of a saved search
+      security: [{ bearerAuth: [] }]
+      parameters: [{ in: path, name: id, required: true, schema: { type: integer } }]
+      responses:
+        '200': { description: Updated saved search }
+  /saved-searches/unsubscribe:
+    get:
+      summary: Turn off alerts from an email link (no sign-in; the token is the credential)
+      parameters: [{ in: query, name: token, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: HTML confirmation page }
+        '404': { description: Unknown token }
+  /internal/job-alerts/run:
+    post:
+      summary: Run due saved-search alerts (called daily by GitHub Actions with "Authorization Bearer CRON_SECRET")
+      responses:
+        '200': { description: "Summary: checked, failed, newJobs, emailsSent, emailEnabled" }
+        '401': { description: Wrong secret }
+        '404': { description: CRON_SECRET not configured }
   /resumes/search:
     get:
       summary: Search the current user's resumes by meaning (semantic search)

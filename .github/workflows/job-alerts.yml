@@ -1,0 +1,40 @@
+name: Job alerts
+
+# Once a day, re-runs every saved job search that has alerts on, stores new postings for the app
+# and emails each user a summary (email only if RESEND_API_KEY is set on Render).
+#
+# Setup:
+# 1. Pick a long random secret (e.g. `openssl rand -hex 32`).
+# 2. Render > the backend service > Environment: add CRON_SECRET with that value.
+# 3. GitHub > Settings > Secrets and variables > Actions: add a repository secret
+#    named CRON_SECRET with the same value.
+# Until CRON_SECRET is set on Render the endpoint answers 404 and this workflow fails; until it is
+# set in GitHub, the workflow skips the call with a notice.
+#
+# Scheduled workflows only run from the default branch (main), and GitHub can start them late.
+
+on:
+  schedule:
+    - cron: "30 3 * * *" # 03:30 UTC = 09:00 IST
+  workflow_dispatch:
+
+jobs:
+  run-alerts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BACKEND_URL: https://resume-analyzer-7lfr.onrender.com
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - name: Wake the backend
+        run: curl --fail --silent --show-error --max-time 120 --retry 2 --retry-delay 10 "$BACKEND_URL/api/health"
+
+      - name: Run saved-search alerts
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::notice::CRON_SECRET is not set in this repository's secrets; skipping."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error --max-time 600 \
+            -X POST -H "Authorization: Bearer $CRON_SECRET" \
+            "$BACKEND_URL/api/internal/job-alerts/run"

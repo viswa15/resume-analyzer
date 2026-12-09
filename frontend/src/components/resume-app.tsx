@@ -9,6 +9,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from 
 import { api, type Application, type ApplicationStatus, type ChatMessage, type ContentSearchResult, type CoverLetterTone, type EmploymentType, type JobMatch, type MatchResult, type Resume, type ResumeListItem, type RewriteResult, type User } from "../lib/resume-api";
 import { useApiAction } from "../lib/use-api-action";
 import { useAuth } from "../lib/auth";
+import { SavedSearchesPanel, type SavedSearchFilters } from "./saved-searches";
 import { byRichnessThenOriginal, getResumeContentProfile, type SectionRichness } from "../lib/content-profile";
 
 export const panel = "rounded-xl border border-border/60 bg-panel/80";
@@ -770,6 +771,15 @@ export function JobsPage() {
     setSkillMatchOnly(false);
     void load({ what: "", where: "", maxDaysOld: "", employmentType: "", salaryMin: "", salaryMax: "" });
   };
+  const applySaved = (filters: SavedSearchFilters) => {
+    setWhat(filters.what);
+    setWhere(filters.where);
+    setMaxDaysOld(filters.maxDaysOld);
+    setEmploymentType(filters.employmentType);
+    setSalaryMin(filters.salaryMin);
+    setSalaryMax(filters.salaryMax);
+    void load(filters);
+  };
   const visibleJobs = jobs?.filter((job) => (!goodFitOnly || job.experienceFit.tier === "good") && (!skillMatchOnly || job.score > 0)) ?? null;
   return (
     <AppLayout>
@@ -839,6 +849,7 @@ export function JobsPage() {
           Based on this resume's work history, you have <span className="text-brass-lt">~{candidateExperienceYears.toFixed(1)} {candidateExperienceYears === 1 ? "year" : "years"}</span> of experience. Results are ranked by experience fit first, skill match second.
         </p>
       )}
+      {!pathResumeId && <SavedSearchesPanel current={{ what: what.trim(), location: where.trim() || undefined, maxDaysOld: maxDaysOld ? Number(maxDaysOld) : undefined, salaryMin: salaryMin ? Number(salaryMin) : undefined, salaryMax: salaryMax ? Number(salaryMax) : undefined, employmentType: employmentType || undefined }} onApply={applySaved} />}
       <div className="mt-6">
         <ErrorNote message={search.error} />
         {jobs === null ? (

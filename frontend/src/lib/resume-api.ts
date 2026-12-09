@@ -56,6 +56,26 @@ export type RewriteResult = { rewritten: string; alternatives: string[]; why: st
 export type ExperienceRequirement = { min: number | null; max: number | null; approximate: boolean };
 export type ExperienceFitTier = "good" | "unknown" | "overqualified" | "underqualified";
 export type EmploymentType = "full_time" | "part_time" | "contract" | "permanent";
+
+/** A posting a saved search found since the user last looked. */
+export type SavedSearchJob = { id: string; title: string; company: string; location: string; url: string | null; salaryMin: number | null; salaryMax: number | null; postedAt: string | null };
+export type SavedSearch = {
+  id: number;
+  name: string;
+  what: string;
+  location: string | null;
+  max_days_old: number | null;
+  salary_min: number | null;
+  salary_max: number | null;
+  employment_type: EmploymentType | null;
+  alerts_enabled: boolean;
+  new_jobs: SavedSearchJob[];
+  new_count: number;
+  last_checked_at: string | null;
+  last_emailed_at: string | null;
+  created_at: string;
+};
+export type NewSavedSearch = { what: string; location?: string | undefined; maxDaysOld?: number | undefined; salaryMin?: number | undefined; salaryMax?: number | undefined; employmentType?: EmploymentType | undefined };
 export type JobMatch = {
   id: string;
   title: string;
@@ -275,6 +295,11 @@ export const api = {
   },
   insights: () => request<InsightsData>("/insights"),
   listApplications: (status?: ApplicationStatus | "") => request<{ data: Application[] }>(`/applications${status ? `?status=${status}` : ""}`),
+  listSavedSearches: () => request<{ data: SavedSearch[]; limit: number; emailEnabled: boolean }>("/saved-searches"),
+  createSavedSearch: (body: NewSavedSearch) => request<SavedSearch>("/saved-searches", { method: "POST", body: JSON.stringify(body) }),
+  updateSavedSearch: (id: number, body: { name?: string; alertsEnabled?: boolean }) => request<SavedSearch>(`/saved-searches/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+  markSavedSearchSeen: (id: number) => request<SavedSearch>(`/saved-searches/${id}/seen`, { method: "POST" }),
+  deleteSavedSearch: (id: number) => request<void>(`/saved-searches/${id}`, { method: "DELETE" }),
   createApplication: (body: { company: string; roleTitle: string; jobUrl?: string | undefined; status?: ApplicationStatus | undefined; notes?: string | undefined; appliedAt?: string | undefined; resumeId?: string | number | undefined }) => request<Application>("/applications", { method: "POST", body: JSON.stringify(body) }),
   updateApplication: (id: number, body: Partial<{ company: string; roleTitle: string; jobUrl: string; status: ApplicationStatus; notes: string; appliedAt: string }>) => request<Application>(`/applications/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   deleteApplication: (id: number) => request<void>(`/applications/${id}`, { method: "DELETE" }),

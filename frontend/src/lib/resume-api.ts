@@ -39,6 +39,9 @@ export type ResumeListItem = Pick<
   "id" | "file_name" | "name" | "email" | "uploaded_at" | "resume_rating"
 >;
 
+/** A resume ranked by how closely its content matches a "search by content" query. */
+export type ContentSearchResult = ResumeListItem & { similarity: number; snippet: string };
+
 export type Pagination = { page: number; limit: number; total: number; totalPages: number };
 export type ChatMessage = { id: number | string; role: "user" | "assistant"; content: string; created_at: string };
 export type MatchResult = {
@@ -192,6 +195,7 @@ export const api = {
   me: () => request<User>("/auth/me"),
   upload: (file: File) => { const body = new FormData(); body.append("resume", file); return request<Resume>("/resumes/upload", { method: "POST", body }); },
   listResumes: (page: number, limit: number, q: string) => request<{ data: ResumeListItem[]; pagination: Pagination }>(`/resumes?page=${page}&limit=${limit}&q=${encodeURIComponent(q)}`),
+  searchResumesByContent: (q: string) => request<{ data: ContentSearchResult[]; pending: number }>(`/resumes/search?q=${encodeURIComponent(q)}`),
   getResume: (id: string) => request<Resume>(`/resumes/${id}`),
   deleteResume: (id: string) => request<void>(`/resumes/${id}`, { method: "DELETE" }),
   match: (id: string, jobDescription: string) => request<MatchResult>(`/resumes/${id}/match`, { method: "POST", body: JSON.stringify({ jobDescription }) }),

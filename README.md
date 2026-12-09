@@ -66,7 +66,9 @@ openings that fit your experience, and tracking the applications you send.
   data/ML, DevOps and product), checked against your latest resume to show which steps you've
   already covered.
 - **History.** Every analyzed resume, searchable by file name, candidate name or email, with
-  pagination.
+  pagination. **Search by content** finds resumes by meaning, not exact words: "container
+  orchestration" also finds a resume that only says Kubernetes. It uses Gemini embeddings
+  stored in Postgres with `pgvector`; close matches come first, weaker ones fold away.
 
 ### Built properly underneath
 - **Clear feedback.** Toast notifications confirm completed actions (analysis ready, match
@@ -98,6 +100,7 @@ single request** per action:
 | Tailored resume | 1 | per tailoring run; the PDF export is generated locally |
 | Bullet rewriter | 1 | per bullet |
 | Cover letter | 1 | per letter |
+| Search by content | 1 embedding call | per search, plus one per upload (embedding quota, separate from the text models) |
 | ATS checker, job search ranking, insights, roadmaps, history, tracker | **0** | never |
 
 Job search makes **one Adzuna request per search** (20 results) and no AI calls.
@@ -158,7 +161,7 @@ Browser ── TanStack Start app on Vercel (SSR)
 Express API on Render ── Helmet · CORS · rate limits · Zod validation
    │
    ├── /api/auth ─────────────► users
-   ├── /api/resumes ──────────► resumes · chat_messages · match_history
+   ├── /api/resumes ──────────► resumes · resume_embeddings · chat_messages · match_history
    │      ├── Gemini: analysis · chat · JD match · tailor · rewrite · cover letter
    │      └── local:  ATS checker · PDF export
    ├── /api/jobs ─────────────► Adzuna API, ranked locally (experience fit → skill overlap)
@@ -325,5 +328,4 @@ commas). Only your frontend can then call the API from a browser.
 
 ## 🗺️ Possible Next Steps
 
-- Semantic search across a user's resume history with vector embeddings
 - Saving job searches with alerts for new matching postings

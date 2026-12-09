@@ -5,6 +5,7 @@ const logger = require('../utils/logger');
 const asyncHandler = require('../utils/asyncHandler');
 const { analyzeResumeWithAI } = require('../services/analysisService');
 const { extractResumeText } = require('../services/documentParser');
+const { embedResume, searchResumes } = require('../services/embeddingService');
 const { matchResumeToJob } = require('../services/jdMatchService');
 const { answerQuestionAboutResume, streamAnswerAboutResume } = require('../services/chatService');
 const { rewriteBulletPoint } = require('../services/rewriteService');
@@ -73,6 +74,22 @@ const uploadResume = asyncHandler(async (req, res) => {
 
   const { rows } = await db.query(query, values);
   res.status(201).json(rows[0]);
+
+  // After responding, so the upload isn't slowed down. Failures are retried on the next search.
+  void embedResume(rows[0].id, req.user.id, resumeText);
+});
+
+/**
+ * Semantic search: ranks the user's resumes by how closely their content matches the meaning
+ * of the query (e.g. "led a team migrating to Kubernetes"), not just exact words.
+ */
+const searchResumesByContent = asyncHandler(async (req, res) => {
+  const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+  if (q.length < 2 || q.length > 300) {
+    throw new ApiError(400, 'Search text must be between 2 and 300 characters.');
+  }
+  const { results, pending } = await searchResumes(req.user.id, q);
+  res.status(200).json({ data: results, pending });
 });
 
 /**
@@ -350,6 +367,7 @@ const deleteResume = asyncHandler(async (req, res) => {
 module.exports = {
   uploadResume,
   getAllResumes,
+  searchResumesByContent,
   getResumeById,
   matchJobDescription,
   getChatHistory,

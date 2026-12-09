@@ -103,6 +103,19 @@ paths:
         '413': { description: File is over 5MB }
         '415': { description: Not a PDF or DOCX file }
         '422': { description: File is unreadable or has no extractable text }
+  /resumes/search:
+    get:
+      summary: Search the current user's resumes by meaning (semantic search)
+      description: Ranks resumes by embedding similarity to the query. Resumes uploaded before this feature are embedded on the first search, up to 20 per call; `pending` counts the ones still waiting.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: query, name: q, required: true, schema: { type: string, minLength: 2, maxLength: 300 } }
+      responses:
+        '200':
+          description: Up to 10 resumes, best match first, each with `similarity` (0-1) and a matching `snippet`, plus `pending`
+        '400': { description: Search text missing or too long }
+        '429': { description: Embedding quota busy }
+        '503': { description: Embedding service unavailable }
   /resumes:
     get:
       summary: List the current user's resumes (paginated, searchable)

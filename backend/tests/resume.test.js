@@ -7,6 +7,7 @@ jest.mock('../services/documentParser', () => ({
   ...jest.requireActual('../services/documentParser'),
   extractResumeText: jest.fn(),
 }));
+jest.mock('../services/embeddingService', () => ({ embedResume: jest.fn(), searchResumes: jest.fn() }));
 jest.mock('../services/rewriteService', () => ({ rewriteBulletPoint: jest.fn() }));
 jest.mock('../services/adzunaService', () => ({ findJobsForResume: jest.fn() }));
 jest.mock('../services/coverLetterService', () => ({ generateCoverLetter: jest.fn() }));
@@ -15,6 +16,7 @@ const request = require('supertest');
 const db = require('../db');
 const { analyzeResumeWithAI } = require('../services/analysisService');
 const { extractResumeText } = require('../services/documentParser');
+const { embedResume, searchResumes } = require('../services/embeddingService');
 const { rewriteBulletPoint } = require('../services/rewriteService');
 const { findJobsForResume } = require('../services/adzunaService');
 const { generateCoverLetter } = require('../services/coverLetterService');
@@ -72,6 +74,45 @@ describe('Resume routes', () => {
 
     expect(res.status).toBe(201);
     expect(res.body.file_name).toBe('resume.pdf');
+  });
+
+  it('embeds a new upload after responding', async () => {
+    extractResumeText.mockResolvedValue('Resume text long enough to pass the minimum length check.');
+    analyzeResumeWithAI.mockResolvedValue({ name: 'Jane Doe', resume_rating: 7 });
+    db.query.mockResolvedValueOnce({ rows: [{ id: 9, file_name: 'resume.pdf' }] });
+
+    const res = await request(app)
+      .post('/api/resumes/upload')
+      .set('Authorization', authHeader())
+      .attach('resume', Buffer.from('%PDF-1.4'), { filename: 'resume.pdf', contentType: 'application/pdf' });
+
+    expect(res.status).toBe(201);
+    expect(embedResume).toHaveBeenCalledWith(9, 1, 'Resume text long enough to pass the minimum length check.');
+  });
+
+  it('searches resumes by content for the signed-in user', async () => {
+    searchResumes.mockResolvedValue({ results: [{ id: 3, file_name: 'cv.pdf', similarity: 0.71, snippet: 'Led a Kubernetes migration.' }], pending: 0 });
+
+    const res = await request(app)
+      .get('/api/resumes/search?q=kubernetes%20migration')
+      .set('Authorization', authHeader());
+
+    expect(res.status).toBe(200);
+    expect(searchResumes).toHaveBeenCalledWith(1, 'kubernetes migration');
+    expect(res.body.data[0].snippet).toBe('Led a Kubernetes migration.');
+    expect(res.body.pending).toBe(0);
+  });
+
+  it('rejects an empty or one-letter content search', async () => {
+    searchResumes.mockClear();
+    const res = await request(app).get('/api/resumes/search?q=%20a').set('Authorization', authHeader());
+    expect(res.status).toBe(400);
+    expect(searchResumes).not.toHaveBeenCalled();
+  });
+
+  it('requires auth for content search', async () => {
+    const res = await request(app).get('/api/resumes/search?q=python');
+    expect(res.status).toBe(401);
   });
 
   it('accepts a DOCX upload', async () => {

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { ArrowUp, Bot, ChartLine, ScanSearch, BookOpen, BriefcaseBusiness, Building2, Check, ChevronLeft, ChevronRight, ClipboardList, Copy, DollarSign, Eye, EyeOff, ExternalLink, FileText, Filter, History, ListChecks, LogOut, Mail, MapPin, Menu, MessageCircle, Milestone, Plus, Search, Send, Sparkles, Trash2, Upload, WandSparkles, X } from "lucide-react";
+import { ArrowUp, Bell, Bot, ChartLine, ScanSearch, BookOpen, BriefcaseBusiness, Building2, Check, ChevronLeft, ChevronRight, ClipboardList, Copy, DollarSign, Eye, EyeOff, ExternalLink, FileText, Filter, History, ListChecks, LogOut, Mail, MapPin, Menu, MessageCircle, Milestone, Plus, Search, Send, Sparkles, Trash2, Upload, WandSparkles, X } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
@@ -224,12 +224,46 @@ function ScoreCard({ resume }: { resume: Resume | null }) { const rating = resum
 function Stat({ label, value, small = false }: { label: string; value: string | number; small?: boolean }) { return <div className="rounded-lg border border-border/60 bg-raise/50 p-3"><div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{label}</div><div className={`${small ? "text-base" : "text-2xl"} mt-1 font-display leading-none text-foreground`}>{value}</div></div>; }
 function sectionCount(resume: Resume) { return [resume.summary, resume.work_experience.length, resume.education.length, resume.technical_skills.length, resume.projects.length, resume.certifications.length].filter(Boolean).length; }
 
-const LANDING_FEATURES: { icon: React.ReactNode; title: string; body: string }[] = [
-  { icon: <FileText />, title: "Instant rating", body: "Upload a PDF or Word resume and get a 1-10 rating plus a full structured breakdown in seconds." },
-  { icon: <BriefcaseBusiness />, title: "JD match scoring", body: "Paste any job description and see a 0-100 match score, keyword gaps, and ATS issues." },
-  { icon: <MessageCircle />, title: "Grounded chat", body: "Ask questions about your resume and get answers grounded in what you actually wrote." },
-  { icon: <WandSparkles />, title: "Bullet rewrites", body: "Turn any weak bullet into a stronger one, with alternatives and the reasoning behind them." },
+type Feature = { icon: React.ReactNode; title: string; body: string; isNew?: boolean };
+
+// The landing page groups features by stage of a job search, mirroring the README.
+const LANDING_GROUPS: { title: string; features: Feature[] }[] = [
+  {
+    title: "Understand your resume",
+    features: [
+      { icon: <FileText />, title: "Instant rating", body: "Upload a PDF or Word resume and get a 1-10 rating, a structured breakdown, improvement areas, and upskilling ideas.", isNew: true },
+      { icon: <MessageCircle />, title: "Chat with your resume", body: "Ask anything, like \"Is this ready for a senior role?\" Answers are grounded only in what you actually wrote." },
+      { icon: <ScanSearch />, title: "ATS checker", body: "Instant checks for headings, length, action verbs, numbers in your bullets, and keyword coverage. Free to run as often as you like." },
+    ],
+  },
+  {
+    title: "Target a specific job",
+    features: [
+      { icon: <BriefcaseBusiness />, title: "Job description match", body: "Paste a job description for a 0-100 match score, the keywords you hit and miss, and a recommendation." },
+      { icon: <WandSparkles />, title: "Tailored resume + PDF", body: "Rewrite your resume for one job using only facts already in it, see the score change, and export an ATS-friendly PDF." },
+      { icon: <Sparkles />, title: "Bullet rewrites", body: "Turn any weak bullet into a stronger, metric-driven one, with alternatives to choose from." },
+      { icon: <Mail />, title: "Cover letters", body: "Draft a cover letter for a job description, grounded in your real experience." },
+    ],
+  },
+  {
+    title: "Find and track jobs",
+    features: [
+      { icon: <Search />, title: "Live job search, ranked for you", body: "Current openings with filters for location, salary, and posting age, ranked by experience fit and skill overlap." },
+      { icon: <Bell />, title: "Saved searches and job alerts", body: "Save up to five searches and get a daily heads-up when new postings match.", isNew: true },
+      { icon: <ClipboardList />, title: "Application tracker", body: "Save a role in one click and move it from applied to interviewing to offer, with notes." },
+    ],
+  },
+  {
+    title: "See the bigger picture",
+    features: [
+      { icon: <ChartLine />, title: "Insights", body: "Rating and match-score trends, the skills you most often miss, and your application funnel." },
+      { icon: <Milestone />, title: "Learning roadmaps", body: "Learning paths for five tracks, checked against your resume to show what you've already covered." },
+      { icon: <History />, title: "Search by content", body: "Find any past resume by what it says, not just its name: \"container orchestration\" finds Kubernetes experience.", isNew: true },
+    ],
+  },
 ];
+
+function NewBadge() { return <span className="rounded-full bg-brass/15 px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-brass">New</span>; }
 
 function LandingPage() {
   return (
@@ -246,21 +280,29 @@ function LandingPage() {
       <section className="mx-auto max-w-3xl px-6 pb-16 pt-10 text-center md:pt-16">
         <div className="text-[11px] uppercase tracking-[0.22em] text-brass/80">Resume intelligence</div>
         <h1 className="mt-4 font-display text-4xl leading-tight md:text-5xl">Know exactly where your resume stands, and how to make it stronger.</h1>
-        <p className="mt-4 text-base text-muted-foreground md:text-lg">Upload a PDF or Word resume and get an instant rating, a job-description match score, a grounded chat assistant, and AI rewrites for every weak bullet.</p>
+        <p className="mt-4 text-base text-muted-foreground md:text-lg">Upload a PDF or Word resume once. Get an instant rating, tailor it to any job, find openings ranked for you, and get alerts when new ones appear.</p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Button asChild size="lg" className="rounded-full bg-brass text-primary-foreground hover:bg-brass-lt"><Link to="/register">Analyze your resume</Link></Button>
           <Button asChild size="lg" variant="outline" className={quietButton}><Link to="/guide">See how it works</Link></Button>
         </div>
       </section>
-      <section className="mx-auto grid max-w-5xl gap-4 px-6 pb-20 md:grid-cols-2">
-        {LANDING_FEATURES.map((feature) => (
-          <div key={feature.title} className={`${panel} p-5 md:p-6`}>
-            <div className="grid size-10 place-items-center rounded-full bg-brass/10 text-brass">{feature.icon}</div>
-            <h2 className="mt-4 font-display text-lg">{feature.title}</h2>
-            <p className="mt-1.5 text-sm text-muted-foreground">{feature.body}</p>
-          </div>
+      <div className="mx-auto max-w-5xl space-y-12 px-6 pb-20">
+        {LANDING_GROUPS.map((group) => (
+          <section key={group.title}>
+            <h2 className="text-[11px] uppercase tracking-[0.22em] text-brass/80">{group.title}</h2>
+            <div className={`mt-4 grid gap-4 sm:grid-cols-2 ${group.features.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+              {group.features.map((feature) => (
+                <div key={feature.title} className={`${panel} p-5 md:p-6`}>
+                  <div className="flex items-center justify-between gap-2"><div className="grid size-10 place-items-center rounded-full bg-brass/10 text-brass">{feature.icon}</div>{feature.isNew && <NewBadge />}</div>
+                  <h3 className="mt-4 font-display text-lg">{feature.title}</h3>
+                  <p className="mt-1.5 text-sm text-muted-foreground">{feature.body}</p>
+                </div>
+              ))}
+            </div>
+          </section>
         ))}
-      </section>
+        <div className="text-center"><Button asChild size="lg" className="rounded-full bg-brass text-primary-foreground hover:bg-brass-lt"><Link to="/register">Get started, it's free</Link></Button></div>
+      </div>
     </div>
   );
 }
@@ -278,7 +320,28 @@ export function AnalysisPage() {
   const { handleUnauthorized } = useAuth();
   useEffect(() => { api.listResumes(1, 3, "").then(async (result) => { setRecent(result.data); const first = result.data[0]; if (first) setResume(await api.getResume(String(first.id))); }).catch((error) => { if (error?.status === 401) handleUnauthorized(); }).finally(() => setLoading(false)); }, [handleUnauthorized]);
   return <AppLayout><PageHeader eyebrow="Analysis workspace" title={resume?.name ? `${resume.name}'s dossier` : "Build your resume dossier"} description={resume ? `${resume.file_name} · analyzed ${formatDate(resume.uploaded_at)}` : "Upload a resume to turn experience into a clear, actionable read."} actions={resume ? <><Button asChild variant="outline" className={quietButton}><Link to="/resumes/$id/match" params={{ id: String(resume.id) }}>JD match</Link></Button>
-          <Button asChild variant="outline" className={quietButton}><Link to="/resumes/$id/ats" params={{ id: String(resume.id) }}><ScanSearch />ATS check</Link></Button><Button asChild className="rounded-full bg-brass text-primary-foreground hover:bg-brass-lt"><Link to="/resumes/$id/chat" params={{ id: String(resume.id) }}><MessageCircle />Start assistant</Link></Button></> : undefined} /><div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]"><UploadPanel onUploaded={(next) => { setResume(next); setRecent((items) => [next, ...items.filter((item) => item.id !== next.id)].slice(0, 3)); toast.success("Resume analysis is ready"); }} /><ScoreCard resume={resume} /></div>{loading ? <div className="mt-4"><LoadingState label="Loading your latest dossier…" /></div> : resume ? <ResumeOverview resume={resume} /> : <EmptyAnalysis />}{recent.length > 0 && <RecentUploads items={recent} onDeleted={(id) => { setRecent((items) => items.filter((item) => item.id !== id)); setResume((current) => (current?.id === id ? null : current)); }} />}</AppLayout>;
+          <Button asChild variant="outline" className={quietButton}><Link to="/resumes/$id/ats" params={{ id: String(resume.id) }}><ScanSearch />ATS check</Link></Button><Button asChild className="rounded-full bg-brass text-primary-foreground hover:bg-brass-lt"><Link to="/resumes/$id/chat" params={{ id: String(resume.id) }}><MessageCircle />Start assistant</Link></Button></> : undefined} /><WhatsNew /><div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]"><UploadPanel onUploaded={(next) => { setResume(next); setRecent((items) => [next, ...items.filter((item) => item.id !== next.id)].slice(0, 3)); toast.success("Resume analysis is ready"); }} /><ScoreCard resume={resume} /></div>{loading ? <div className="mt-4"><LoadingState label="Loading your latest dossier…" /></div> : resume ? <ResumeOverview resume={resume} /> : <EmptyAnalysis />}{recent.length > 0 && <RecentUploads items={recent} onDeleted={(id) => { setRecent((items) => items.filter((item) => item.id !== id)); setResume((current) => (current?.id === id ? null : current)); }} />}</AppLayout>;
+}
+
+// Signed-in users never see the landing page, so new features are announced here once.
+// Bump WHATS_NEW_VERSION (and the list) when shipping new features; it shows again for everyone.
+const WHATS_NEW_VERSION = "2026-12";
+const WHATS_NEW_KEY = "deepklarity_whats_new_dismissed";
+function WhatsNew() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => { setVisible(window.localStorage.getItem(WHATS_NEW_KEY) !== WHATS_NEW_VERSION); }, []);
+  if (!visible) return null;
+  const dismiss = () => { window.localStorage.setItem(WHATS_NEW_KEY, WHATS_NEW_VERSION); setVisible(false); };
+  const items: { icon: React.ReactNode; title: string; body: string; to: "/jobs" | "/history" | "/" ; cta: string }[] = [
+    { icon: <Bell />, title: "Job alerts", body: "Save a search on Jobs and hear about new postings every day.", to: "/jobs", cta: "Try it" },
+    { icon: <Search />, title: "Search by content", body: "Find past resumes by meaning in History, not just by name.", to: "/history", cta: "Try it" },
+    { icon: <Upload />, title: "Word uploads", body: "Upload .docx resumes as well as PDFs.", to: "/", cta: "" },
+  ];
+  return <section className={`${panel} mt-6 border-brass/30 p-5 md:p-6`} aria-label="What's new">
+    <div className="flex items-start justify-between gap-3"><div className="flex items-center gap-2"><Sparkles className="size-4 text-brass" /><h2 className="font-display text-lg">What's new</h2></div><Button type="button" variant="ghost" size="icon" className="size-8 text-muted-foreground" onClick={dismiss} aria-label="Dismiss what's new"><X /></Button></div>
+    <div className="mt-3 grid gap-3 sm:grid-cols-3">{items.map((item) => <div key={item.title} className="rounded-lg border border-border/60 bg-raise/40 p-4"><div className="flex items-center gap-2 text-sm text-foreground"><span className="text-brass [&>svg]:size-4">{item.icon}</span>{item.title}</div><p className="mt-1.5 text-xs text-muted-foreground">{item.body}</p>{item.cta && <Link to={item.to} className="mt-2 inline-flex items-center text-xs text-brass hover:text-brass-lt">{item.cta}<ChevronRight className="ml-0.5 size-3" /></Link>}</div>)}</div>
+    <p className="mt-3 text-xs text-muted-foreground">See every feature in the <Link to="/guide" className="text-brass hover:text-brass-lt">Guide</Link>.</p>
+  </section>;
 }
 
 function EmptyAnalysis() { return <section className={`${panel} mt-4 p-6`}><div className="flex items-start gap-4"><div className="grid size-10 shrink-0 place-items-center rounded-full bg-brass/10 text-brass"><FileText /></div><div><h2 className="font-display text-xl">Your next opportunity starts here.</h2><p className="mt-1 max-w-prose text-sm text-muted-foreground">A first analysis gives you the rating, structure, and next steps to make your resume easier to trust.</p></div></div></section>; }
@@ -424,12 +487,41 @@ function ContentResultCard({ result, best }: { result: ContentSearchResult; best
 }
 function EmptyHistory({ query }: { query: string }) { return <section className={`${panel} flex min-h-64 flex-col items-center justify-center px-6 py-12 text-center`}><div className="grid size-12 place-items-center rounded-full border border-brass/25 text-brass"><History /></div><h2 className="mt-4 font-display text-xl">{query ? "No dossiers match that search." : "Your archive is waiting."}</h2><p className="mt-2 max-w-md text-sm text-muted-foreground">{query ? "Try a different name, email, or filename." : "Upload your first resume to create a structured dossier you can return to anytime."}</p>{!query && <Button asChild className="mt-5 rounded-full bg-brass text-primary-foreground hover:bg-brass-lt"><Link to="/"><Upload />Analyze a resume</Link></Button>}</section>; }
 
-const GUIDE_STEPS: { icon: React.ReactNode; title: string; body: string }[] = [
-  { icon: <Upload />, title: "1. Upload your resume", body: "Drop in a PDF or DOCX from the Analysis page. Within seconds you get a rating out of 10, plus a full structured breakdown: contact info, work experience, education, skills, projects, certifications, improvement areas, and upskill suggestions. This happens once per upload and never changes afterward." },
-  { icon: <BriefcaseBusiness />, title: "2. Score it against a job description", body: "Open any resume's dossier and click \"JD match.\" Paste a job description (30 characters minimum) and click \"Score my resume.\" You'll get a 0-100 match score, matched and missing keywords, ATS formatting issues, a summary, and a recommendation, specific to that JD. Paste a different JD any time for a fresh score." },
-  { icon: <MessageCircle />, title: "3. Ask the assistant", body: "From a dossier, click \"Assistant\" to open a chat grounded in that specific resume. Ask what to tailor for a role, which bullets need more proof, or how to prepare for an interview. It remembers the conversation as you go." },
-  { icon: <WandSparkles />, title: "4. Rewrite weak bullets", body: "Inside a dossier's work experience section, click \"Rewrite bullet\" under any line. The assistant returns a stronger rewrite, a couple of alternatives, and a one-line reason why, each with a copy button so you can drop it straight into your resume file." },
-  { icon: <History />, title: "5. Revisit anytime", body: "Every analyzed resume is saved to History, searchable by name, email, or filename. Switch to Content to search by meaning, for example \"led a cloud migration\". Open an old dossier to re-run a JD match, keep chatting, or delete it if you no longer need it." },
+// Every feature, in the order a job search usually goes, using the app's real button names.
+const GUIDE_SECTIONS: { title: string; steps: Feature[] }[] = [
+  {
+    title: "Understand your resume",
+    steps: [
+      { icon: <Upload />, title: "Upload your resume", body: "On the Analysis page, drop in a PDF or Word (.docx) file. Within seconds you get a rating out of 10 and a full breakdown: contact info, experience, education, skills, projects, certifications, improvement areas, and upskill suggestions. Old .doc files need to be saved as .docx or PDF first." },
+      { icon: <MessageCircle />, title: "Ask the assistant", body: "From a resume's dossier, click \"Assistant\" to chat about that resume. Ask what to tailor for a role, which bullets need more proof, or how to prepare for an interview. Answers stream in, can be stopped, and the conversation is saved." },
+      { icon: <ScanSearch />, title: "Run the ATS check", body: "Click \"ATS check\" to see how well applicant-tracking software can read your resume: headings, length, action verbs, numbers in bullets, and layout. Paste a job description to check keyword coverage too. It uses no AI, so run it as often as you like." },
+    ],
+  },
+  {
+    title: "Target a specific job",
+    steps: [
+      { icon: <BriefcaseBusiness />, title: "Score it against a job description", body: "Click \"JD match\", paste a job description, and click \"Score my resume\". You get a 0-100 match score, matched and missing keywords, formatting issues, and a recommendation. Every score is saved for your Insights." },
+      { icon: <WandSparkles />, title: "Tailor it and export a PDF", body: "Click \"Tailor\" and paste a job description. Your resume is rewritten for that role using only facts already in it, with a before/after view of the score. Edit anything you like, then download an ATS-friendly PDF." },
+      { icon: <Sparkles />, title: "Rewrite weak bullets", body: "In a dossier's work experience, click \"Rewrite bullet\" under any line for a stronger version plus alternatives, each with a copy button." },
+      { icon: <Mail />, title: "Write a cover letter", body: "Click \"Cover letter\", paste the job description, and pick a tone. The letter is based on your real experience." },
+    ],
+  },
+  {
+    title: "Find and track jobs",
+    steps: [
+      { icon: <Search />, title: "Search live openings", body: "On Jobs, search by role and location, and filter by posting age, salary, and employment type. Pick one of your resumes to rank results by experience fit and skill overlap, or search without one, for example for a friend." },
+      { icon: <Bell />, title: "Save searches and get alerts", body: "After searching, click \"Save this search\" (up to five). Each one is checked once a day, and new postings show up as \"N new\" on the Jobs page, and by email where email alerts are set up. Use the bell to turn alerts off, or the link in any alert email." },
+      { icon: <ClipboardList />, title: "Track your applications", body: "Click \"Track application\" on any job, then move it through saved, applied, interviewing, offer, or rejected on the Applications page, with notes." },
+    ],
+  },
+  {
+    title: "See the bigger picture",
+    steps: [
+      { icon: <ChartLine />, title: "Check your Insights", body: "See how your resume rating and match scores change over time, the skills job descriptions most often say you're missing, and how your applications are converting." },
+      { icon: <Milestone />, title: "Follow a learning roadmap", body: "Pick a track (frontend, backend, data/ML, DevOps, or product) to see which steps your latest resume already covers and what to learn next." },
+      { icon: <History />, title: "Find past resumes", body: "Every resume is saved in History. Search by name, email, or file name, or switch to \"Content\" to search by meaning, for example \"led a cloud migration\"." },
+    ],
+  },
 ];
 
 function PublicPage({ children }: { children: React.ReactNode }) {
@@ -452,8 +544,13 @@ function PublicPage({ children }: { children: React.ReactNode }) {
 export function GuidePage() {
   const { user, ready } = useAuth();
   const content = <>
-    <PageHeader eyebrow="Guide" title="How DeepKlarity works" description="Five steps from a raw PDF to a resume that's tailored, discussed, and improved." />
-    <div className="mt-6 space-y-4">{GUIDE_STEPS.map((step) => <section key={step.title} className={`${panel} flex gap-4 p-5 md:p-6`}><div className="grid size-10 shrink-0 place-items-center rounded-full bg-brass/10 text-brass">{step.icon}</div><div><h2 className="font-display text-lg">{step.title}</h2><p className="mt-1.5 max-w-prose text-sm text-muted-foreground">{step.body}</p></div></section>)}</div>
+    <PageHeader eyebrow="Guide" title="How DeepKlarity works" description="Everything you can do, from a first upload to tracking offers." />
+    {GUIDE_SECTIONS.map((section, sectionIndex) => (
+      <div key={section.title} className="mt-8">
+        <h2 className="text-[11px] uppercase tracking-[0.22em] text-brass/80">{sectionIndex + 1}. {section.title}</h2>
+        <div className="mt-3 space-y-3">{section.steps.map((step) => <section key={step.title} className={`${panel} flex gap-4 p-5 md:p-6`}><div className="grid size-10 shrink-0 place-items-center rounded-full bg-brass/10 text-brass">{step.icon}</div><div><h3 className="font-display text-lg">{step.title}</h3><p className="mt-1.5 max-w-prose text-sm text-muted-foreground">{step.body}</p></div></section>)}</div>
+      </div>
+    ))}
     <section className={`${panel} mt-4 p-5 md:p-6`}><h2 className="font-display text-lg">Two different scores, two different jobs</h2><p className="mt-2 max-w-prose text-sm text-muted-foreground">The <strong className="text-foreground">resume rating (out of 10)</strong> is generated once at upload and judges the resume on its own, how well-written, complete, and structured it is. The <strong className="text-foreground">JD match score (out of 100)</strong> only appears after you paste a job description, and measures how well that resume aligns with that specific role. Uploading again won't change the rating unless the resume itself changes; matching against a different JD will always give a different match score.</p></section>
   </>;
   if (!ready) return <div className="min-h-screen bg-background" />;

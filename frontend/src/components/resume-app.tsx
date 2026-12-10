@@ -140,7 +140,44 @@ function isSupportedResume(file: File) {
   return file.type === "application/pdf" || file.type === DOCX_MIME || name.endsWith(".pdf") || name.endsWith(".docx");
 }
 
-function UploadPanel({ onUploaded }: { onUploaded: (resume: Resume) => void }) {
+// The upload request gives no progress events, so the steps advance on a
+// timer that matches a typical analysis; the last step keeps spinning until
+// the result actually arrives, so the card never claims to be done early.
+const ANALYSIS_STEPS: { label: string; at: number }[] = [
+  { label: "Reading the file", at: 0 },
+  { label: "Extracting sections", at: 3 },
+  { label: "Scoring against hiring signals", at: 8 },
+  { label: "Building your dossier", at: 15 },
+];
+
+function AnalysisProgress({ fileName }: { fileName: string }) {
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const started = Date.now();
+    const timer = window.setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 500);
+    return () => window.clearInterval(timer);
+  }, []);
+  const current = ANALYSIS_STEPS.reduce((index, step, stepIndex) => (elapsed >= step.at ? stepIndex : index), 0);
+  return (
+    <div className="mt-4 rounded-xl border border-border/60 bg-raise/40 p-4" role="status" aria-live="polite">
+      <div className="flex items-center justify-between gap-3 text-sm">
+        <span className="min-w-0 truncate font-medium">Analyzing {fileName}</span>
+        <span className="shrink-0 tabular-nums text-xs text-muted-foreground">{elapsed}s</span>
+      </div>
+      <ol className="mt-3 space-y-2 text-sm">
+        {ANALYSIS_STEPS.map((step, index) => (
+          <li key={step.label} className={`flex items-center gap-2.5 ${index > current ? "text-muted-foreground/50" : index < current ? "text-muted-foreground" : "text-foreground"}`}>
+            {index < current ? <Check className="size-4 text-emerald-400" /> : index === current ? <span className="inline-block size-4 animate-spin rounded-full border-2 border-brass/25 border-t-brass" /> : <span className="inline-block size-4 rounded-full border border-border" />}
+            {step.label}
+          </li>
+        ))}
+      </ol>
+      <p className="mt-3 text-xs text-muted-foreground">Usually 15 to 30 seconds.</p>
+    </div>
+  );
+}
+
+function UploadPanel({ onUploaded, onBusyChange }: { onUploaded: (resume: Resume) => void; onBusyChange?: (busy: boolean) => void }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -152,11 +189,11 @@ function UploadPanel({ onUploaded }: { onUploaded: (resume: Resume) => void }) {
     if (candidate.size > 5 * 1024 * 1024) return setFileError("This file is over 5MB. Please choose a smaller file.");
     setFile(candidate);
   };
-  const submit = async () => { if (!file) return setFileError("Choose a PDF or DOCX file before starting analysis."); try { onUploaded(await upload.run(file)); setFile(null); } catch { /* surfaced inline */ } };
-  return <section className={`${panel} p-5 md:p-6`}><div className="flex items-center justify-between gap-3"><div className="font-display text-lg">New analysis</div><span className="text-xs font-medium text-muted-foreground">PDF or DOCX · up to 5MB</span></div><div onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); choose(event.dataTransfer.files[0]); }} className="mt-4 rounded-xl border border-dashed border-border bg-raise/40 px-6 py-9 text-center"><div className="mx-auto grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-brass to-ember text-primary-foreground shadow-[0_12px_30px_-10px_var(--color-brass)]"><ArrowUp /></div><p className="mt-4 text-sm text-muted-foreground">{file ? file.name : "Drop a resume here, or"}</p><input ref={inputRef} type="file" accept={RESUME_ACCEPT} className="hidden" onChange={(event) => choose(event.target.files?.[0])} /><Button variant="default" className="mt-3 rounded-full bg-brass text-primary-foreground ring-1 ring-brass/40 hover:bg-brass-lt" onClick={() => inputRef.current?.click()}>{file ? "Choose another" : "Choose file"}</Button><p className="mt-3 text-xs text-muted-foreground">We parse text, extract structure, and score it against hiring signals.</p></div><ErrorNote message={fileError || upload.error} />{file && !upload.loading && <Button className="mt-4 w-full rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt" onClick={submit}><Sparkles />Analyze {file.name}</Button>}{upload.loading && <div className="mt-4 rounded-lg border border-brass/25 bg-brass/10 px-4 py-3 text-sm text-brass"><span className="mr-2 inline-block size-3 animate-spin rounded-full border-2 border-brass/30 border-t-brass" />Reading your resume and building the dossier…</div>}</section>;
+  const submit = async () => { if (!file) return setFileError("Choose a PDF or DOCX file before starting analysis."); onBusyChange?.(true); try { onUploaded(await upload.run(file)); setFile(null); } catch { /* surfaced inline */ } finally { onBusyChange?.(false); } };
+  return <section className={`${panel} flex flex-col p-5 md:p-6`}><div className="flex items-center justify-between gap-3"><div className="font-display text-lg">New analysis</div><span className="text-xs font-medium text-muted-foreground">PDF or DOCX · up to 5MB</span></div><div onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); choose(event.dataTransfer.files[0]); }} className="mt-4 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-raise/40 px-6 py-9 text-center"><div className="mx-auto grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-brass to-ember text-primary-foreground shadow-[0_12px_30px_-10px_var(--color-brass)]"><ArrowUp /></div><p className="mt-4 text-sm text-muted-foreground">{file ? file.name : "Drop a resume here, or"}</p><input ref={inputRef} type="file" accept={RESUME_ACCEPT} className="hidden" onChange={(event) => choose(event.target.files?.[0])} /><Button variant="default" className="mt-3 rounded-full bg-brass text-primary-foreground ring-1 ring-brass/40 hover:bg-brass-lt" disabled={upload.loading} onClick={() => inputRef.current?.click()}>{file ? "Choose another" : "Choose file"}</Button><p className="mt-3 text-xs text-muted-foreground">We parse text, extract structure, and score it against hiring signals.</p></div><ErrorNote message={fileError || upload.error} />{file && !upload.loading && <Button className="mt-4 w-full rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt" onClick={submit}><Sparkles />Analyze {file.name}</Button>}{upload.loading && file && <AnalysisProgress fileName={file.name} />}</section>;
 }
 
-function ScoreCard({ resume }: { resume: Resume | null }) { const rating = resume?.resume_rating ?? 0; return <section className={`${panel} flex flex-col p-5 md:p-6`}><div className="text-xs font-medium text-muted-foreground">Overall rating</div>{resume ? <><div className="mt-4 flex items-center gap-5"><ScoreGauge value={rating} max={10} tone="brass" size={104} strokeWidth={9} /><p className="text-sm text-muted-foreground">{resume.improvement_areas || "Your structured analysis is ready to review."}</p></div><div className="mt-auto grid grid-cols-2 gap-3 pt-5"><Stat label="Sections found" value={sectionCount(resume)} /><Stat label="Uploaded" value={formatDate(resume.uploaded_at)} small /></div></> : <div className="mt-8 text-sm text-muted-foreground">Upload a resume to see its signal strength and improvement path.</div>}</section>; }
+function ScoreCard({ resume }: { resume: Resume | null }) { const rating = resume?.resume_rating ?? 0; return <section className={`${panel} flex flex-col p-5 md:p-6`}><div className="text-xs font-medium text-muted-foreground">Overall rating</div>{resume ? <><div className="mt-4 flex items-center gap-5"><ScoreGauge value={rating} max={10} tone="brass" size={104} strokeWidth={9} /><div className="min-w-0"><p className="line-clamp-4 text-sm text-muted-foreground">{resume.improvement_areas || "Your structured analysis is ready to review."}</p>{resume.improvement_areas && <a href="#improving" className="mt-1.5 inline-block text-xs text-brass hover:text-brass-lt">See details</a>}</div></div><div className="mt-auto grid grid-cols-2 gap-3 pt-5"><Stat label="Sections found" value={sectionCount(resume)} /><Stat label="Uploaded" value={formatDate(resume.uploaded_at)} small /></div></> : <div className="mt-8 text-sm text-muted-foreground">Upload a resume to see its signal strength and improvement path.</div>}</section>; }
 function Stat({ label, value, small = false }: { label: string; value: string | number; small?: boolean }) { return <div className="rounded-lg border border-border/60 bg-raise/50 p-3"><div className="text-xs font-medium text-muted-foreground">{label}</div><div className={`${small ? "text-base" : "text-2xl"} mt-1 font-display leading-none text-foreground`}>{value}</div></div>; }
 function sectionCount(resume: Resume) { return [resume.summary, resume.work_experience.length, resume.education.length, resume.technical_skills.length, resume.projects.length, resume.certifications.length].filter(Boolean).length; }
 
@@ -298,10 +335,11 @@ export function AnalysisPage() {
   const [resume, setResume] = useState<Resume | null>(null);
   const [recent, setRecent] = useState<ResumeListItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [analyzing, setAnalyzing] = useState(false);
   const { handleUnauthorized } = useAuth();
   useEffect(() => { api.listResumes(1, 3, "").then(async (result) => { setRecent(result.data); const first = result.data[0]; if (first) setResume(await api.getResume(String(first.id))); }).catch((error) => { if (error?.status === 401) handleUnauthorized(); }).finally(() => setLoading(false)); }, [handleUnauthorized]);
   return <AppLayout><PageHeader eyebrow="Analysis workspace" title={resume?.name ? `${resume.name}'s dossier` : "Build your resume dossier"} description={resume ? `${resume.file_name} · analyzed ${formatDate(resume.uploaded_at)}` : "Upload a resume to turn experience into a clear, actionable read."} actions={resume ? <><Button asChild variant="outline" className={quietButton}><Link to="/resumes/$id/match" params={{ id: String(resume.id) }}>JD match</Link></Button>
-          <Button asChild variant="outline" className={quietButton}><Link to="/resumes/$id/ats" params={{ id: String(resume.id) }}><ScanSearch />ATS check</Link></Button><Button asChild className="rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt"><Link to="/resumes/$id/chat" params={{ id: String(resume.id) }}><MessageCircle />Start assistant</Link></Button></> : undefined} /><WhatsNew /><div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]"><UploadPanel onUploaded={(next) => { setResume(next); setRecent((items) => [next, ...items.filter((item) => item.id !== next.id)].slice(0, 3)); toast.success("Resume analysis is ready"); }} /><ScoreCard resume={resume} /></div>{loading ? <div className="mt-4"><LoadingState label="Loading your latest dossier…" /></div> : resume ? <ResumeOverview resume={resume} /> : <EmptyAnalysis />}{recent.length > 0 && <RecentUploads items={recent} onDeleted={(id) => { setRecent((items) => items.filter((item) => item.id !== id)); setResume((current) => (current?.id === id ? null : current)); }} />}</AppLayout>;
+          <Button asChild variant="outline" className={quietButton}><Link to="/resumes/$id/ats" params={{ id: String(resume.id) }}><ScanSearch />ATS check</Link></Button><Button asChild className="rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt"><Link to="/resumes/$id/chat" params={{ id: String(resume.id) }}><MessageCircle />Start assistant</Link></Button></> : undefined} /><WhatsNew /><div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]"><UploadPanel onBusyChange={setAnalyzing} onUploaded={(next) => { setResume(next); setRecent((items) => [next, ...items.filter((item) => item.id !== next.id)].slice(0, 3)); toast.success("Resume analysis is ready"); }} /><ScoreCard resume={resume} /></div>{loading ? <div className="mt-4"><LoadingState label="Loading your latest dossier…" /></div> : analyzing ? <OverviewPlaceholder /> : resume ? <ResumeOverview resume={resume} /> : <EmptyAnalysis />}{recent.length > 0 && <RecentUploads items={recent} onDeleted={(id) => { setRecent((items) => items.filter((item) => item.id !== id)); setResume((current) => (current?.id === id ? null : current)); }} />}</AppLayout>;
 }
 
 // Signed-in users never see the landing page, so new features are announced here once.
@@ -325,6 +363,20 @@ function WhatsNew() {
   </section>;
 }
 
+// Card-shaped placeholders in the masonry layout while a new resume is analyzed.
+function OverviewPlaceholder() {
+  const bar = "rounded bg-white/[0.06]";
+  return (
+    <div className="mt-4 columns-1 gap-4 md:columns-2 xl:columns-3" aria-hidden="true">
+      {[5, 3, 4].map((lines, index) => (
+        <div key={index} className={`${panel} mb-4 break-inside-avoid animate-pulse p-5`}>
+          <div className={`${bar} h-4 w-28`} />
+          <div className="mt-4 space-y-2.5">{Array.from({ length: lines }, (_, line) => <div key={line} className={`${bar} h-3`} style={{ width: `${92 - ((line * 13) % 35)}%` }} />)}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
 function EmptyAnalysis() { return <section className={`${panel} mt-4 p-6`}><div className="flex items-start gap-4"><div className="icon-tile icon-tile-lg bg-tile-red"><FileText /></div><div><h2 className="font-display text-xl">Your next opportunity starts here.</h2><p className="mt-1 max-w-prose text-sm text-muted-foreground">A first analysis gives you the rating, structure, and next steps to make your resume easier to trust.</p></div></div></section>; }
 // Masonry: one card per role plus the skills and feedback cards, packed into
 // columns by their real height, so a resume with two roles and forty skills
@@ -342,7 +394,7 @@ function ResumeOverview({ resume }: { resume: Resume }) {
         </section>
       ))}
       {skills.length > 0 && <section className={card}><h2 className="font-display text-base">Skills</h2><div className="mt-3"><TagList items={skills} /></div></section>}
-      {resume.improvement_areas && <section className={card}><h2 className="font-display text-base">Improving</h2><p className="mt-3 text-sm text-muted-foreground">{resume.improvement_areas}</p></section>}
+      {resume.improvement_areas && <section id="improving" className={`${card} scroll-mt-24`}><h2 className="font-display text-base">Improving</h2><p className="mt-3 text-sm text-muted-foreground">{resume.improvement_areas}</p></section>}
       {resume.upskill_suggestions.length > 0 && <section className={card}><h2 className="font-display text-base">Upskills</h2><div className="mt-3"><BulletList items={resume.upskill_suggestions} /></div></section>}
     </div>
   );
@@ -1006,6 +1058,17 @@ function formatEmploymentType(job: Pick<JobMatch, "contractTime" | "contractType
   return parts.length ? parts.join(" · ") : null;
 }
 
+// A compact score chip instead of a dial: the dial was taller than the
+// title block and opened a gap above the description. When the posting
+// names no skills we recognise, the score is unknown, not 0. Counts, not a
+// percentage: "100%" from a single skill overstates the fit.
+function SkillMatchPill({ matched, total }: { matched: number; total: number }) {
+  if (!total) return <span className="shrink-0 rounded-full border border-border/60 bg-raise/40 px-3 py-1 text-xs text-muted-foreground" title="This posting doesn't name skills we can compare with your resume.">Skills not listed</span>;
+  const score = (matched / total) * 100;
+  const tone = score >= 70 ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : score >= 40 ? "border-brass/30 bg-brass/10 text-brass-lt" : "border-border/60 bg-raise/40 text-muted-foreground";
+  return <span className={`shrink-0 rounded-full border px-3 py-1 text-xs ${tone}`}><strong className="font-semibold">{matched} of {total}</strong> skills</span>;
+}
+
 function JobCard({ job, resumeId }: { job: JobMatch; resumeId?: string | undefined }) {
   const save = useApiAction(api.createApplication, { success: "Added to your application tracker" });
   const [saved, setSaved] = useState(false);
@@ -1022,21 +1085,19 @@ function JobCard({ job, resumeId }: { job: JobMatch; resumeId?: string | undefin
   const employmentTypeText = formatEmploymentType(job);
   return (
     <div className={`${panel} p-5`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="font-display text-lg">{job.title}</div>
-            <ExperienceFitBadge tier={job.experienceFit.tier} />
-          </div>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1"><Building2 className="size-3.5" />{job.company}</span>
-            <span className="flex items-center gap-1"><MapPin className="size-3.5" />{job.location}</span>
-            {(job.salaryMin || job.salaryMax) && <span className="flex items-center gap-1"><DollarSign className="size-3.5" />{[job.salaryMin, job.salaryMax].filter((value): value is number => value != null).map((value) => value.toLocaleString()).join(" – ")}</span>}
-            {employmentTypeText && <span className="flex items-center gap-1">{employmentTypeText}</span>}
-            {experienceRequirementText && <span className="flex items-center gap-1">{experienceRequirementText}</span>}
-          </div>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <div className="font-display text-lg">{job.title}</div>
+          <ExperienceFitBadge tier={job.experienceFit.tier} />
         </div>
-        {resumeId && <div className="shrink-0"><ScoreGauge value={job.score} max={100} size={64} strokeWidth={6} label="Skill match" /></div>}
+        {resumeId && <SkillMatchPill matched={job.matchedSkills.length} total={job.matchedSkills.length + job.missingSkills.length} />}
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+        <span className="flex items-center gap-1"><Building2 className="size-3.5" />{job.company}</span>
+        <span className="flex items-center gap-1"><MapPin className="size-3.5" />{job.location}</span>
+        {(job.salaryMin || job.salaryMax) && <span className="flex items-center gap-1"><DollarSign className="size-3.5" />{[job.salaryMin, job.salaryMax].filter((value): value is number => value != null).map((value) => value.toLocaleString()).join(" – ")}</span>}
+        {employmentTypeText && <span className="flex items-center gap-1">{employmentTypeText}</span>}
+        {experienceRequirementText && <span className="flex items-center gap-1">{experienceRequirementText}</span>}
       </div>
       {job.matchedSkills.length > 0 && (
         <div className="mt-3">

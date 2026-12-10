@@ -33,4 +33,24 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Password is required.'),
 });
 
-module.exports = { registerSchema, loginSchema, PASSWORD_MAX_BYTES };
+const code = z
+  .string()
+  .trim()
+  .regex(/^\d{6}$/, 'Enter the 6-digit code from the email.');
+
+const verifyCodeSchema = z.object({ email, code });
+
+const requestCodeSchema = z.object({ email });
+
+const googleSchema = z.object({
+  credential: z.string().min(1, 'Google credential is required.').max(4096),
+});
+
+module.exports = {
+  registerSchema,
+  loginSchema,
+  verifyCodeSchema,
+  requestCodeSchema,
+  googleSchema,
+  PASSWORD_MAX_BYTES,
+};

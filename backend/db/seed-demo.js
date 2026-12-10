@@ -192,7 +192,7 @@ const seedDemo = async (db) => {
   await db.query('DELETE FROM users WHERE LOWER(email) = LOWER($1);', [DEMO_EMAIL]); // cascades to everything it owns
   const hash = await bcrypt.hash(DEMO_PASSWORD, 10);
   const { rows: [user] } = await db.query(
-    'INSERT INTO users (email, password_hash, name, created_at) VALUES ($1, $2, $3, $4) RETURNING id;',
+    'INSERT INTO users (email, password_hash, name, created_at, email_verified_at) VALUES ($1, $2, $3, $4, $4) RETURNING id;',
     [DEMO_EMAIL, hash, DEMO_NAME, daysAgo(45)]
   );
 

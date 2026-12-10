@@ -8,7 +8,7 @@ const logger = require('../utils/logger');
 const RESEND_URL = 'https://api.resend.com/emails';
 // Resend's shared test sender works without a verified domain, but then Resend only delivers to
 // the email address that owns the Resend account. Verify a domain to email every user.
-const DEFAULT_FROM = 'DeepKlarity Job Alerts <onboarding@resend.dev>';
+const DEFAULT_FROM = 'Shortlist Job Alerts <onboarding@resend.dev>';
 
 const isEmailConfigured = () => Boolean(process.env.RESEND_API_KEY);
 

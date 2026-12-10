@@ -1,6 +1,6 @@
-# DeepKlarity Frontend
+# Shortlist Frontend
 
-The TanStack Start (React 19, Tailwind 4, shadcn/ui) frontend for DeepKlarity: resume analysis,
+The TanStack Start (React 19, Tailwind 4, shadcn/ui) frontend for Shortlist: resume analysis,
 JD matching, chat, bullet rewrites, job search, an application tracker and learning roadmaps.
 It talks to the Express/PostgreSQL API in `../backend`.
 

@@ -13,17 +13,17 @@ const DEFAULT_FROM = 'Shortlist Job Alerts <onboarding@resend.dev>';
 const isEmailConfigured = () => Boolean(process.env.RESEND_API_KEY);
 
 /**
- * @param {{ to: string, subject: string, html: string, text: string, unsubscribeUrl?: string }} message
+ * @param {{ to: string, subject: string, html: string, text: string, unsubscribeUrl?: string, from?: string }} message
  * @returns {Promise<boolean>} true if Resend accepted the email.
  */
-const sendEmail = async ({ to, subject, html, text, unsubscribeUrl }) => {
+const sendEmail = async ({ to, subject, html, text, unsubscribeUrl, from }) => {
   if (!isEmailConfigured()) return false;
   try {
     const response = await fetch(RESEND_URL, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.RESEND_API_KEY}` },
       body: JSON.stringify({
-        from: process.env.ALERTS_FROM_EMAIL || DEFAULT_FROM,
+        from: from || process.env.ALERTS_FROM_EMAIL || DEFAULT_FROM,
         to: [to],
         subject,
         html,

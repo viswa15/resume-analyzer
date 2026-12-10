@@ -244,8 +244,10 @@ from the response, click **Authorize** and paste it in.
 | `ADZUNA_COUNTRY` | no (`in`) | Country to search: `in`, `us`, `gb`, ... |
 | `CORS_ORIGIN` | prod: recommended | Comma-separated frontend URLs allowed to call the API. Unset allows any site |
 | `CRON_SECRET` | for job alerts | Long random string. The daily alerts workflow sends it to `/api/internal/job-alerts/run`; without it that endpoint doesn't exist |
-| `RESEND_API_KEY` | for alert emails | From [resend.com](https://resend.com). Without it, new matches still appear in the app but no email is sent |
+| `RESEND_API_KEY` | **prod: yes** | From [resend.com](https://resend.com). Sends sign-up and sign-in codes and job-alert emails. Without it, production can't create accounts or send login codes; local dev prints codes in the server log instead |
 | `ALERTS_FROM_EMAIL` | no | Sender, e.g. `Job Alerts <alerts@your-domain.com>`. Defaults to Resend's test sender, which only delivers to the Resend account's own email; verify a domain in Resend to email every user |
+| `AUTH_FROM_EMAIL` | no | Sender for sign-in codes, e.g. `Shortlist <no-reply@your-domain.com>`. Defaults to `ALERTS_FROM_EMAIL` |
+| `GOOGLE_CLIENT_ID` | for Google sign-in | OAuth client ID from Google Cloud Console (same value as `VITE_GOOGLE_CLIENT_ID`). Comma-separate several. Unset disables `/api/auth/google` |
 | `APP_URL` | no | Frontend URL for links in emails. Defaults to the first `CORS_ORIGIN` |
 | `API_PUBLIC_URL` | no | Backend URL for unsubscribe links. Defaults to the URL the alerts run was called on |
 | `JOB_ALERTS_MAX_PER_RUN` / `JOB_ALERTS_DELAY_MS` | no (`50` / `2500`) | Saved searches checked per run and the pause between Adzuna calls, to stay inside Adzuna's free limits |
@@ -257,6 +259,7 @@ from the response, click **Authorize** and paste it in.
 |---|---|
 | `VITE_API_BASE_URL` | Backend URL **without** `/api`. Baked in at build time, and the production build fails if it's missing |
 | `DEPLOY_TARGET` | Optional build-time Nitro preset such as `vercel` or `netlify` |
+| `VITE_GOOGLE_CLIENT_ID` | Optional. Shows the "Sign in with Google" button. Must match the backend's `GOOGLE_CLIENT_ID` |
 
 ---
 

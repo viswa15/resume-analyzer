@@ -1,3 +1,3 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AuthPage } from "../components/resume-app";
+import { AuthPage } from "../components/auth-page";
 export const Route = createFileRoute("/login")({ head: () => ({ meta: [{ title: "Sign in — Shortlist" }, { name: "description", content: "Sign in to your Shortlist resume analysis workspace." }, { property: "og:title", content: "Sign in — Shortlist" }, { property: "og:description", content: "Sign in to your Shortlist resume analysis workspace." }] }), component: () => <AuthPage mode="login" /> });

@@ -18,6 +18,17 @@ const authLimiter = rateLimit({
   message: { error: 'Too many auth attempts. Please try again later.' },
 });
 
+// Every request here sends an email, so successful requests count too. Keyed by
+// IP and email, so one person can't flood an inbox and one network can't spam many.
+const emailCodeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  keyGenerator: (req) => `${req.ip}:${String(req.body?.email || '').trim().toLowerCase()}`,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many code requests. Please try again in a few minutes.' },
+});
+
 const uploadLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 30,
@@ -54,4 +65,4 @@ const exportLimiter = rateLimit({
   message: { error: 'Too many exports. Please try again in a few minutes.' },
 });
 
-module.exports = { authLimiter, uploadLimiter, aiLimiter, jobsLimiter, exportLimiter };
+module.exports = { authLimiter, emailCodeLimiter, uploadLimiter, aiLimiter, jobsLimiter, exportLimiter };

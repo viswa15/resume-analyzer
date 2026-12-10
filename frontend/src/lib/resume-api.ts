@@ -211,7 +211,11 @@ async function request<T>(path: string, init: RequestInit = {}) {
 
 export const api = {
   login: (body: { email: string; password: string }) => request<{ token: string; user: User }>("/auth/login", { method: "POST", body: JSON.stringify(body) }),
-  register: (body: { email: string; password: string; name?: string }) => request<{ token: string; user: User }>("/auth/register", { method: "POST", body: JSON.stringify(body) }),
+  register: (body: { email: string; password: string; name?: string }) => request<{ verificationRequired: true; email: string }>("/auth/register", { method: "POST", body: JSON.stringify(body) }),
+  verifyRegistration: (body: { email: string; code: string }) => request<{ token: string; user: User }>("/auth/register/verify", { method: "POST", body: JSON.stringify(body) }),
+  requestLoginCode: (body: { email: string }) => request<{ sent: true; email: string }>("/auth/login/code", { method: "POST", body: JSON.stringify(body) }),
+  verifyLoginCode: (body: { email: string; code: string }) => request<{ token: string; user: User }>("/auth/login/code/verify", { method: "POST", body: JSON.stringify(body) }),
+  googleSignIn: (credential: string) => request<{ token: string; user: User; created: boolean }>("/auth/google", { method: "POST", body: JSON.stringify({ credential }) }),
   me: () => request<User>("/auth/me"),
   upload: (file: File) => { const body = new FormData(); body.append("resume", file); return request<Resume>("/resumes/upload", { method: "POST", body }); },
   listResumes: (page: number, limit: number, q: string) => request<{ data: ResumeListItem[]; pagination: Pagination }>(`/resumes?page=${page}&limit=${limit}&q=${encodeURIComponent(q)}`),

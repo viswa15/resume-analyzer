@@ -4,8 +4,8 @@ info:
   version: "2.0.0"
   description: >
     AI-powered resume analysis, JD matching, resume chat, and bullet-point
-    rewriting. All /resumes endpoints require a Bearer JWT from /auth/login
-    or /auth/register.
+    rewriting. All /resumes endpoints require a Bearer JWT from /auth/login,
+    /auth/login/code/verify, /auth/register/verify or /auth/google.
 servers:
   - url: /api
 components:
@@ -15,6 +15,12 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    CodeRequest:
+      type: object
+      required: [email, code]
+      properties:
+        email: { type: string }
+        code: { type: string, pattern: '^\d{6}$' }
     AuthResponse:
       type: object
       properties:
@@ -34,7 +40,11 @@ paths:
         '200': { description: OK }
   /auth/register:
     post:
-      summary: Create a new account
+      summary: Start sign-up (emails a 6-digit code)
+      description: >
+        Checks the details and emails a verification code. No account exists until
+        the code is confirmed with /auth/register/verify. Calling this again re-sends a
+        code (at most once a minute).
       requestBody:
         required: true
         content:
@@ -47,16 +57,29 @@ paths:
                 email: { type: string }
                 password: { type: string, minLength: 8 }
       responses:
+        '202': { description: Code emailed; confirm it with /auth/register/verify }
+        '409': { description: Email already registered }
+        '429': { description: A code was sent less than a minute ago }
+  /auth/register/verify:
+    post:
+      summary: Confirm the sign-up code and create the account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+      responses:
         '201':
           description: Account created
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthResponse'
-        '409': { description: Email already registered }
+        '400': { description: Wrong, expired or used code }
   /auth/login:
     post:
-      summary: Log in
+      summary: Log in with email and password
       requestBody:
         required: true
         content:
@@ -75,6 +98,59 @@ paths:
               schema:
                 $ref: '#/components/schemas/AuthResponse'
         '401': { description: Invalid credentials }
+  /auth/login/code:
+    post:
+      summary: Email a 6-digit sign-in code
+      description: Always answers 200, whether or not the email has an account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string }
+      responses:
+        '200': { description: If the account exists, a code was emailed }
+        '429': { description: A code was sent less than a minute ago }
+  /auth/login/code/verify:
+    post:
+      summary: Log in with an emailed code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+      responses:
+        '200':
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400': { description: Wrong, expired or used code }
+  /auth/google:
+    post:
+      summary: Sign in or sign up with Google
+      description: >
+        Takes the ID token from the Google Identity Services button. Links to an
+        existing account with the same email, or creates one.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [credential]
+              properties:
+                credential: { type: string, description: Google ID token }
+      responses:
+        '200': { description: Signed in to an existing account }
+        '201': { description: New account created }
+        '401': { description: Google token invalid or email unverified }
+        '503': { description: Google sign-in not configured on the server }
   /auth/me:
     get:
       summary: Get the current user's profile

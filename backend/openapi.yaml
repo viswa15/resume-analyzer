@@ -151,6 +151,13 @@ paths:
         '201': { description: New account created }
         '401': { description: Google token invalid or email unverified }
         '503': { description: Google sign-in not configured on the server }
+  /auth/logout:
+    post:
+      summary: Record a sign-out (sessions are JWTs, so nothing is revoked; this is for the logs)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Signed out }
+        '401': { description: Not authenticated }
   /auth/me:
     get:
       summary: Get the current user's profile

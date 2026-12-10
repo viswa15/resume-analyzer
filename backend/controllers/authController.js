@@ -6,6 +6,32 @@ const asyncHandler = require('../utils/asyncHandler');
 const { signToken } = require('../utils/jwt');
 const { issueCode, verifyCode } = require('../services/emailCodeService');
 const { verifyGoogleCredential } = require('../services/googleAuthService');
+const logger = require('../utils/logger');
+
+/**
+ * One log line per sign-in event, searchable as "auth:" in the log dashboard.
+ * Users are identified by id only: no emails, names or codes in the logs.
+ * @param {'signed in'|'sign-in failed'|'account created'|'sign-up started'|'login code requested'|'signed out'} event
+ */
+const authLog = (event, { method, userId, reason } = {}) => {
+  const level = event === 'sign-in failed' ? 'warn' : 'info';
+  logger[level](`auth: ${event}${method ? ` (${method})` : ''}`, {
+    authEvent: event.replace(/[\s-]+/g, '_'),
+    ...(method ? { method } : {}),
+    ...(userId != null ? { userId } : {}),
+    ...(reason ? { reason } : {}),
+  });
+};
+
+// Runs verifyCode and logs a failed attempt before passing the error on.
+const checkCode = async ({ email, purpose, code }) => {
+  try {
+    return await verifyCode({ email, purpose, code });
+  } catch (err) {
+    authLog('sign-in failed', { method: purpose === 'signup' ? 'signup code' : 'email code', reason: err.message });
+    throw err;
+  }
+};
 
 const SALT_ROUNDS = 10;
 
@@ -39,6 +65,7 @@ const register = asyncHandler(async (req, res) => {
 
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
   await issueCode({ email, purpose: 'signup', payload: { name: name || null, passwordHash } });
+  authLog('sign-up started', { method: 'password' });
 
   res.status(202).json({ verificationRequired: true, email });
 });
@@ -48,7 +75,7 @@ const register = asyncHandler(async (req, res) => {
  */
 const verifyRegistration = asyncHandler(async (req, res) => {
   const { email, code } = req.body;
-  const { payload } = await verifyCode({ email, purpose: 'signup', code });
+  const { payload } = await checkCode({ email, purpose: 'signup', code });
 
   // Someone may have finished signing up with this email in the meantime.
   if (await findUserByEmail(email)) {
@@ -62,6 +89,7 @@ const verifyRegistration = asyncHandler(async (req, res) => {
     [email, payload?.passwordHash ?? null, payload?.name ?? null]
   );
 
+  authLog('account created', { method: 'password', userId: rows[0].id });
   res.status(201).json(sessionFor(rows[0]));
 });
 
@@ -74,17 +102,21 @@ const login = asyncHandler(async (req, res) => {
 
   // Deliberately vague on which part was wrong, to avoid leaking whether an email is registered.
   if (!user) {
+    authLog('sign-in failed', { method: 'password', reason: 'no account with that email' });
     throw new ApiError(401, 'Invalid email or password.');
   }
   if (!user.password_hash) {
+    authLog('sign-in failed', { method: 'password', userId: user.id, reason: 'account has no password' });
     throw new ApiError(401, 'This account has no password. Sign in with Google or with an email code.');
   }
 
   const valid = await bcrypt.compare(password, user.password_hash);
   if (!valid) {
+    authLog('sign-in failed', { method: 'password', userId: user.id, reason: 'wrong password' });
     throw new ApiError(401, 'Invalid email or password.');
   }
 
+  authLog('signed in', { method: 'password', userId: user.id });
   res.status(200).json(sessionFor(user));
 });
 
@@ -94,8 +126,12 @@ const login = asyncHandler(async (req, res) => {
  */
 const requestLoginCode = asyncHandler(async (req, res) => {
   const { email } = req.body;
-  if (await findUserByEmail(email)) {
+  const user = await findUserByEmail(email);
+  if (user) {
     await issueCode({ email, purpose: 'login' });
+    authLog('login code requested', { userId: user.id });
+  } else {
+    authLog('login code requested', { reason: 'no account with that email, no code sent' });
   }
   res.status(200).json({ sent: true, email });
 });
@@ -105,7 +141,7 @@ const requestLoginCode = asyncHandler(async (req, res) => {
  */
 const verifyLoginCode = asyncHandler(async (req, res) => {
   const { email, code } = req.body;
-  await verifyCode({ email, purpose: 'login', code });
+  await checkCode({ email, purpose: 'login', code });
 
   const { rows } = await db.query(
     `UPDATE users SET email_verified_at = COALESCE(email_verified_at, NOW())
@@ -117,6 +153,7 @@ const verifyLoginCode = asyncHandler(async (req, res) => {
     throw new ApiError(400, 'This code has expired. Please request a new one.');
   }
 
+  authLog('signed in', { method: 'email code', userId: rows[0].id });
   res.status(200).json(sessionFor(rows[0]));
 });
 
@@ -125,10 +162,17 @@ const verifyLoginCode = asyncHandler(async (req, res) => {
  * verified email is linked to the Google account rather than duplicated.
  */
 const googleSignIn = asyncHandler(async (req, res) => {
-  const google = await verifyGoogleCredential(req.body.credential);
+  let google;
+  try {
+    google = await verifyGoogleCredential(req.body.credential);
+  } catch (err) {
+    authLog('sign-in failed', { method: 'google', reason: err.message });
+    throw err;
+  }
 
   const { rows: bySub } = await db.query('SELECT * FROM users WHERE google_sub = $1;', [google.sub]);
   if (bySub[0]) {
+    authLog('signed in', { method: 'google', userId: bySub[0].id });
     return res.status(200).json({ ...sessionFor(bySub[0]), created: false });
   }
 
@@ -141,6 +185,7 @@ const googleSignIn = asyncHandler(async (req, res) => {
        RETURNING id, email, name, created_at;`,
       [google.sub, google.name, existing.id]
     );
+    authLog('signed in', { method: 'google (linked to existing account)', userId: existing.id });
     return res.status(200).json({ ...sessionFor(rows[0]), created: false });
   }
 
@@ -150,8 +195,18 @@ const googleSignIn = asyncHandler(async (req, res) => {
      RETURNING id, email, name, created_at;`,
     [google.email, google.name, google.sub]
   );
+  authLog('account created', { method: 'google', userId: rows[0].id });
   res.status(201).json({ ...sessionFor(rows[0]), created: true });
 });
+
+/**
+ * Records a sign-out. Sessions are JWTs held by the browser, so there is
+ * nothing to revoke server-side; this exists so sign-outs appear in the logs.
+ */
+const logout = (req, res) => {
+  authLog('signed out', { userId: req.user.id });
+  res.status(204).end();
+};
 
 /**
  * Returns the currently authenticated user's profile.
@@ -167,4 +222,4 @@ const me = asyncHandler(async (req, res) => {
   res.status(200).json(toPublicUser(rows[0]));
 });
 
-module.exports = { register, verifyRegistration, login, requestLoginCode, verifyLoginCode, googleSignIn, me };
+module.exports = { register, verifyRegistration, login, requestLoginCode, verifyLoginCode, googleSignIn, logout, me };

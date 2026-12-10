@@ -432,3 +432,57 @@ describe('Session', () => {
     expect(res.status).toBe(401);
   });
 });
+
+describe('Auth event logs', () => {
+  const logger = require('../utils/logger');
+  const { signToken } = require('../utils/jwt');
+  let info;
+  let warn;
+  beforeEach(() => {
+    info = jest.spyOn(logger, 'info');
+    warn = jest.spyOn(logger, 'warn');
+  });
+  afterEach(() => {
+    info.mockRestore();
+    warn.mockRestore();
+  });
+  const authLines = (spy) => spy.mock.calls.filter(([message]) => String(message).startsWith('auth:'));
+
+  it('logs a successful password sign-in with the user id and no email', async () => {
+    const hash = await bcrypt.hash('password123', 10);
+    db.query.mockResolvedValueOnce({ rows: [{ id: 5, email: 'log1@b.com', password_hash: hash, name: 'A', created_at: now() }] });
+
+    await request(app).post('/api/auth/login').send({ email: 'log1@b.com', password: 'password123' });
+
+    const [line] = authLines(info);
+    expect(line[0]).toBe('auth: signed in (password)');
+    expect(line[1]).toMatchObject({ authEvent: 'signed_in', method: 'password', userId: 5 });
+    expect(JSON.stringify(line)).not.toContain('log1@b.com');
+  });
+
+  it('logs a wrong password as a failed sign-in', async () => {
+    const hash = await bcrypt.hash('password123', 10);
+    db.query.mockResolvedValueOnce({ rows: [{ id: 6, email: 'log2@b.com', password_hash: hash, name: 'A', created_at: now() }] });
+
+    await request(app).post('/api/auth/login').send({ email: 'log2@b.com', password: 'wrongpass1' });
+
+    const [line] = authLines(warn);
+    expect(line[1]).toMatchObject({ authEvent: 'sign_in_failed', method: 'password', userId: 6, reason: 'wrong password' });
+  });
+
+  it('records a sign-out for a signed-in user', async () => {
+    const token = signToken({ sub: 9, email: 'log3@b.com' });
+
+    const res = await request(app).post('/api/auth/logout').set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(204);
+    const [line] = authLines(info);
+    expect(line[1]).toMatchObject({ authEvent: 'signed_out', userId: 9 });
+    expect(JSON.stringify(line)).not.toContain('log3@b.com');
+  });
+
+  it('requires a session to sign out', async () => {
+    const res = await request(app).post('/api/auth/logout');
+    expect(res.status).toBe(401);
+  });
+});

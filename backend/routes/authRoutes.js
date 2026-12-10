@@ -20,6 +20,7 @@ router.post('/login', authLimiter, validate(loginSchema), authController.login);
 router.post('/login/code', validate(requestCodeSchema), emailCodeLimiter, authController.requestLoginCode);
 router.post('/login/code/verify', authLimiter, validate(verifyCodeSchema), authController.verifyLoginCode);
 router.post('/google', authLimiter, validate(googleSchema), authController.googleSignIn);
+router.post('/logout', requireAuth, authController.logout);
 router.get('/me', requireAuth, authController.me);
 
 module.exports = router;

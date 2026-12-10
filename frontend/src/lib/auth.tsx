@@ -42,6 +42,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(nextUser);
     },
     signOut: () => {
+      // Tell the server first so the sign-out is logged; the token is read
+      // synchronously by the request, so clearing it right after is safe.
+      // A failure here must never block signing out.
+      api.logout().catch(() => {});
       window.localStorage.removeItem(TOKEN_KEY);
       setUser(null);
       toast.success("Signed out");

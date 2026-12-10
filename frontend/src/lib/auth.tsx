@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { ApiError, api, type User } from "./resume-api";
 import { TOKEN_KEY, hasStoredSession } from "./session";
+import { setSentryUser } from "./sentry";
 
 type AuthContextValue = {
   user: User | null;
@@ -18,6 +19,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   const navigate = useNavigate();
+
+  // Error reports carry the user id (never the email) so one user's problems can be grouped.
+  useEffect(() => {
+    setSentryUser(user?.id ?? null);
+  }, [user]);
 
   useEffect(() => {
     const savedToken = window.localStorage.getItem("resume_analyzer_token");

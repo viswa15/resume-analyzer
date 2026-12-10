@@ -252,6 +252,10 @@ from the response, click **Authorize** and paste it in.
 | `API_PUBLIC_URL` | no | Backend URL for unsubscribe links. Defaults to the URL the alerts run was called on |
 | `JOB_ALERTS_MAX_PER_RUN` / `JOB_ALERTS_DELAY_MS` | no (`50` / `2500`) | Saved searches checked per run and the pause between Adzuna calls, to stay inside Adzuna's free limits |
 | `LOG_LEVEL` | no (`info`) | Winston log level |
+| `AI_ATTEMPT_TIMEOUT_MS` / `AI_TOTAL_TIMEOUT_MS` | no (`45000` / `90000`) | Time limit for one AI call to one model, and for a whole request including fallbacks. Tune from the `AI call` timing logs |
+| `SENTRY_DSN` | no | Sentry error tracking for the API. Server errors (5xx) are reported with the user id only. Unset turns it off |
+| `SENTRY_ENVIRONMENT` / `SENTRY_TRACES_SAMPLE_RATE` | no (`NODE_ENV` / `0.1`) | Environment name shown in Sentry, and the share of requests traced for performance |
+| `BETTERSTACK_SOURCE_TOKEN` / `BETTERSTACK_INGESTING_HOST` | no | Ships every log line to Better Stack. Both come from the source's page in Better Stack. Unset keeps logs local |
 
 ### `frontend/.env`
 
@@ -260,6 +264,7 @@ from the response, click **Authorize** and paste it in.
 | `VITE_API_BASE_URL` | Backend URL **without** `/api`. Baked in at build time, and the production build fails if it's missing |
 | `DEPLOY_TARGET` | Optional build-time Nitro preset such as `vercel` or `netlify` |
 | `VITE_GOOGLE_CLIENT_ID` | Optional. Shows the "Sign in with Google" button. Must match the backend's `GOOGLE_CLIENT_ID` |
+| `VITE_SENTRY_DSN` | Optional. Sentry error tracking in the browser. Use a separate Sentry project from the backend's |
 
 ---
 

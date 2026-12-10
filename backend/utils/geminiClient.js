@@ -288,8 +288,7 @@ const generateWithRetry = async (chain, prompt, { maxRetries = 1, label } = {}) 
           // parse failure right after this in the caller can be traced back.
           logger.warn(`Gemini response from "${name}" finished with reason "${finishReason}" instead of STOP`, {
             finishReason,
-            textLength: text.length,
-            textPreview: text.slice(0, 300),
+            textLength: text.length, // no text preview: it can contain resume details, and logs leave the server
           });
         }
 

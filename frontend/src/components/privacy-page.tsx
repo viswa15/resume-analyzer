@@ -45,6 +45,8 @@ const sections: { title: string; body: React.ReactNode }[] = [
         <li><strong>Resend</strong> delivers sign-in codes and job alert emails.</li>
         <li><strong>Adzuna</strong> receives job search terms (role and location, not your resume) to return job listings.</li>
         <li><strong>Google Sign-In</strong>, if you choose it, confirms your identity.</li>
+        <li><strong>Sentry</strong> receives error reports when something breaks: the error, the page or request, your browser type and your account ID. Not your email, resume or IP address.</li>
+        <li><strong>Better Stack</strong> stores server logs (requests, timings and errors) for a few days so problems can be fixed. Logs do not contain your resume text.</li>
       </ul>
     ),
   },

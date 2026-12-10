@@ -1,4 +1,5 @@
 // backend/middleware/errorHandler.js
+const Sentry = require('@sentry/node');
 const logger = require('../utils/logger');
 
 // Centralized error handler. Any error passed to next(err) anywhere in the
@@ -21,6 +22,12 @@ const errorHandler = (err, req, res, next) => { // eslint-disable-line no-unused
       status: err.status,
       method: req.method,
       path: req.originalUrl,
+    });
+    // Server faults only; 4xx are the user's input, not bugs. The user is
+    // identified by id only, never by email, to keep personal data out.
+    Sentry.captureException(err, {
+      user: req.user ? { id: String(req.user.id) } : undefined,
+      tags: { method: req.method, route: req.route?.path || req.originalUrl.split('?')[0] },
     });
   } else {
     logger.warn(err.message, { method: req.method, path: req.originalUrl });

@@ -43,4 +43,16 @@ const logger = winston.createLogger({
   ],
 });
 
+// Better Stack: ship every log line to a searchable dashboard when a source
+// token is configured. Without one (local runs, tests) nothing is sent.
+// Logs are batched and sent in the background, so this never slows a request.
+if (process.env.BETTERSTACK_SOURCE_TOKEN) {
+  const { Logtail } = require('@logtail/node');
+  const { LogtailTransport } = require('@logtail/winston');
+  const host = process.env.BETTERSTACK_INGESTING_HOST;
+  const logtail = new Logtail(process.env.BETTERSTACK_SOURCE_TOKEN, host ? { endpoint: `https://${host}` } : {});
+  logger.add(new LogtailTransport(logtail));
+  logger.logtail = logtail; // so shutdown code can flush pending lines
+}
+
 module.exports = logger;

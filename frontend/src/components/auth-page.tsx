@@ -280,6 +280,13 @@ export function AuthPage({ mode }: { mode: Mode }) {
               {mode === "login" ? "Create one" : "Sign in"}
             </Link>
           </p>
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            By continuing you agree to how we handle your data in the{" "}
+            <Link className="text-brass hover:text-brass-lt" to="/privacy">
+              privacy policy
+            </Link>
+            .
+          </p>
         </div>
       </div>
     </div>

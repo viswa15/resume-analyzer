@@ -244,6 +244,7 @@ function LandingPage() {
         ))}
         <div className="text-center"><Button asChild size="lg" className="rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt"><Link to="/register">Get started, it's free</Link></Button></div>
       </div>
+      <footer className="border-t border-border/40 py-8 text-center text-xs text-muted-foreground"><Link to="/privacy" className="hover:text-foreground">Privacy policy</Link></footer>
     </div>
   );
 }
@@ -510,7 +511,7 @@ const GUIDE_SECTIONS: { title: string; steps: Feature[] }[] = [
   },
 ];
 
-function PublicPage({ children }: { children: React.ReactNode }) {
+export function PublicPage({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen app-bg text-foreground">
       <header className="sticky top-0 z-40 border-b border-border/40 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">

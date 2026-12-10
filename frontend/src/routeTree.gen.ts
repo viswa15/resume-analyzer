@@ -16,6 +16,7 @@ import { Route as HistoryRouteImport } from './routes/history'
 import { Route as InsightsRouteImport } from './routes/insights'
 import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as RoadmapsRouteImport } from './routes/roadmaps'
 import { Route as ResumesIdRouteImport } from './routes/resumes.$id'
@@ -60,6 +61,11 @@ const JobsRoute = JobsRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegisterRoute = RegisterRouteImport.update({
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/insights': typeof InsightsRoute
   '/jobs': typeof JobsRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/roadmaps': typeof RoadmapsRoute
   '/resumes/$id': typeof ResumesIdRouteWithChildren
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/insights': typeof InsightsRoute
   '/jobs': typeof JobsRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/roadmaps': typeof RoadmapsRoute
   '/resumes/$id/ats': typeof ResumesIdAtsRoute
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/insights': typeof InsightsRoute
   '/jobs': typeof JobsRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/roadmaps': typeof RoadmapsRoute
   '/resumes/$id': typeof ResumesIdRouteWithChildren
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/insights'
     | '/jobs'
     | '/login'
+    | '/privacy'
     | '/register'
     | '/roadmaps'
     | '/resumes/$id'
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/insights'
     | '/jobs'
     | '/login'
+    | '/privacy'
     | '/register'
     | '/roadmaps'
     | '/resumes/$id/ats'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/insights'
     | '/jobs'
     | '/login'
+    | '/privacy'
     | '/register'
     | '/roadmaps'
     | '/resumes/$id'
@@ -237,6 +249,7 @@ export interface RootRouteChildren {
   InsightsRoute: typeof InsightsRoute
   JobsRoute: typeof JobsRoute
   LoginRoute: typeof LoginRoute
+  PrivacyRoute: typeof PrivacyRoute
   RegisterRoute: typeof RegisterRoute
   RoadmapsRoute: typeof RoadmapsRoute
   ResumesIdRoute: typeof ResumesIdRouteWithChildren
@@ -291,6 +304,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/register': {
@@ -398,6 +418,7 @@ const rootRouteChildren: RootRouteChildren = {
   InsightsRoute: InsightsRoute,
   JobsRoute: JobsRoute,
   LoginRoute: LoginRoute,
+  PrivacyRoute: PrivacyRoute,
   RegisterRoute: RegisterRoute,
   RoadmapsRoute: RoadmapsRoute,
   ResumesIdRoute: ResumesIdRouteWithChildren,

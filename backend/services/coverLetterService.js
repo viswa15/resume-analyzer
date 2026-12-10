@@ -3,6 +3,7 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 require('dotenv').config();
 const { buildModelChain, generateWithRetry } = require('../utils/geminiClient');
 const logger = require('../utils/logger');
+const { NO_EM_DASH_RULE } = require('../utils/promptRules');
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
 // Cover letters are prose, not JSON, so this model chain is left at the
@@ -36,6 +37,7 @@ const generateCoverLetter = async (resumeText, jobDescription, options = {}) => 
     since no recipient name is given. Keep it to 3-4 short paragraphs. Do not use
     placeholder brackets like "[Your Name]" - just omit a signature block entirely and
     end after the closing line (e.g. "Sincerely,").
+    ${NO_EM_DASH_RULE}
 
     ${companyName ? `The role is at a company called "${companyName}".` : ''}
 

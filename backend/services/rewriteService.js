@@ -3,6 +3,7 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 require('dotenv').config();
 const { buildModelChain, generateWithRetry } = require('../utils/geminiClient');
 const logger = require('../utils/logger');
+const { NO_EM_DASH_RULE } = require('../utils/promptRules');
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
 const modelChain = buildModelChain(genAI, { responseMimeType: 'application/json', maxOutputTokens: 2048 });
@@ -20,6 +21,7 @@ const rewriteBulletPoint = async (bullet, role) => {
     Do not invent specific numbers that aren't implied by the original text - if a metric
     is clearly missing but would strengthen the bullet, use a placeholder like "[X%]".
     Keep it to one line. Return ONLY a valid JSON object, no markdown, no commentary.
+    ${NO_EM_DASH_RULE}
 
     ${role ? `Role/context: ${role}` : ''}
     Original bullet: "${bullet}"

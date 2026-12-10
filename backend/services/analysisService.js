@@ -4,6 +4,7 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 require('dotenv').config();
 const { buildModelChain, generateWithRetry } = require('../utils/geminiClient');
 const logger = require('../utils/logger');
+const { NO_EM_DASH_RULE } = require('../utils/promptRules');
 
 // Initialize the Google Gemini AI client
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
@@ -22,6 +23,7 @@ const analyzeResumeWithAI = async (resumeText) => {
     Your task is to analyze the following resume text and extract key information into a structured JSON format.
     Do not include any introductory text, explanations, or markdown formatting around the JSON object.
     The output must be a single, valid JSON object and nothing else.
+    ${NO_EM_DASH_RULE}
 
     Resume Text:
     """

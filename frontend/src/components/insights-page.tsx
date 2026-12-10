@@ -89,7 +89,7 @@ function HBars({ data, label }: { data: { name: string; value: number }[]; label
   );
 }
 
-const rate = (value: number | null) => (value === null ? "—" : `${value}%`);
+const rate = (value: number | null) => (value === null ? "N/A" : `${value}%`);
 
 export function InsightsPage() {
   const [data, setData] = useState<InsightsData | null>(null);

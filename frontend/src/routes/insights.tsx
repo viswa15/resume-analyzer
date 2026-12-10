@@ -4,9 +4,9 @@ import { InsightsPage } from "../components/insights-page";
 export const Route = createFileRoute("/insights")({
   head: () => ({
     meta: [
-      { title: "Insights — Shortlist" },
+      { title: "Insights | Shortlist" },
       { name: "description", content: "Track resume scores, skill gaps and your application funnel over time." },
-      { property: "og:title", content: "Insights — Shortlist" },
+      { property: "og:title", content: "Insights | Shortlist" },
       { property: "og:description", content: "Track resume scores, skill gaps and your application funnel over time." },
     ],
   }),

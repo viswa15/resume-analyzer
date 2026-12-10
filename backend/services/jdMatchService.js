@@ -3,6 +3,7 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 require('dotenv').config();
 const { buildModelChain, generateWithRetry } = require('../utils/geminiClient');
 const logger = require('../utils/logger');
+const { NO_EM_DASH_RULE } = require('../utils/promptRules');
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
 const modelChain = buildModelChain(genAI, { responseMimeType: 'application/json', maxOutputTokens: 4096 });
@@ -19,6 +20,7 @@ const matchResumeToJob = async (resumeText, jobDescription) => {
     You are an ATS (Applicant Tracking System) simulator and technical recruiter.
     Compare the RESUME below against the JOB DESCRIPTION and return ONLY a valid JSON
     object, with no markdown formatting or commentary around it.
+    ${NO_EM_DASH_RULE}
 
     RESUME:
     """

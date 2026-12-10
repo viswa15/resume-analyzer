@@ -953,7 +953,7 @@ export function JobsPage() {
               onChange={(event) => void navigate({ to: "/resumes/$id/jobs", params: { id: event.target.value } })}
               className="mt-2 h-10 w-full rounded-md border border-border/70 bg-panel px-3 text-sm text-foreground"
             >
-              {resumeOptions.map((item) => <option key={item.id} value={item.id}>{item.file_name}{item.name ? ` — ${item.name}` : ""}</option>)}
+              {resumeOptions.map((item) => <option key={item.id} value={item.id}>{item.file_name}{item.name ? ` (${item.name})` : ""}</option>)}
             </select>
           </label>
         )
@@ -966,8 +966,8 @@ export function JobsPage() {
               onChange={(event) => setSelectedResumeId(event.target.value)}
               className="mt-2 h-10 w-full rounded-md border border-border/70 bg-panel px-3 text-sm text-foreground"
             >
-              <option value="">Search for anyone — no ranking</option>
-              {resumeOptions.map((item) => <option key={item.id} value={item.id}>{item.file_name}{item.name ? ` — ${item.name}` : ""}</option>)}
+              <option value="">Search for anyone (no ranking)</option>
+              {resumeOptions.map((item) => <option key={item.id} value={item.id}>{item.file_name}{item.name ? ` (${item.name})` : ""}</option>)}
             </select>
           </label>
         )

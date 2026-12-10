@@ -76,10 +76,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Shortlist — Resume Analyzer & Job Search" },
+      { title: "Shortlist | Resume Analyzer & Job Search" },
       { name: "description", content: "Analyze, improve, and match your resume with a focused AI workspace." },
       { name: "author", content: "Shortlist" },
-      { property: "og:title", content: "Shortlist — Resume Analyzer & Job Search" },
+      { property: "og:title", content: "Shortlist | Resume Analyzer & Job Search" },
       { property: "og:description", content: "A focused workspace for better resumes and stronger applications." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

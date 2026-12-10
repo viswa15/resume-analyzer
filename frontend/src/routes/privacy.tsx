@@ -6,9 +6,9 @@ const description = "What Shortlist collects, why, who processes it, and how to 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy policy — Shortlist" },
+      { title: "Privacy policy | Shortlist" },
       { name: "description", content: description },
-      { property: "og:title", content: "Privacy policy — Shortlist" },
+      { property: "og:title", content: "Privacy policy | Shortlist" },
       { property: "og:description", content: description },
     ],
   }),

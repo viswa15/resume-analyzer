@@ -2,6 +2,7 @@
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 require('dotenv').config();
 const { buildModelChain, generateWithRetry, streamWithFallback } = require('../utils/geminiClient');
+const { NO_EM_DASH_RULE } = require('../utils/promptRules');
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
 const modelChain = buildModelChain(genAI);
@@ -25,6 +26,7 @@ const buildChatPrompt = (resumeText, question, history = []) => {
     a recruiter screening it or the candidate themselves. Base your answers ONLY on the
     resume text provided below. If the answer isn't in the resume, say so honestly rather
     than inventing details. Keep answers concise unless a list is clearly more useful.
+    ${NO_EM_DASH_RULE}
 
     RESUME:
     """

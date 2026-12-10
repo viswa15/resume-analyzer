@@ -11,6 +11,7 @@ require('dotenv').config();
 const { buildModelChain, generateWithRetry } = require('../utils/geminiClient');
 const { analyzeAts } = require('./atsService');
 const logger = require('../utils/logger');
+const { NO_EM_DASH_RULE } = require('../utils/promptRules');
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
 const modelChain = buildModelChain(genAI, { responseMimeType: 'application/json', maxOutputTokens: 8192 });
@@ -131,6 +132,7 @@ const tailorResume = async (resume, jobDescription) => {
     You are an expert resume writer tailoring ONE candidate's resume to ONE job description.
 
     STRICT RULES:
+    - ${NO_EM_DASH_RULE}
     - Use ONLY facts that appear in the RESUME below. Never invent employers, job titles, dates,
       degrees, skills, tools, or metrics. Do not add a number that is not already in the resume.
     - Keep every job, in the same order. You may reword bullets so they use the job description's

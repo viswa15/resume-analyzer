@@ -14,9 +14,9 @@ function Delta({ label, before, after, suffix }: { label: string; before: number
     <div className={`${panel} p-4`}>
       <div className="text-xs font-medium text-muted-foreground">{label}</div>
       <div className="mt-2 flex items-center gap-2 font-display text-3xl leading-none">
-        <span className="text-muted-foreground">{before === null ? "—" : `${before}${suffix}`}</span>
+        <span className="text-muted-foreground">{before === null ? "N/A" : `${before}${suffix}`}</span>
         <ArrowRight className="size-4 text-muted-foreground" />
-        <span>{after === null ? "—" : `${after}${suffix}`}</span>
+        <span>{after === null ? "N/A" : `${after}${suffix}`}</span>
       </div>
       {diff !== null && (
         <div className="mt-2 text-xs text-muted-foreground">

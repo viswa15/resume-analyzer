@@ -12,7 +12,7 @@ function Delta({ label, before, after, suffix }: { label: string; before: number
   const diff = before !== null && after !== null ? after - before : null;
   return (
     <div className={`${panel} p-4`}>
-      <div className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{label}</div>
+      <div className="text-xs font-medium text-muted-foreground">{label}</div>
       <div className="mt-2 flex items-center gap-2 font-display text-3xl leading-none">
         <span className="text-muted-foreground">{before === null ? "—" : `${before}${suffix}`}</span>
         <ArrowRight className="size-4 text-muted-foreground" />
@@ -93,7 +93,7 @@ export function TailorPage() {
             className="mt-4 min-h-72 border-border/70 bg-raise/40"
           />
           <div className="mt-3 flex justify-end">
-            <Button onClick={submit} disabled={description.trim().length < 30 || tailor.loading} className="rounded-full bg-brass text-primary-foreground hover:bg-brass-lt">
+            <Button onClick={submit} disabled={description.trim().length < 30 || tailor.loading} className="rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt">
               <WandSparkles />
               {tailor.loading ? "Tailoring…" : "Tailor my resume"}
             </Button>
@@ -107,7 +107,7 @@ export function TailorPage() {
           {!doc || !cmp ? (
             <div className={`${panel} flex min-h-64 items-center justify-center p-6 text-center`}>
               <div>
-                <div className="mx-auto grid size-12 place-items-center rounded-full border border-brass/25 text-brass"><WandSparkles /></div>
+                <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-brass to-ember text-primary-foreground shadow-[0_12px_30px_-10px_var(--color-brass)]"><WandSparkles /></div>
                 <h2 className="mt-4 font-display text-xl">Your tailored resume will appear here.</h2>
                 <p className="mt-2 max-w-xs text-sm text-muted-foreground">
                   Your name, contact details, employers and dates always come from your original resume. Only the wording changes.
@@ -141,7 +141,7 @@ export function TailorPage() {
                     <h2 className="font-display text-xl">{doc.contact.name || "Your resume"}</h2>
                     {doc.headline && <p className="text-sm text-muted-foreground">{doc.headline}</p>}
                   </div>
-                  <Button onClick={download} disabled={downloading} className="rounded-full bg-brass text-primary-foreground hover:bg-brass-lt">
+                  <Button onClick={download} disabled={downloading} className="rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt">
                     <Download />
                     {downloading ? "Preparing…" : "Download PDF"}
                   </Button>

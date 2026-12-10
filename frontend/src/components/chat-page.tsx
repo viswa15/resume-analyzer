@@ -158,7 +158,7 @@ export function ChatPage() {
               <Square />
             </Button>
           ) : (
-            <Button type="submit" disabled={!question.trim()} className="h-11 rounded-full bg-brass text-primary-foreground hover:bg-brass-lt" aria-label="Send message">
+            <Button type="submit" disabled={!question.trim()} className="h-11 rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt" aria-label="Send message">
               <Send />
             </Button>
           )}

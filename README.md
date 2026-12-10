@@ -13,7 +13,7 @@ that: checking it against a job description, tailoring it, writing the cover let
 openings that fit your experience, alerting you when new ones appear, and tracking the
 applications you send.
 
-🌐 **Live app:** https://resume-analyzer-liard-nine.vercel.app
+🌐 **Live app:** https://shortlist.viswa15.tech
 🧪 **Interactive API docs (Swagger):** https://resume-analyzer-7lfr.onrender.com/api/docs
 
 > The API runs on Render's free tier. A scheduled GitHub Action keeps it warm, but if it has been

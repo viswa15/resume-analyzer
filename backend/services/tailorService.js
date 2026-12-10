@@ -164,7 +164,7 @@ const tailorResume = async (resume, jobDescription) => {
     }
   `;
 
-  const text = await generateWithRetry(modelChain, prompt);
+  const text = await generateWithRetry(modelChain, prompt, { label: 'tailor' });
   const cleaned = text.replace(/```json/g, '').replace(/```/g, '').trim();
 
   let raw;

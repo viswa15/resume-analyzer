@@ -39,7 +39,7 @@ const buildChatPrompt = (resumeText, question, history = []) => {
 };
 
 const answerQuestionAboutResume = async (resumeText, question, history = []) => {
-  const text = await generateWithRetry(modelChain, buildChatPrompt(resumeText, question, history));
+  const text = await generateWithRetry(modelChain, buildChatPrompt(resumeText, question, history), { label: 'chat' });
   return text.trim();
 };
 
@@ -48,7 +48,7 @@ const answerQuestionAboutResume = async (resumeText, question, history = []) => 
  * the complete (trimmed) answer once the stream ends.
  */
 const streamAnswerAboutResume = async (resumeText, question, history, onChunk) => {
-  const full = await streamWithFallback(modelChain, buildChatPrompt(resumeText, question, history), onChunk);
+  const full = await streamWithFallback(modelChain, buildChatPrompt(resumeText, question, history), onChunk, { label: 'chatStream' });
   return full.trim();
 };
 

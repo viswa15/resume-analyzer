@@ -49,7 +49,7 @@ const analyzeResumeWithAI = async (resumeText) => {
     }
   `;
 
-  const text = await generateWithRetry(modelChain, prompt);
+  const text = await generateWithRetry(modelChain, prompt, { label: 'analysis' });
 
   // Sometimes, the model might still wrap the JSON in markdown backticks.
   // This cleanup step ensures we get a clean JSON string.

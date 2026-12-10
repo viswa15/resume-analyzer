@@ -32,7 +32,7 @@ const rewriteBulletPoint = async (bullet, role) => {
     }
   `;
 
-  const text = await generateWithRetry(modelChain, prompt);
+  const text = await generateWithRetry(modelChain, prompt, { label: 'rewrite' });
   const cleaned = text.replace(/```json/g, '').replace(/```/g, '').trim();
 
   try {

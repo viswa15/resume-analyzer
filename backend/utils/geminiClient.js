@@ -26,6 +26,51 @@ const limiterFor = ({ name, rpm }) => {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// Time limits for AI calls. Without them a hung provider request never
+// settles and the user waits forever. Starting values, not measured ones:
+// tune them from the "AI call" timing logs below (aim for about 2x the
+// 95th-percentile duration per attempt).
+//  - per attempt: one call to one model. A timed-out model is not retried
+//    (a hung model tends to hang again); we fall forward to the next one.
+//  - overall: everything for one request, including rate-limit waits,
+//    backoff and fallbacks, so the worst case stays bounded however many
+//    models are configured.
+const ATTEMPT_TIMEOUT_MS = Number(process.env.AI_ATTEMPT_TIMEOUT_MS) || 45_000;
+const TOTAL_TIMEOUT_MS = Number(process.env.AI_TOTAL_TIMEOUT_MS) || 90_000;
+const TIMEOUT_MESSAGE = 'The AI service took too long to respond. Please try again in a moment.';
+
+const timeoutError = (name, ms) => {
+  const err = new Error(`AI call to "${name}" timed out after ${Math.round(ms / 1000)}s`);
+  err.name = 'AITimeout';
+  err.isTimeout = true;
+  return err;
+};
+
+// Rejects if `promise` hasn't settled within ms. The underlying request is
+// not aborted (the SDKs don't all accept a signal), but its result is ignored.
+const withTimeout = (promise, ms, name) => {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(timeoutError(name, ms)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+};
+
+// One structured line per AI call attempt, so durations can be compared per
+// model and the timeouts above set from real numbers.
+const logAttempt = (level, { name, label, ms, outcome, attempt, status, message }) => {
+  logger[level](`AI call ${outcome}: ${label || 'generate'} on "${name}" in ${ms}ms`, {
+    aiCall: true,
+    model: name,
+    label: label || 'generate',
+    durationMs: ms,
+    outcome,
+    attempt: attempt + 1,
+    ...(status ? { status } : {}),
+    ...(message ? { message } : {}),
+  });
+};
+
 const extractStatus = (err) => {
   if (err.status) return Number(err.status);
   const match = (err.message || '').match(/\[(\d{3})\s/);
@@ -154,6 +199,7 @@ const buildModelChain = (genAI, generationConfig) => {
 // user-facing ApiError (or rethrows the original for unrecognised failures).
 const buildFinalError = (lastErr) => {
   if (lastErr instanceof ApiError) return lastErr;
+  if (lastErr && lastErr.isTimeout) return new ApiError(504, TIMEOUT_MESSAGE);
   const status = extractStatus(lastErr || {});
   if (status === 429) {
     return new ApiError(429, 'The AI service is rate-limited right now (a per-minute quota was exceeded on every configured model). Please wait about a minute and try again.');
@@ -182,10 +228,12 @@ const buildFinalError = (lastErr) => {
  * @param {{ maxRetries?: number }} [opts] retries attempted on EACH model before falling forward
  * @returns {Promise<string>} the raw response text
  */
-const generateWithRetry = async (chain, prompt, { maxRetries = 1 } = {}) => {
+const generateWithRetry = async (chain, prompt, { maxRetries = 1, label } = {}) => {
   if (!chain.length) throw new Error('No Gemini model configured (GEMINI_MODEL is empty).');
 
   let lastErr;
+  const startedAt = Date.now();
+  const remainingMs = () => TOTAL_TIMEOUT_MS - (Date.now() - startedAt);
 
   for (let modelIndex = 0; modelIndex < chain.length; modelIndex += 1) {
     const { name, model } = chain[modelIndex];
@@ -210,9 +258,18 @@ const generateWithRetry = async (chain, prompt, { maxRetries = 1 } = {}) => {
         await limiterFor(chain[modelIndex]).acquire();
       }
 
+      if (remainingMs() <= 0) {
+        logger.error(`AI request gave up after ${TOTAL_TIMEOUT_MS}ms overall`, { aiCall: true, label: label || 'generate', outcome: 'budget_exhausted' });
+        throw new ApiError(504, TIMEOUT_MESSAGE);
+      }
+
+      const attemptStart = Date.now();
       try {
-        const result = await model.generateContent(prompt);
-        const response = await result.response;
+        const response = await withTimeout(
+          model.generateContent(prompt).then((result) => result.response),
+          Math.min(ATTEMPT_TIMEOUT_MS, remainingMs()),
+          name,
+        );
 
         const blockReason = response.promptFeedback && response.promptFeedback.blockReason;
         if (blockReason) {
@@ -236,11 +293,19 @@ const generateWithRetry = async (chain, prompt, { maxRetries = 1 } = {}) => {
           });
         }
 
+        logAttempt('info', { name, label, ms: Date.now() - attemptStart, outcome: 'ok', attempt });
         return text;
       } catch (err) {
         lastErr = err;
         const status = extractStatus(err);
         const isRateLimit = status === 429;
+        logAttempt('warn', { name, label, ms: Date.now() - attemptStart, outcome: err.isTimeout ? 'timeout' : 'error', attempt, status, message: err.message });
+
+        if (err.isTimeout) {
+          logger.error(`AI call to "${name}" timed out${fallbackNote}`, { message: err.message });
+          brokeToNextModel = true;
+          break;
+        }
 
         if (isRateLimit && isDailyQuotaError(err)) {
           markDailyQuotaExhausted(name, err);
@@ -279,6 +344,7 @@ const generateWithRetry = async (chain, prompt, { maxRetries = 1 } = {}) => {
           backoffMs = Math.round(1000 * 2 ** attempt + Math.random() * 300);
         }
 
+        backoffMs = Math.max(0, Math.min(backoffMs, remainingMs()));
         logger.warn(`Gemini call to "${name}" failed (attempt ${attempt + 1}/${maxRetries + 1}), retrying in ${backoffMs}ms`, {
           message: err.message,
           status,
@@ -309,10 +375,12 @@ const generateWithRetry = async (chain, prompt, { maxRetries = 1 } = {}) => {
  * @param {(text: string) => void} onChunk
  * @returns {Promise<string>} the full response text
  */
-const streamWithFallback = async (chain, prompt, onChunk) => {
+const streamWithFallback = async (chain, prompt, onChunk, { label = 'stream' } = {}) => {
   if (!chain.length) throw new Error('No Gemini model configured (GEMINI_MODEL is empty).');
 
   let lastErr;
+  const startedAt = Date.now();
+  const remainingMs = () => TOTAL_TIMEOUT_MS - (Date.now() - startedAt);
 
   for (let modelIndex = 0; modelIndex < chain.length; modelIndex += 1) {
     const { name, model } = chain[modelIndex];
@@ -331,21 +399,45 @@ const streamWithFallback = async (chain, prompt, onChunk) => {
         await limiterFor(chain[modelIndex]).acquire();
       }
 
+      if (remainingMs() <= 0) {
+        logger.error(`AI stream gave up after ${TOTAL_TIMEOUT_MS}ms overall`, { aiCall: true, label, outcome: 'budget_exhausted' });
+        throw new ApiError(504, TIMEOUT_MESSAGE);
+      }
+
+      // The time limit covers the wait for the FIRST chunk only: once text is
+      // flowing the model is clearly alive, and a long answer is legitimate.
+      const attemptStart = Date.now();
+      const firstChunkDeadline = Math.min(ATTEMPT_TIMEOUT_MS, remainingMs());
       try {
-        const result = await model.generateContentStream(prompt);
+        const result = await withTimeout(model.generateContentStream(prompt), firstChunkDeadline, name);
+        const iterator = result.stream[Symbol.asyncIterator]();
         let full = '';
-        for await (const chunk of result.stream) {
-          const piece = chunk.text();
+        let firstChunkMs;
+        for (;;) {
+          const next = emitted
+            ? await iterator.next()
+            : await withTimeout(iterator.next(), Math.max(1, firstChunkDeadline - (Date.now() - attemptStart)), name);
+          if (next.done) break;
+          const piece = next.value.text();
           if (!piece) continue;
+          if (!emitted) firstChunkMs = Date.now() - attemptStart;
           emitted = true;
           full += piece;
           onChunk(piece);
         }
+        logger.info(`AI call ok: ${label} on "${name}" in ${Date.now() - attemptStart}ms (first chunk ${firstChunkMs ?? '-'}ms)`, {
+          aiCall: true, model: name, label, durationMs: Date.now() - attemptStart, firstChunkMs, outcome: 'ok', attempt: attempt + 1,
+        });
         return full;
       } catch (err) {
         if (emitted) throw err; // mid-stream failure: cannot switch models now.
         lastErr = err;
         const status = extractStatus(err);
+        logAttempt('warn', { name, label, ms: Date.now() - attemptStart, outcome: err.isTimeout ? 'timeout' : 'error', attempt, status, message: err.message });
+        if (err.isTimeout) {
+          logger.error(`AI stream from "${name}" sent nothing before the time limit, trying the next model`, { message: err.message });
+          break;
+        }
 
         if (status === 429 && isDailyQuotaError(err)) {
           markDailyQuotaExhausted(name, err);
@@ -377,4 +469,4 @@ const streamWithFallback = async (chain, prompt, onChunk) => {
   throw buildFinalError(lastErr);
 };
 
-module.exports = { buildModelChain, generateWithRetry, streamWithFallback };
+module.exports = { buildModelChain, generateWithRetry, streamWithFallback, ATTEMPT_TIMEOUT_MS, TOTAL_TIMEOUT_MS };

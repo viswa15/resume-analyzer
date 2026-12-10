@@ -52,7 +52,7 @@ const generateCoverLetter = async (resumeText, jobDescription, options = {}) => 
     Return ONLY the cover letter body text - no markdown formatting, no commentary, no headers.
   `;
 
-  const text = await generateWithRetry(modelChain, prompt);
+  const text = await generateWithRetry(modelChain, prompt, { label: 'coverLetter' });
   const cleaned = text.trim();
 
   if (!cleaned) {

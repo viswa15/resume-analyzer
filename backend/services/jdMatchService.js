@@ -41,7 +41,7 @@ const matchResumeToJob = async (resumeText, jobDescription) => {
     }
   `;
 
-  const text = await generateWithRetry(modelChain, prompt);
+  const text = await generateWithRetry(modelChain, prompt, { label: 'jdMatch' });
   const cleaned = text.replace(/```json/g, '').replace(/```/g, '').trim();
 
   try {

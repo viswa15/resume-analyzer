@@ -39,7 +39,7 @@ function ChartTip({ active, payload, unit = "", title }: TipProps) {
 function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className={`${panel} p-4`}>
-      <div className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{label}</div>
+      <div className="text-xs font-medium text-muted-foreground">{label}</div>
       <div className="mt-2 font-display text-3xl leading-none text-foreground">{value}</div>
       {hint && <div className="mt-2 text-xs text-muted-foreground">{hint}</div>}
     </div>

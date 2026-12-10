@@ -1,19 +1,20 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "@tanstack/react-router";
+import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { ArrowUp, Bell, Bot, ChartLine, ScanSearch, BookOpen, BriefcaseBusiness, Building2, Check, ChevronLeft, ChevronRight, ClipboardList, Copy, DollarSign, Eye, EyeOff, ExternalLink, FileText, Filter, History, ListChecks, LogOut, Mail, MapPin, Menu, MessageCircle, Milestone, Plus, Search, Send, Sparkles, Trash2, Upload, WandSparkles, X } from "lucide-react";
+import { ArrowUp, Bell, Bot, ChartLine, ScanSearch, BookOpen, BriefcaseBusiness, Building2, Check, ChevronLeft, ChevronRight, ClipboardList, Copy, DollarSign, Eye, EyeOff, ExternalLink, FileText, Filter, History, ListChecks, Mail, MapPin, MessageCircle, Milestone, Plus, Search, Send, Sparkles, Trash2, Upload, WandSparkles, X } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
-import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "./ui/sheet";
-import { api, type Application, type ApplicationStatus, type ChatMessage, type ContentSearchResult, type CoverLetterTone, type EmploymentType, type JobMatch, type MatchResult, type Resume, type ResumeListItem, type RewriteResult, type User } from "../lib/resume-api";
+import { api, type Application, type ApplicationStatus, type ChatMessage, type ContentSearchResult, type CoverLetterTone, type EmploymentType, type JobMatch, type MatchResult, type Resume, type ResumeListItem, type RewriteResult } from "../lib/resume-api";
 import { useApiAction } from "../lib/use-api-action";
 import { useAuth } from "../lib/auth";
 import { SavedSearchesPanel, type SavedSearchFilters } from "./saved-searches";
+import { AppLayout, Brand, tileColor } from "./app-shell";
+export { AppLayout };
 import { byRichnessThenOriginal, getResumeContentProfile, type SectionRichness } from "../lib/content-profile";
 
-export const panel = "rounded-xl border border-border/60 bg-panel/80";
-export const quietButton = "border-border/80 bg-transparent text-muted-foreground hover:bg-raise hover:text-foreground";
+export const panel = "rounded-2xl border border-white/[0.07] bg-panel/80 shadow-[0_24px_70px_-28px_rgba(0,0,0,0.8)] backdrop-blur-xl";
+export const quietButton = "rounded-lg border-white/10 bg-white/[0.03] text-foreground/80 hover:bg-white/[0.08] hover:text-foreground";
 
 // --- Score gauge -----------------------------------------------------------
 // A circular progress ring used everywhere a score/rating is the headline
@@ -88,7 +89,7 @@ export function ScoreGauge({
       </div>
       {(label || sublabel) && (
         <div className="text-center">
-          {label && <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">{label}</div>}
+          {label && <div className="text-xs font-medium text-muted-foreground">{label}</div>}
           {sublabel && <div className="mt-0.5 text-xs text-muted-foreground">{sublabel}</div>}
         </div>
       )}
@@ -104,11 +105,11 @@ export function ScoreGauge({
 export function Mascot({ size = 48, className = "" }: { size?: number; className?: string }) {
   return (
     <div
-      className={`relative inline-grid shrink-0 place-items-center rounded-full border border-brass/30 bg-gradient-to-br from-brass/20 via-brass/5 to-transparent text-brass ${className}`}
+      className={`relative inline-grid shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brass to-ember text-primary-foreground shadow-[0_12px_30px_-10px_var(--color-brass)] ${className}`}
       style={{ width: size, height: size }}
     >
       <Bot style={{ width: size * 0.5, height: size * 0.5 }} />
-      <span className="pulse-dot absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-brass shadow-[0_0_0_2px_var(--color-panel)]" />
+      <span className="pulse-dot absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-tile-green shadow-[0_0_0_2px_var(--color-panel)]" />
     </div>
   );
 }
@@ -119,7 +120,7 @@ export function InitialsBadge({ name, size = 48 }: { name: string; size?: number
   const initials = name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]!.toUpperCase()).join("") || "?";
   return (
     <div
-      className="grid shrink-0 place-items-center rounded-full border border-brass/30 bg-gradient-to-br from-brass/25 via-brass/10 to-transparent font-display text-lg text-brass-lt"
+      className="grid shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-tile-purple to-tile-blue font-display text-lg text-white shadow-[0_12px_30px_-12px_var(--color-tile-purple)]"
       style={{ width: size, height: size }}
     >
       {initials}
@@ -127,73 +128,8 @@ export function InitialsBadge({ name, size = 48 }: { name: string; size?: number
   );
 }
 
-export function AppLayout({ children }: { children: React.ReactNode }) {
-  const { user, signOut, ready } = useAuth();
-  const location = useLocation();
-  const navigate = useNavigate();
-  useEffect(() => {
-    if (ready && !user && location.pathname !== "/login" && location.pathname !== "/register") void navigate({ to: "/login" });
-  }, [location.pathname, navigate, ready, user]);
-  if (!ready || (!user && location.pathname !== "/login" && location.pathname !== "/register")) return <div className="min-h-screen bg-background" />;
-  if (!user) return <>{children}</>;
-  return (
-    <div className="min-h-screen bg-background text-foreground">
-      <div className="mx-auto flex min-h-screen max-w-[1320px]">
-        <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col gap-6 self-start overflow-y-auto border-r border-border/60 px-5 py-6 md:flex">
-          <Brand />
-          <NavLinks />
-          <div className="mt-auto"><AccountCard user={user} onSignOut={signOut} /></div>
-        </aside>
-        <div className="min-w-0 flex-1">
-          <MobileHeader user={user} onSignOut={signOut} />
-          <main className="px-4 py-6 sm:px-5 md:px-10 md:py-8">{children}</main>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function AccountCard({ user, onSignOut }: { user: User; onSignOut: () => void }) {
-  return (
-    <div className={`${panel} bg-raise/60 p-3`}>
-      <div className="flex items-center gap-2 text-[11px] text-muted-foreground"><span className="pulse-dot size-1.5 rounded-full bg-brass" />AI engine online</div>
-      <div className="mt-3 flex items-center gap-3"><div className="grid size-9 shrink-0 place-items-center rounded-full bg-brass/15 text-sm font-medium text-brass">{initials(user)}</div><div className="min-w-0"><div className="truncate text-sm">{user.name || "Your account"}</div><div className="truncate text-[11px] text-muted-foreground">{user.email}</div></div></div>
-      <Button variant="outline" className={`mt-3 w-full ${quietButton}`} onClick={onSignOut}><LogOut />Sign out</Button>
-    </div>
-  );
-}
-
-// Phones get the same labelled navigation as the desktop sidebar, in a slide-out panel,
-// instead of a row of eight unlabelled icons that overflowed narrow screens.
-function MobileHeader({ user, onSignOut }: { user: User; onSignOut: () => void }) {
-  const [open, setOpen] = useState(false);
-  const { pathname } = useLocation();
-  useEffect(() => setOpen(false), [pathname]);
-  return (
-    <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-border/60 bg-background/85 px-4 py-3 backdrop-blur sm:px-5 md:hidden">
-      <Brand compact />
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger asChild>
-          <Button variant="outline" size="icon" className={`size-10 ${quietButton}`} aria-label="Open menu"><Menu className="size-5" /></Button>
-        </SheetTrigger>
-        <SheetContent side="left" className="flex w-72 flex-col gap-6 border-border/60 bg-background px-5 py-6">
-          <SheetTitle className="sr-only">Navigation</SheetTitle>
-          <SheetDescription className="sr-only">Pages and account</SheetDescription>
-          <Brand />
-          <NavLinks />
-          <div className="mt-auto"><AccountCard user={user} onSignOut={onSignOut} /></div>
-        </SheetContent>
-      </Sheet>
-    </header>
-  );
-}
-
-function Brand({ compact = false }: { compact?: boolean }) { return <Link to="/" className="block px-1"><div className="font-display text-[22px] leading-none text-foreground">Shortlist</div>{!compact && <div className="mt-1 text-[11px] uppercase tracking-[0.22em] text-brass/80">Resume Dossier</div>}</Link>; }
-function NavLinks() { return <nav className="flex flex-col gap-1 text-sm"><NavItem to="/" icon={<FileText />} label="Analysis" /><NavItem to="/jobs" icon={<BriefcaseBusiness />} label="Jobs" /><NavItem to="/history" icon={<History />} label="History" /><NavItem to="/applications" icon={<ClipboardList />} label="Applications" /><NavItem to="/insights" icon={<ChartLine />} label="Insights" /><NavItem to="/roadmaps" icon={<Milestone />} label="Roadmaps" /><NavItem to="/guide" icon={<BookOpen />} label="Guide" /></nav>; }
-function NavItem({ to, icon, label }: { to: "/" | "/jobs" | "/history" | "/guide" | "/applications" | "/roadmaps" | "/insights"; icon: React.ReactNode; label: string }) { return <Link to={to} activeProps={{ className: "bg-raise text-foreground ring-1 ring-border/60" }} className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-colors hover:bg-raise hover:text-foreground">{icon}<span>{label}</span></Link>; }
-function initials(user: User) { return (user.name || user.email).split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase(); }
 function formatDate(value: string) { return new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" }).format(new Date(value)); }
-export function PageHeader({ eyebrow, title, description, actions }: { eyebrow: string; title: string; description?: string; actions?: React.ReactNode }) { return <header className="flex flex-wrap items-end justify-between gap-4"><div className="max-w-[52ch]"><div className="text-[11px] uppercase tracking-[0.2em] text-brass/80">{eyebrow}</div><h1 className="mt-2 font-display text-3xl leading-tight md:text-4xl">{title}</h1>{description && <p className="mt-2 text-base text-muted-foreground">{description}</p>}</div>{actions && <div className="flex flex-wrap gap-2">{actions}</div>}</header>; }
+export function PageHeader({ eyebrow, title, description, actions }: { eyebrow: string; title: string; description?: string; actions?: React.ReactNode }) { return <header className="flex flex-wrap items-end justify-between gap-4"><div className="max-w-[52ch]"><div className="text-xs font-medium text-brass/80">{eyebrow}</div><h1 className="mt-2 font-display text-3xl leading-tight md:text-4xl">{title}</h1>{description && <p className="mt-2 text-base text-muted-foreground">{description}</p>}</div>{actions && <div className="flex flex-wrap gap-2">{actions}</div>}</header>; }
 export function LoadingState({ label }: { label: string }) { return <div className={`${panel} flex min-h-40 items-center justify-center gap-3 p-6 text-sm text-muted-foreground`}><span className="size-4 animate-spin rounded-full border-2 border-brass/30 border-t-brass" />{label}</div>; }
 export function ErrorNote({ message }: { message: string | null }) { return message ? <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive-foreground" role="alert">{message}</div> : null; }
 
@@ -217,19 +153,20 @@ function UploadPanel({ onUploaded }: { onUploaded: (resume: Resume) => void }) {
     setFile(candidate);
   };
   const submit = async () => { if (!file) return setFileError("Choose a PDF or DOCX file before starting analysis."); try { onUploaded(await upload.run(file)); setFile(null); } catch { /* surfaced inline */ } };
-  return <section className={`${panel} p-5 md:p-6`}><div className="flex items-center justify-between gap-3"><div className="font-display text-lg">New analysis</div><span className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">PDF or DOCX · up to 5MB</span></div><div onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); choose(event.dataTransfer.files[0]); }} className="mt-4 rounded-xl border border-dashed border-border bg-raise/40 px-6 py-9 text-center"><div className="mx-auto grid size-12 place-items-center rounded-full border border-brass/30 text-brass"><ArrowUp /></div><p className="mt-4 text-sm text-muted-foreground">{file ? file.name : "Drop a resume here, or"}</p><input ref={inputRef} type="file" accept={RESUME_ACCEPT} className="hidden" onChange={(event) => choose(event.target.files?.[0])} /><Button variant="default" className="mt-3 rounded-full bg-brass text-primary-foreground ring-1 ring-brass/40 hover:bg-brass-lt" onClick={() => inputRef.current?.click()}>{file ? "Choose another" : "Choose file"}</Button><p className="mt-3 text-xs text-muted-foreground">We parse text, extract structure, and score it against hiring signals.</p></div><ErrorNote message={fileError || upload.error} />{file && !upload.loading && <Button className="mt-4 w-full rounded-full bg-brass text-primary-foreground hover:bg-brass-lt" onClick={submit}><Sparkles />Analyze {file.name}</Button>}{upload.loading && <div className="mt-4 rounded-lg border border-brass/25 bg-brass/10 px-4 py-3 text-sm text-brass"><span className="mr-2 inline-block size-3 animate-spin rounded-full border-2 border-brass/30 border-t-brass" />Reading your resume and building the dossier…</div>}</section>;
+  return <section className={`${panel} p-5 md:p-6`}><div className="flex items-center justify-between gap-3"><div className="font-display text-lg">New analysis</div><span className="text-xs font-medium text-muted-foreground">PDF or DOCX · up to 5MB</span></div><div onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); choose(event.dataTransfer.files[0]); }} className="mt-4 rounded-xl border border-dashed border-border bg-raise/40 px-6 py-9 text-center"><div className="mx-auto grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-brass to-ember text-primary-foreground shadow-[0_12px_30px_-10px_var(--color-brass)]"><ArrowUp /></div><p className="mt-4 text-sm text-muted-foreground">{file ? file.name : "Drop a resume here, or"}</p><input ref={inputRef} type="file" accept={RESUME_ACCEPT} className="hidden" onChange={(event) => choose(event.target.files?.[0])} /><Button variant="default" className="mt-3 rounded-full bg-brass text-primary-foreground ring-1 ring-brass/40 hover:bg-brass-lt" onClick={() => inputRef.current?.click()}>{file ? "Choose another" : "Choose file"}</Button><p className="mt-3 text-xs text-muted-foreground">We parse text, extract structure, and score it against hiring signals.</p></div><ErrorNote message={fileError || upload.error} />{file && !upload.loading && <Button className="mt-4 w-full rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt" onClick={submit}><Sparkles />Analyze {file.name}</Button>}{upload.loading && <div className="mt-4 rounded-lg border border-brass/25 bg-brass/10 px-4 py-3 text-sm text-brass"><span className="mr-2 inline-block size-3 animate-spin rounded-full border-2 border-brass/30 border-t-brass" />Reading your resume and building the dossier…</div>}</section>;
 }
 
-function ScoreCard({ resume }: { resume: Resume | null }) { const rating = resume?.resume_rating ?? 0; return <section className={`${panel} flex flex-col p-5 md:p-6`}><div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Overall rating</div>{resume ? <><div className="mt-4 flex items-center gap-5"><ScoreGauge value={rating} max={10} tone="brass" size={104} strokeWidth={9} /><p className="text-sm text-muted-foreground">{resume.improvement_areas || "Your structured analysis is ready to review."}</p></div><div className="mt-auto grid grid-cols-2 gap-3 pt-5"><Stat label="Sections found" value={sectionCount(resume)} /><Stat label="Uploaded" value={formatDate(resume.uploaded_at)} small /></div></> : <div className="mt-8 text-sm text-muted-foreground">Upload a resume to see its signal strength and improvement path.</div>}</section>; }
-function Stat({ label, value, small = false }: { label: string; value: string | number; small?: boolean }) { return <div className="rounded-lg border border-border/60 bg-raise/50 p-3"><div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{label}</div><div className={`${small ? "text-base" : "text-2xl"} mt-1 font-display leading-none text-foreground`}>{value}</div></div>; }
+function ScoreCard({ resume }: { resume: Resume | null }) { const rating = resume?.resume_rating ?? 0; return <section className={`${panel} flex flex-col p-5 md:p-6`}><div className="text-xs font-medium text-muted-foreground">Overall rating</div>{resume ? <><div className="mt-4 flex items-center gap-5"><ScoreGauge value={rating} max={10} tone="brass" size={104} strokeWidth={9} /><p className="text-sm text-muted-foreground">{resume.improvement_areas || "Your structured analysis is ready to review."}</p></div><div className="mt-auto grid grid-cols-2 gap-3 pt-5"><Stat label="Sections found" value={sectionCount(resume)} /><Stat label="Uploaded" value={formatDate(resume.uploaded_at)} small /></div></> : <div className="mt-8 text-sm text-muted-foreground">Upload a resume to see its signal strength and improvement path.</div>}</section>; }
+function Stat({ label, value, small = false }: { label: string; value: string | number; small?: boolean }) { return <div className="rounded-lg border border-border/60 bg-raise/50 p-3"><div className="text-xs font-medium text-muted-foreground">{label}</div><div className={`${small ? "text-base" : "text-2xl"} mt-1 font-display leading-none text-foreground`}>{value}</div></div>; }
 function sectionCount(resume: Resume) { return [resume.summary, resume.work_experience.length, resume.education.length, resume.technical_skills.length, resume.projects.length, resume.certifications.length].filter(Boolean).length; }
 
 type Feature = { icon: React.ReactNode; title: string; body: string; isNew?: boolean };
 
 // The landing page groups features by stage of a job search, mirroring the README.
-const LANDING_GROUPS: { title: string; features: Feature[] }[] = [
+const LANDING_GROUPS: { title: string; blurb: string; features: Feature[] }[] = [
   {
     title: "Understand your resume",
+    blurb: "See how strong your resume is today, and exactly what to fix first.",
     features: [
       { icon: <FileText />, title: "Instant rating", body: "Upload a PDF or Word resume and get a 1-10 rating, a structured breakdown, improvement areas, and upskilling ideas.", isNew: true },
       { icon: <MessageCircle />, title: "Chat with your resume", body: "Ask anything, like \"Is this ready for a senior role?\" Answers are grounded only in what you actually wrote." },
@@ -238,6 +175,7 @@ const LANDING_GROUPS: { title: string; features: Feature[] }[] = [
   },
   {
     title: "Target a specific job",
+    blurb: "Shape the same resume to fit each role you actually want.",
     features: [
       { icon: <BriefcaseBusiness />, title: "Job description match", body: "Paste a job description for a 0-100 match score, the keywords you hit and miss, and a recommendation." },
       { icon: <WandSparkles />, title: "Tailored resume + PDF", body: "Rewrite your resume for one job using only facts already in it, see the score change, and export an ATS-friendly PDF." },
@@ -247,6 +185,7 @@ const LANDING_GROUPS: { title: string; features: Feature[] }[] = [
   },
   {
     title: "Find and track jobs",
+    blurb: "Find openings that fit you, and never lose track of an application.",
     features: [
       { icon: <Search />, title: "Live job search, ranked for you", body: "Current openings with filters for location, salary, and posting age, ranked by experience fit and skill overlap." },
       { icon: <Bell />, title: "Saved searches and job alerts", body: "Save up to five searches and get a daily heads-up when new postings match.", isNew: true },
@@ -255,6 +194,7 @@ const LANDING_GROUPS: { title: string; features: Feature[] }[] = [
   },
   {
     title: "See the bigger picture",
+    blurb: "Watch your progress over time and plan what to learn next.",
     features: [
       { icon: <ChartLine />, title: "Insights", body: "Rating and match-score trends, the skills you most often miss, and your application funnel." },
       { icon: <Milestone />, title: "Learning roadmaps", body: "Learning paths for five tracks, checked against your resume to show what you've already covered." },
@@ -263,37 +203,38 @@ const LANDING_GROUPS: { title: string; features: Feature[] }[] = [
   },
 ];
 
-function NewBadge() { return <span className="rounded-full bg-brass/15 px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-brass">New</span>; }
+function NewBadge() { return <span className="rounded-full bg-brass/15 px-2 py-0.5 text-[11px] font-medium text-brass">New</span>; }
 
 function LandingPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen app-bg text-foreground">
       <header className="sticky top-0 z-40 border-b border-border/40 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-4 sm:px-6">
-          <Brand compact />
+          <Brand />
           <div className="flex items-center gap-2 sm:gap-3">
             <Button asChild variant="outline" className={`px-3 sm:px-4 ${quietButton}`}><Link to="/login">Sign in</Link></Button>
             <Button asChild className="rounded-full bg-brass px-3 text-primary-foreground hover:bg-brass-lt sm:px-4"><Link to="/register"><span className="sm:hidden">Sign up</span><span className="hidden sm:inline">Create account</span></Link></Button>
           </div>
         </div>
       </header>
-      <section className="mx-auto max-w-3xl px-6 pb-16 pt-10 text-center md:pt-16">
-        <div className="text-[11px] uppercase tracking-[0.22em] text-brass/80">Resume intelligence</div>
-        <h1 className="mt-4 font-display text-4xl leading-tight md:text-5xl">Know exactly where your resume stands, and how to make it stronger.</h1>
+      <section className="mx-auto max-w-3xl px-6 pb-20 pt-10 text-center md:pt-16">
+        <Link to="/register" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] py-1 pl-1 pr-3 text-xs text-foreground/80 backdrop-blur transition-colors hover:bg-white/[0.08]"><span className="rounded-full bg-brass/15 px-2 py-0.5 font-semibold text-brass">New</span>Daily alerts for saved job searches<ChevronRight className="size-3.5 text-muted-foreground" /></Link>
+        <h1 className="mt-6 bg-gradient-to-b from-white to-white/65 bg-clip-text font-display text-4xl leading-[1.08] text-transparent md:text-6xl">Know exactly where your resume stands, and how to make it stronger.</h1>
         <p className="mt-4 text-base text-muted-foreground md:text-lg">Upload a PDF or Word resume once. Get an instant rating, tailor it to any job, find openings ranked for you, and get alerts when new ones appear.</p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Button asChild size="lg" className="rounded-full bg-brass text-primary-foreground hover:bg-brass-lt"><Link to="/register">Analyze your resume</Link></Button>
+          <Button asChild size="lg" className="rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt"><Link to="/register">Analyze your resume</Link></Button>
           <Button asChild size="lg" variant="outline" className={quietButton}><Link to="/guide">See how it works</Link></Button>
         </div>
+        <LauncherPreview />
       </section>
-      <div className="mx-auto max-w-5xl space-y-12 px-6 pb-20">
-        {LANDING_GROUPS.map((group) => (
+      <div className="mx-auto max-w-5xl space-y-20 px-6 pb-24">
+        {LANDING_GROUPS.map((group, groupIndex) => (
           <section key={group.title}>
-            <h2 className="text-[11px] uppercase tracking-[0.22em] text-brass/80">{group.title}</h2>
-            <div className={`mt-4 grid gap-4 sm:grid-cols-2 ${group.features.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
-              {group.features.map((feature) => (
-                <div key={feature.title} className={`${panel} p-5 md:p-6`}>
-                  <div className="flex items-center justify-between gap-2"><div className="grid size-10 place-items-center rounded-full bg-brass/10 text-brass">{feature.icon}</div>{feature.isNew && <NewBadge />}</div>
+            <SectionHeading index={groupIndex} title={group.title} blurb={group.blurb} />
+            <div className={`mt-6 grid gap-4 sm:grid-cols-2 ${group.features.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+              {group.features.map((feature, featureIndex) => (
+                <div key={feature.title} className={`${panel} p-5 transition-colors hover:border-white/15 md:p-6`}>
+                  <div className="flex items-center justify-between gap-2"><div className={`icon-tile icon-tile-lg ${tileColor(groupIndex * 4 + featureIndex)}`}>{feature.icon}</div>{feature.isNew && <NewBadge />}</div>
                   <h3 className="mt-4 font-display text-lg">{feature.title}</h3>
                   <p className="mt-1.5 text-sm text-muted-foreground">{feature.body}</p>
                 </div>
@@ -301,15 +242,54 @@ function LandingPage() {
             </div>
           </section>
         ))}
-        <div className="text-center"><Button asChild size="lg" className="rounded-full bg-brass text-primary-foreground hover:bg-brass-lt"><Link to="/register">Get started, it's free</Link></Button></div>
+        <div className="text-center"><Button asChild size="lg" className="rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt"><Link to="/register">Get started, it's free</Link></Button></div>
       </div>
+    </div>
+  );
+}
+
+// A static picture of the command palette, so visitors see how the app feels before signing up.
+const PREVIEW_ROWS: { icon: React.ReactNode; tile: string; title: string; sub: string; hint: string }[] = [
+  { icon: <WandSparkles />, tile: "bg-tile-red", title: "Rewrite a weak bullet", sub: "“Worked on the payments API and fixed bugs”", hint: "Impact" },
+  { icon: <Search />, tile: "bg-tile-orange", title: "Add missing keywords", sub: "Kubernetes, CI/CD", hint: "Keywords" },
+  { icon: <BriefcaseBusiness />, tile: "bg-tile-green", title: "Match to a job description", sub: "Paste a role, get a 0-100 score", hint: "Command" },
+  { icon: <MessageCircle />, tile: "bg-tile-sky", title: "Ask the assistant", sub: "“Is this ready for a senior role?”", hint: "Command" },
+];
+// Big numbered section title used on the landing page and the Guide.
+function SectionHeading({ index, title, blurb }: { index: number; title: string; blurb?: string }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-b border-white/[0.06] pb-5">
+      <div className="flex items-center gap-4">
+        <span className={`icon-tile icon-tile-lg font-mono text-sm font-semibold ${tileColor(index * 4)}`}>{String(index + 1).padStart(2, "0")}</span>
+        <h2 className="bg-gradient-to-b from-white to-white/70 bg-clip-text font-display text-2xl text-transparent md:text-3xl">{title}</h2>
+      </div>
+      {blurb && <p className="max-w-sm text-sm text-muted-foreground md:text-right">{blurb}</p>}
+    </div>
+  );
+}
+
+function LauncherPreview() {
+  return (
+    <div role="img" aria-label="Preview of the Shortlist command palette" className={`${panel} mx-auto mt-12 max-w-xl overflow-hidden bg-panel/90 text-left`}>
+      <div className="flex items-center gap-3 border-b border-white/[0.07] px-4 py-3.5 text-[15px] text-muted-foreground"><Search className="size-4" />Ask about this resume, or type a command…<span className="ml-auto rounded-md bg-raise px-2 py-0.5 text-xs text-foreground/80">Priya Raman</span></div>
+      <div className="p-1.5">
+        <div className="px-2.5 pb-1 pt-1.5 text-xs font-medium text-muted-foreground">Overall 8/10 · 3 fixes suggested</div>
+        {PREVIEW_ROWS.map((row, index) => (
+          <div key={row.title} className={`flex items-center gap-3 rounded-lg px-2.5 py-2 ${index === 0 ? "bg-white/[0.07]" : ""}`}>
+            <span className={`icon-tile ${row.tile}`}>{row.icon}</span>
+            <span className="min-w-0 flex-1"><span className="block text-sm text-foreground">{row.title}</span><span className="block truncate text-xs text-muted-foreground">{row.sub}</span></span>
+            <span className="text-xs text-muted-foreground">{row.hint}</span>
+          </div>
+        ))}
+      </div>
+      <div className="flex items-center gap-3 border-t border-white/[0.07] bg-black/20 px-4 py-2.5 text-xs text-muted-foreground"><span className="flex items-center gap-2"><span className="size-3.5 rounded bg-gradient-to-br from-brass to-ember" />Shortlist</span><span className="ml-auto flex items-center gap-1.5 text-foreground/80">Apply rewrite<span className="kbd">↵</span></span><span className="h-3.5 w-px bg-white/10" /><span className="flex items-center gap-1.5">Actions<span className="kbd">Ctrl K</span></span></div>
     </div>
   );
 }
 
 export function HomeGate() {
   const { user, ready } = useAuth();
-  if (!ready) return <div className="min-h-screen bg-background" />;
+  if (!ready) return <div className="min-h-screen app-bg" />;
   return user ? <AnalysisPage /> : <LandingPage />;
 }
 
@@ -320,7 +300,7 @@ export function AnalysisPage() {
   const { handleUnauthorized } = useAuth();
   useEffect(() => { api.listResumes(1, 3, "").then(async (result) => { setRecent(result.data); const first = result.data[0]; if (first) setResume(await api.getResume(String(first.id))); }).catch((error) => { if (error?.status === 401) handleUnauthorized(); }).finally(() => setLoading(false)); }, [handleUnauthorized]);
   return <AppLayout><PageHeader eyebrow="Analysis workspace" title={resume?.name ? `${resume.name}'s dossier` : "Build your resume dossier"} description={resume ? `${resume.file_name} · analyzed ${formatDate(resume.uploaded_at)}` : "Upload a resume to turn experience into a clear, actionable read."} actions={resume ? <><Button asChild variant="outline" className={quietButton}><Link to="/resumes/$id/match" params={{ id: String(resume.id) }}>JD match</Link></Button>
-          <Button asChild variant="outline" className={quietButton}><Link to="/resumes/$id/ats" params={{ id: String(resume.id) }}><ScanSearch />ATS check</Link></Button><Button asChild className="rounded-full bg-brass text-primary-foreground hover:bg-brass-lt"><Link to="/resumes/$id/chat" params={{ id: String(resume.id) }}><MessageCircle />Start assistant</Link></Button></> : undefined} /><WhatsNew /><div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]"><UploadPanel onUploaded={(next) => { setResume(next); setRecent((items) => [next, ...items.filter((item) => item.id !== next.id)].slice(0, 3)); toast.success("Resume analysis is ready"); }} /><ScoreCard resume={resume} /></div>{loading ? <div className="mt-4"><LoadingState label="Loading your latest dossier…" /></div> : resume ? <ResumeOverview resume={resume} /> : <EmptyAnalysis />}{recent.length > 0 && <RecentUploads items={recent} onDeleted={(id) => { setRecent((items) => items.filter((item) => item.id !== id)); setResume((current) => (current?.id === id ? null : current)); }} />}</AppLayout>;
+          <Button asChild variant="outline" className={quietButton}><Link to="/resumes/$id/ats" params={{ id: String(resume.id) }}><ScanSearch />ATS check</Link></Button><Button asChild className="rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt"><Link to="/resumes/$id/chat" params={{ id: String(resume.id) }}><MessageCircle />Start assistant</Link></Button></> : undefined} /><WhatsNew /><div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]"><UploadPanel onUploaded={(next) => { setResume(next); setRecent((items) => [next, ...items.filter((item) => item.id !== next.id)].slice(0, 3)); toast.success("Resume analysis is ready"); }} /><ScoreCard resume={resume} /></div>{loading ? <div className="mt-4"><LoadingState label="Loading your latest dossier…" /></div> : resume ? <ResumeOverview resume={resume} /> : <EmptyAnalysis />}{recent.length > 0 && <RecentUploads items={recent} onDeleted={(id) => { setRecent((items) => items.filter((item) => item.id !== id)); setResume((current) => (current?.id === id ? null : current)); }} />}</AppLayout>;
 }
 
 // Signed-in users never see the landing page, so new features are announced here once.
@@ -339,12 +319,12 @@ function WhatsNew() {
   ];
   return <section className={`${panel} mt-6 border-brass/30 p-5 md:p-6`} aria-label="What's new">
     <div className="flex items-start justify-between gap-3"><div className="flex items-center gap-2"><Sparkles className="size-4 text-brass" /><h2 className="font-display text-lg">What's new</h2></div><Button type="button" variant="ghost" size="icon" className="size-8 text-muted-foreground" onClick={dismiss} aria-label="Dismiss what's new"><X /></Button></div>
-    <div className="mt-3 grid gap-3 sm:grid-cols-3">{items.map((item) => <div key={item.title} className="rounded-lg border border-border/60 bg-raise/40 p-4"><div className="flex items-center gap-2 text-sm text-foreground"><span className="text-brass [&>svg]:size-4">{item.icon}</span>{item.title}</div><p className="mt-1.5 text-xs text-muted-foreground">{item.body}</p>{item.cta && <Link to={item.to} className="mt-2 inline-flex items-center text-xs text-brass hover:text-brass-lt">{item.cta}<ChevronRight className="ml-0.5 size-3" /></Link>}</div>)}</div>
+    <div className="mt-3 grid gap-3 sm:grid-cols-3">{items.map((item, index) => <div key={item.title} className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4"><div className="flex items-center gap-2.5 text-sm font-medium text-foreground"><span className={`icon-tile ${tileColor(index + 1)}`}>{item.icon}</span>{item.title}</div><p className="mt-1.5 text-xs text-muted-foreground">{item.body}</p>{item.cta && <Link to={item.to} className="mt-2 inline-flex items-center text-xs text-brass hover:text-brass-lt">{item.cta}<ChevronRight className="ml-0.5 size-3" /></Link>}</div>)}</div>
     <p className="mt-3 text-xs text-muted-foreground">See every feature in the <Link to="/guide" className="text-brass hover:text-brass-lt">Guide</Link>.</p>
   </section>;
 }
 
-function EmptyAnalysis() { return <section className={`${panel} mt-4 p-6`}><div className="flex items-start gap-4"><div className="grid size-10 shrink-0 place-items-center rounded-full bg-brass/10 text-brass"><FileText /></div><div><h2 className="font-display text-xl">Your next opportunity starts here.</h2><p className="mt-1 max-w-prose text-sm text-muted-foreground">A first analysis gives you the rating, structure, and next steps to make your resume easier to trust.</p></div></div></section>; }
+function EmptyAnalysis() { return <section className={`${panel} mt-4 p-6`}><div className="flex items-start gap-4"><div className="icon-tile icon-tile-lg bg-tile-red"><FileText /></div><div><h2 className="font-display text-xl">Your next opportunity starts here.</h2><p className="mt-1 max-w-prose text-sm text-muted-foreground">A first analysis gives you the rating, structure, and next steps to make your resume easier to trust.</p></div></div></section>; }
 function ResumeOverview({ resume }: { resume: Resume }) { return <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]"><section className={`${panel} p-5 md:p-6`}><div className="flex items-center justify-between"><h2 className="font-display text-lg">Experience</h2><span className="text-xs text-muted-foreground">{resume.work_experience.length} roles</span></div><div className="mt-4 space-y-3">{resume.work_experience.map((experience, index) => <ExperienceBlock key={`${experience.company}-${index}`} experience={experience} />)}</div></section><div className="flex flex-col gap-4"><InfoPanel title="Skills"><TagList items={[...resume.technical_skills, ...resume.soft_skills]} /></InfoPanel><InfoPanel title="Improving"><p className="text-sm text-muted-foreground">{resume.improvement_areas || "No improvement areas were returned."}</p></InfoPanel><InfoPanel title="Upskills"><BulletList items={resume.upskill_suggestions} /></InfoPanel></div></div>; }
 function ExperienceBlock({ experience, resumeId }: { experience: Resume["work_experience"][number]; resumeId?: number }) { return <div className="rounded-xl border border-border/60 bg-raise/40 p-4"><div className="flex flex-wrap items-baseline justify-between gap-2"><div className="font-medium">{experience.role}</div><div className="text-xs text-muted-foreground">{experience.company} · {experience.duration}</div></div><ul className="mt-3 space-y-2 text-sm text-muted-foreground">{experience.description.map((bullet, index) => <BulletRewrite key={`${bullet}-${index}`} bullet={bullet} role={experience.role} />)}</ul>{resumeId && <Link className="mt-3 inline-flex text-xs text-brass hover:text-brass-lt" to="/resumes/$id" params={{ id: String(resumeId) }}>Open full dossier <ChevronRight className="ml-1 size-3" /></Link>}</div>; }
 function CopyButton({ text }: { text: string }) {
@@ -445,13 +425,13 @@ export function HistoryPage() {
     </div>
     <form className="mt-3 flex max-w-xl gap-2" onSubmit={submit}>
       <div className="relative flex-1"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input value={query} onChange={(event) => setQuery(event.target.value)} maxLength={300} placeholder={mode === "name" ? "Search name, email, or filename" : "e.g. led a Kubernetes migration"} aria-label={mode === "name" ? "Search by name, email, or filename" : "Search resume content by meaning"} className="h-10 rounded-full border-border/70 bg-panel pl-9" /></div>
-      <Button type="submit" disabled={contentSearch.loading || (mode === "content" && query.trim().length < 2)} className="rounded-full bg-brass text-primary-foreground hover:bg-brass-lt">Search</Button>
+      <Button type="submit" disabled={contentSearch.loading || (mode === "content" && query.trim().length < 2)} className="rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt">Search</Button>
     </form>
     {mode === "content" && <p className="mt-2 max-w-xl text-xs text-muted-foreground">Finds resumes by what they say, not just exact words. "Container orchestration" also finds Kubernetes experience.</p>}
     <div className="mt-6">
       {mode === "content"
         ? <ContentSearchResults loading={contentSearch.loading} error={contentSearch.error} results={contentResults} />
-        : <>{list.error && <ErrorNote message={list.error} />}{loading ? <LoadingState label="Loading your archive…" /> : items.length ? <section className={`${panel} overflow-hidden`}><div className="hidden grid-cols-[1.4fr_1fr_0.8fr_auto] gap-4 border-b border-border/60 px-5 py-3 text-[11px] uppercase tracking-[0.14em] text-muted-foreground sm:grid"><span>File</span><span>Candidate</span><span>Uploaded</span><span>Rating</span></div><div className="divide-y divide-border/60">{items.map((item) => <ResumeRow key={item.id} item={item} onDeleted={handleDeleted} />)}</div><div className="flex items-center justify-between border-t border-border/60 px-5 py-3 text-xs text-muted-foreground"><span>{pagination.total} dossier{pagination.total === 1 ? "" : "s"}</span><div className="flex items-center gap-2"><Button variant="outline" size="icon" className={quietButton} disabled={pagination.page <= 1 || list.loading} onClick={() => void load(pagination.page - 1)} aria-label="Previous page"><ChevronLeft /></Button><span>{pagination.page} / {Math.max(1, pagination.totalPages)}</span><Button variant="outline" size="icon" className={quietButton} disabled={pagination.page >= pagination.totalPages || list.loading} onClick={() => void load(pagination.page + 1)} aria-label="Next page"><ChevronRight /></Button></div></div></section> : <EmptyHistory query={query} />}</>}
+        : <>{list.error && <ErrorNote message={list.error} />}{loading ? <LoadingState label="Loading your archive…" /> : items.length ? <section className={`${panel} overflow-hidden`}><div className="hidden grid-cols-[1.4fr_1fr_0.8fr_auto] gap-4 border-b border-border/60 px-5 py-3 text-xs font-medium text-muted-foreground sm:grid"><span>File</span><span>Candidate</span><span>Uploaded</span><span>Rating</span></div><div className="divide-y divide-border/60">{items.map((item) => <ResumeRow key={item.id} item={item} onDeleted={handleDeleted} />)}</div><div className="flex items-center justify-between border-t border-border/60 px-5 py-3 text-xs text-muted-foreground"><span>{pagination.total} dossier{pagination.total === 1 ? "" : "s"}</span><div className="flex items-center gap-2"><Button variant="outline" size="icon" className={quietButton} disabled={pagination.page <= 1 || list.loading} onClick={() => void load(pagination.page - 1)} aria-label="Previous page"><ChevronLeft /></Button><span>{pagination.page} / {Math.max(1, pagination.totalPages)}</span><Button variant="outline" size="icon" className={quietButton} disabled={pagination.page >= pagination.totalPages || list.loading} onClick={() => void load(pagination.page + 1)} aria-label="Next page"><ChevronRight /></Button></div></div></section> : <EmptyHistory query={query} />}</>}
     </div>
   </AppLayout>;
 }
@@ -462,7 +442,7 @@ function ContentSearchResults({ loading, error, results }: { loading: boolean; e
   if (loading) return <LoadingState label="Reading through your resumes…" />;
   if (error) return <ErrorNote message={error} />;
   if (!results) return null;
-  if (!results.data.length) return <section className={`${panel} flex min-h-48 flex-col items-center justify-center px-6 py-10 text-center`}><div className="grid size-12 place-items-center rounded-full border border-brass/25 text-brass"><Search /></div><h2 className="mt-4 font-display text-xl">Nothing to search yet.</h2><p className="mt-2 max-w-md text-sm text-muted-foreground">Upload a resume and it becomes searchable by content.</p></section>;
+  if (!results.data.length) return <section className={`${panel} flex min-h-48 flex-col items-center justify-center px-6 py-10 text-center`}><div className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-brass to-ember text-primary-foreground shadow-[0_12px_30px_-10px_var(--color-brass)]"><Search /></div><h2 className="mt-4 font-display text-xl">Nothing to search yet.</h2><p className="mt-2 max-w-md text-sm text-muted-foreground">Upload a resume and it becomes searchable by content.</p></section>;
   const best = results.data[0]!.similarity;
   const close = results.data.filter((r) => best - r.similarity <= CLOSE_MATCH_GAP);
   const weaker = results.data.slice(close.length);
@@ -479,13 +459,13 @@ function ContentSearchResults({ loading, error, results }: { loading: boolean; e
 function ContentResultCard({ result, best }: { result: ContentSearchResult; best: boolean }) {
   return <Link to="/resumes/$id" params={{ id: String(result.id) }} className="block rounded-lg border border-border/60 bg-raise/40 p-4 transition-colors hover:border-brass/40 hover:bg-raise">
     <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="truncate text-sm">{result.file_name}</span>{best && <span className="rounded-full bg-brass/15 px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-brass">Best match</span>}</div><div className="truncate text-xs text-muted-foreground">{result.name || "Unnamed candidate"} · {formatDate(result.uploaded_at)}</div></div>
+      <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="truncate text-sm">{result.file_name}</span>{best && <span className="rounded-full bg-brass/15 px-2 py-0.5 text-[11px] font-medium text-brass">Best match</span>}</div><div className="truncate text-xs text-muted-foreground">{result.name || "Unnamed candidate"} · {formatDate(result.uploaded_at)}</div></div>
       <div className="shrink-0 font-display text-lg text-brass-lt">{result.resume_rating}<span className="text-xs text-muted-foreground">/10</span></div>
     </div>
     <p className="mt-2 border-l-2 border-brass/40 pl-3 text-sm text-muted-foreground">{result.snippet}</p>
   </Link>;
 }
-function EmptyHistory({ query }: { query: string }) { return <section className={`${panel} flex min-h-64 flex-col items-center justify-center px-6 py-12 text-center`}><div className="grid size-12 place-items-center rounded-full border border-brass/25 text-brass"><History /></div><h2 className="mt-4 font-display text-xl">{query ? "No dossiers match that search." : "Your archive is waiting."}</h2><p className="mt-2 max-w-md text-sm text-muted-foreground">{query ? "Try a different name, email, or filename." : "Upload your first resume to create a structured dossier you can return to anytime."}</p>{!query && <Button asChild className="mt-5 rounded-full bg-brass text-primary-foreground hover:bg-brass-lt"><Link to="/"><Upload />Analyze a resume</Link></Button>}</section>; }
+function EmptyHistory({ query }: { query: string }) { return <section className={`${panel} flex min-h-64 flex-col items-center justify-center px-6 py-12 text-center`}><div className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-brass to-ember text-primary-foreground shadow-[0_12px_30px_-10px_var(--color-brass)]"><History /></div><h2 className="mt-4 font-display text-xl">{query ? "No dossiers match that search." : "Your archive is waiting."}</h2><p className="mt-2 max-w-md text-sm text-muted-foreground">{query ? "Try a different name, email, or filename." : "Upload your first resume to create a structured dossier you can return to anytime."}</p>{!query && <Button asChild className="mt-5 rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt"><Link to="/"><Upload />Analyze a resume</Link></Button>}</section>; }
 
 // Every feature, in the order a job search usually goes, using the app's real button names.
 const GUIDE_SECTIONS: { title: string; steps: Feature[] }[] = [
@@ -526,17 +506,17 @@ const GUIDE_SECTIONS: { title: string; steps: Feature[] }[] = [
 
 function PublicPage({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen app-bg text-foreground">
       <header className="sticky top-0 z-40 border-b border-border/40 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-4 sm:px-6">
-          <Brand compact />
+          <Brand />
           <div className="flex items-center gap-2 sm:gap-3">
             <Button asChild variant="outline" className={`px-3 sm:px-4 ${quietButton}`}><Link to="/login">Sign in</Link></Button>
             <Button asChild className="rounded-full bg-brass px-3 text-primary-foreground hover:bg-brass-lt sm:px-4"><Link to="/register"><span className="sm:hidden">Sign up</span><span className="hidden sm:inline">Create account</span></Link></Button>
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl px-6 pb-20">{children}</main>
+      <main className="mx-auto max-w-3xl px-6 pb-20 pt-10 md:pt-14">{children}</main>
     </div>
   );
 }
@@ -546,14 +526,14 @@ export function GuidePage() {
   const content = <>
     <PageHeader eyebrow="Guide" title="How Shortlist works" description="Everything you can do, from a first upload to tracking offers." />
     {GUIDE_SECTIONS.map((section, sectionIndex) => (
-      <div key={section.title} className="mt-8">
-        <h2 className="text-[11px] uppercase tracking-[0.22em] text-brass/80">{sectionIndex + 1}. {section.title}</h2>
-        <div className="mt-3 space-y-3">{section.steps.map((step) => <section key={step.title} className={`${panel} flex gap-4 p-5 md:p-6`}><div className="grid size-10 shrink-0 place-items-center rounded-full bg-brass/10 text-brass">{step.icon}</div><div><h3 className="font-display text-lg">{step.title}</h3><p className="mt-1.5 max-w-prose text-sm text-muted-foreground">{step.body}</p></div></section>)}</div>
+      <div key={section.title} className="mt-12">
+        <SectionHeading index={sectionIndex} title={section.title} />
+        <div className="mt-5 space-y-3">{section.steps.map((step, stepIndex) => <section key={step.title} className={`${panel} flex gap-4 p-5 md:p-6`}><div className={`icon-tile icon-tile-lg ${tileColor(sectionIndex * 4 + stepIndex)}`}>{step.icon}</div><div><h3 className="font-display text-lg">{step.title}</h3><p className="mt-1.5 max-w-prose text-sm text-muted-foreground">{step.body}</p></div></section>)}</div>
       </div>
     ))}
     <section className={`${panel} mt-4 p-5 md:p-6`}><h2 className="font-display text-lg">Two different scores, two different jobs</h2><p className="mt-2 max-w-prose text-sm text-muted-foreground">The <strong className="text-foreground">resume rating (out of 10)</strong> is generated once at upload and judges the resume on its own, how well-written, complete, and structured it is. The <strong className="text-foreground">JD match score (out of 100)</strong> only appears after you paste a job description, and measures how well that resume aligns with that specific role. Uploading again won't change the rating unless the resume itself changes; matching against a different JD will always give a different match score.</p></section>
   </>;
-  if (!ready) return <div className="min-h-screen bg-background" />;
+  if (!ready) return <div className="min-h-screen app-bg" />;
   return user ? <AppLayout>{content}</AppLayout> : <PublicPage>{content}</PublicPage>;
 }
 
@@ -569,7 +549,7 @@ const LAYOUT_MODE_OPTIONS: { value: LayoutMode; label: string; hint: string }[] 
 function LayoutModeToggle({ value, onChange }: { value: LayoutMode; onChange: (mode: LayoutMode) => void }) {
   return (
     <div className="mt-6 flex flex-wrap items-center gap-2">
-      <span className="text-xs uppercase tracking-[0.14em] text-muted-foreground">Layout</span>
+      <span className="text-xs text-muted-foreground">Layout</span>
       <div className="flex flex-wrap gap-1.5">
         {LAYOUT_MODE_OPTIONS.map((option) => (
           <button
@@ -611,7 +591,7 @@ export function ResumeDetailPage() {
           <Button asChild variant="outline" className={quietButton}><Link to="/resumes/$id/jobs" params={{ id: String(resume.id) }}><BriefcaseBusiness />Job matches</Link></Button>
           <Button asChild variant="outline" className={quietButton}><Link to="/resumes/$id/tailor" params={{ id: String(resume.id) }}><WandSparkles />Tailor</Link></Button>
           <Button asChild variant="outline" className={quietButton}><Link to="/resumes/$id/cover-letter" params={{ id: String(resume.id) }}><Mail />Cover letter</Link></Button>
-          <Button asChild className="rounded-full bg-brass text-primary-foreground hover:bg-brass-lt"><Link to="/resumes/$id/chat" params={{ id: String(resume.id) }}><MessageCircle />Assistant</Link></Button>
+          <Button asChild className="rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt"><Link to="/resumes/$id/chat" params={{ id: String(resume.id) }}><MessageCircle />Assistant</Link></Button>
         </>}
       />
       <LayoutModeToggle value={layoutMode} onChange={setLayoutMode} />
@@ -763,8 +743,8 @@ function MasonryDossierBody({ resume }: { resume: Resume }) {
   );
 }
 
-export function MatchPage() { const { id } = useParams({ strict: false }); const [description, setDescription] = useState(""); const [result, setResult] = useState<MatchResult | null>(null); const match = useApiAction(api.match, { success: (result) => `Match score ready: ${result.match_score}%` }); const submit = async () => { if (!id || description.trim().length < 30) return; try { setResult(await match.run(id, description.trim())); } catch { /* surfaced inline */ } }; return <AppLayout><PageHeader eyebrow="JD match" title="Score your resume against a role" description="Paste the job description and find the strongest overlap, missing signals, and ATS friction." actions={id ? <Button asChild variant="outline" className={quietButton}><Link to="/resumes/$id" params={{ id }}>Back to dossier</Link></Button> : undefined} /><div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]"><section className={`${panel} p-5 md:p-6`}><div className="flex items-center justify-between"><div className="font-display text-lg">Job description</div><span className="text-xs text-muted-foreground">Minimum 30 characters</span></div><Textarea value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Paste the role, responsibilities, and requirements here…" className="mt-4 min-h-72 border-border/70 bg-raise/40" /><div className="mt-3 flex items-center justify-between gap-3"><span className={`text-xs ${description.trim().length < 30 ? "text-destructive" : "text-muted-foreground"}`}>{description.trim().length < 30 ? `${description.trim().length}/30 characters minimum` : `${description.trim().length} characters`}</span><Button onClick={submit} disabled={description.trim().length < 30 || match.loading} className="rounded-full bg-brass text-primary-foreground hover:bg-brass-lt">{match.loading ? <><span className="size-3 animate-spin rounded-full border-2 border-primary-foreground/30 border-t-primary-foreground" />Scoring…</> : <><Sparkles />Score my resume</>}</Button></div><ErrorNote message={match.error} /></section>{result ? <MatchResultPanel result={result} /> : <section className={`${panel} flex min-h-64 items-center justify-center p-6 text-center`}><div><div className="mx-auto grid size-12 place-items-center rounded-full border border-brass/25 text-brass"><BriefcaseBusiness /></div><h2 className="mt-4 font-display text-xl">Your match score will land here.</h2><p className="mt-2 max-w-xs text-sm text-muted-foreground">See how clearly your resume speaks to this specific role.</p></div></section>}</div></AppLayout>; }
-function MatchResultPanel({ result }: { result: MatchResult }) { return <section className={`${panel} p-5 md:p-6`}><div className="flex items-center gap-5"><ScoreGauge value={result.match_score} max={100} size={124} /><div><div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Match score</div><p className="mt-1 max-w-xs text-sm text-muted-foreground">How closely this resume lines up with the role you pasted.</p></div></div><div className="mt-6 space-y-5"><MatchList title="Matched keywords" items={result.matched_keywords} /><MatchList title="Missing keywords" items={result.missing_keywords} /><MatchList title="ATS formatting issues" items={result.ats_issues} /><div><h3 className="font-display text-lg">Summary</h3><p className="mt-2 text-sm text-muted-foreground">{result.summary}</p></div><div><h3 className="font-display text-lg">Recommendation</h3><p className="mt-2 text-sm text-muted-foreground">{result.recommendation}</p></div></div></section>; }
+export function MatchPage() { const { id } = useParams({ strict: false }); const [description, setDescription] = useState(""); const [result, setResult] = useState<MatchResult | null>(null); const match = useApiAction(api.match, { success: (result) => `Match score ready: ${result.match_score}%` }); const submit = async () => { if (!id || description.trim().length < 30) return; try { setResult(await match.run(id, description.trim())); } catch { /* surfaced inline */ } }; return <AppLayout><PageHeader eyebrow="JD match" title="Score your resume against a role" description="Paste the job description and find the strongest overlap, missing signals, and ATS friction." actions={id ? <Button asChild variant="outline" className={quietButton}><Link to="/resumes/$id" params={{ id }}>Back to dossier</Link></Button> : undefined} /><div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]"><section className={`${panel} p-5 md:p-6`}><div className="flex items-center justify-between"><div className="font-display text-lg">Job description</div><span className="text-xs text-muted-foreground">Minimum 30 characters</span></div><Textarea value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Paste the role, responsibilities, and requirements here…" className="mt-4 min-h-72 border-border/70 bg-raise/40" /><div className="mt-3 flex items-center justify-between gap-3"><span className={`text-xs ${description.trim().length < 30 ? "text-destructive" : "text-muted-foreground"}`}>{description.trim().length < 30 ? `${description.trim().length}/30 characters minimum` : `${description.trim().length} characters`}</span><Button onClick={submit} disabled={description.trim().length < 30 || match.loading} className="rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt">{match.loading ? <><span className="size-3 animate-spin rounded-full border-2 border-primary-foreground/30 border-t-primary-foreground" />Scoring…</> : <><Sparkles />Score my resume</>}</Button></div><ErrorNote message={match.error} /></section>{result ? <MatchResultPanel result={result} /> : <section className={`${panel} flex min-h-64 items-center justify-center p-6 text-center`}><div><div className="mx-auto grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-brass to-ember text-primary-foreground shadow-[0_12px_30px_-10px_var(--color-brass)]"><BriefcaseBusiness /></div><h2 className="mt-4 font-display text-xl">Your match score will land here.</h2><p className="mt-2 max-w-xs text-sm text-muted-foreground">See how clearly your resume speaks to this specific role.</p></div></section>}</div></AppLayout>; }
+function MatchResultPanel({ result }: { result: MatchResult }) { return <section className={`${panel} p-5 md:p-6`}><div className="flex items-center gap-5"><ScoreGauge value={result.match_score} max={100} size={124} /><div><div className="text-xs font-medium text-muted-foreground">Match score</div><p className="mt-1 max-w-xs text-sm text-muted-foreground">How closely this resume lines up with the role you pasted.</p></div></div><div className="mt-6 space-y-5"><MatchList title="Matched keywords" items={result.matched_keywords} /><MatchList title="Missing keywords" items={result.missing_keywords} /><MatchList title="ATS formatting issues" items={result.ats_issues} /><div><h3 className="font-display text-lg">Summary</h3><p className="mt-2 text-sm text-muted-foreground">{result.summary}</p></div><div><h3 className="font-display text-lg">Recommendation</h3><p className="mt-2 text-sm text-muted-foreground">{result.recommendation}</p></div></div></section>; }
 function MatchList({ title, items }: { title: string; items: string[] }) { return <div><h3 className="font-display text-lg">{title}</h3>{items.length ? <div className="mt-2 flex flex-wrap gap-2">{items.map((item) => <span key={item} className="rounded-full border border-border bg-raise/50 px-3 py-1 text-xs text-muted-foreground">{item}</span>)}</div> : <p className="mt-2 text-sm text-muted-foreground">None returned.</p>}</div>; }
 
 
@@ -783,7 +763,7 @@ function PasswordField({ label, value, onChange, placeholder, autoComplete, minL
   );
 }
 
-export function AuthPage({ mode }: { mode: "login" | "register" }) { const { user, ready, signIn } = useAuth(); const navigate = useNavigate(); const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "" }); const action = useApiAction(mode === "login" ? api.login : api.register, { success: (result) => mode === "login" ? `Welcome back${result.user.name ? `, ${result.user.name}` : ""}` : "Account created. Welcome to Shortlist!" }); const passwordsMismatched = mode === "register" && form.confirmPassword.length > 0 && form.password !== form.confirmPassword; useEffect(() => { if (ready && user) void navigate({ to: "/" }); }, [navigate, ready, user]); const submit = async (event: React.FormEvent) => { event.preventDefault(); if (mode === "register" && form.password !== form.confirmPassword) return; try { const result = await action.run(mode === "login" ? { email: form.email, password: form.password } : { name: form.name, email: form.email, password: form.password }); signIn(result.token, result.user); void navigate({ to: "/" }); } catch { /* surfaced inline */ } }; return <div className="flex min-h-screen items-center justify-center bg-background px-5 py-10"><div className="w-full max-w-md"><Brand /><div className={`${panel} mt-8 p-6 md:p-8`}><div className="text-[11px] uppercase tracking-[0.2em] text-brass/80">{mode === "login" ? "Welcome back" : "Create your dossier"}</div><h1 className="mt-2 font-display text-3xl">{mode === "login" ? "Sign in to Shortlist" : "Start with your resume"}</h1><p className="mt-2 text-sm text-muted-foreground">{mode === "login" ? "Pick up where your last analysis left off." : "Create an account to keep every analysis in one place."}</p><form className="mt-6 space-y-4" onSubmit={submit}>{mode === "register" && <label className="block text-sm">Name<Input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="mt-2 border-border/70 bg-raise" placeholder="Your name" /></label>}<label className="block text-sm">Email<Input required type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} className="mt-2 border-border/70 bg-raise" placeholder="you@example.com" /></label><PasswordField label="Password" value={form.password} onChange={(value) => setForm({ ...form, password: value })} placeholder={mode === "login" ? "Your password" : "At least 8 characters"} minLength={mode === "login" ? undefined : 8} autoComplete={mode === "login" ? "current-password" : "new-password"} />{mode === "register" && <div><PasswordField label="Confirm password" value={form.confirmPassword} onChange={(value) => setForm({ ...form, confirmPassword: value })} placeholder="Re-enter your password" autoComplete="new-password" />{passwordsMismatched && <p className="mt-1.5 text-xs text-destructive">Passwords don't match.</p>}</div>}<ErrorNote message={action.error} /><Button type="submit" disabled={action.loading || passwordsMismatched} className="h-10 w-full rounded-full bg-brass text-primary-foreground hover:bg-brass-lt">{action.loading ? <><span className="size-3 animate-spin rounded-full border-2 border-primary-foreground/30 border-t-primary-foreground" />{mode === "login" ? "Signing in…" : "Creating account…"}</> : mode === "login" ? "Sign in" : "Create account"}</Button></form><p className="mt-6 text-center text-sm text-muted-foreground">{mode === "login" ? "New to Shortlist?" : "Already have an account?"} <Link className="text-brass hover:text-brass-lt" to={mode === "login" ? "/register" : "/login"}>{mode === "login" ? "Create one" : "Sign in"}</Link></p></div></div></div>; }
+export function AuthPage({ mode }: { mode: "login" | "register" }) { const { user, ready, signIn } = useAuth(); const navigate = useNavigate(); const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "" }); const action = useApiAction(mode === "login" ? api.login : api.register, { success: (result) => mode === "login" ? `Welcome back${result.user.name ? `, ${result.user.name}` : ""}` : "Account created. Welcome to Shortlist!" }); const passwordsMismatched = mode === "register" && form.confirmPassword.length > 0 && form.password !== form.confirmPassword; useEffect(() => { if (ready && user) void navigate({ to: "/" }); }, [navigate, ready, user]); const submit = async (event: React.FormEvent) => { event.preventDefault(); if (mode === "register" && form.password !== form.confirmPassword) return; try { const result = await action.run(mode === "login" ? { email: form.email, password: form.password } : { name: form.name, email: form.email, password: form.password }); signIn(result.token, result.user); void navigate({ to: "/" }); } catch { /* surfaced inline */ } }; return <div className="flex min-h-screen items-center justify-center bg-background px-5 py-10"><div className="w-full max-w-md"><Brand /><div className={`${panel} mt-8 p-6 md:p-8`}><div className="text-xs font-medium text-brass/80">{mode === "login" ? "Welcome back" : "Create your dossier"}</div><h1 className="mt-2 font-display text-3xl">{mode === "login" ? "Sign in to Shortlist" : "Start with your resume"}</h1><p className="mt-2 text-sm text-muted-foreground">{mode === "login" ? "Pick up where your last analysis left off." : "Create an account to keep every analysis in one place."}</p><form className="mt-6 space-y-4" onSubmit={submit}>{mode === "register" && <label className="block text-sm">Name<Input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="mt-2 border-border/70 bg-raise" placeholder="Your name" /></label>}<label className="block text-sm">Email<Input required type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} className="mt-2 border-border/70 bg-raise" placeholder="you@example.com" /></label><PasswordField label="Password" value={form.password} onChange={(value) => setForm({ ...form, password: value })} placeholder={mode === "login" ? "Your password" : "At least 8 characters"} minLength={mode === "login" ? undefined : 8} autoComplete={mode === "login" ? "current-password" : "new-password"} />{mode === "register" && <div><PasswordField label="Confirm password" value={form.confirmPassword} onChange={(value) => setForm({ ...form, confirmPassword: value })} placeholder="Re-enter your password" autoComplete="new-password" />{passwordsMismatched && <p className="mt-1.5 text-xs text-destructive">Passwords don't match.</p>}</div>}<ErrorNote message={action.error} /><Button type="submit" disabled={action.loading || passwordsMismatched} className="h-10 w-full rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt">{action.loading ? <><span className="size-3 animate-spin rounded-full border-2 border-primary-foreground/30 border-t-primary-foreground" />{mode === "login" ? "Signing in…" : "Creating account…"}</> : mode === "login" ? "Sign in" : "Create account"}</Button></form><p className="mt-6 text-center text-sm text-muted-foreground">{mode === "login" ? "New to Shortlist?" : "Already have an account?"} <Link className="text-brass hover:text-brass-lt" to={mode === "login" ? "/register" : "/login"}>{mode === "login" ? "Create one" : "Sign in"}</Link></p></div></div></div>; }
 const POSTED_WITHIN_OPTIONS: { value: string; label: string }[] = [
   { value: "", label: "Posted: any time" },
   { value: "7", label: "Posted within 7 days" },
@@ -917,7 +897,7 @@ export function JobsPage() {
       <form className="mt-6 flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); void load(); }}>
         <div className="relative min-w-[200px] flex-1"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input value={what} onChange={(event) => setWhat(event.target.value)} placeholder="Role or keywords (e.g. backend engineer)" className="h-10 rounded-full border-border/70 bg-panel pl-9" /></div>
         <div className="relative min-w-[160px] flex-1"><MapPin className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input value={where} onChange={(event) => setWhere(event.target.value)} placeholder="Location (optional)" className="h-10 rounded-full border-border/70 bg-panel pl-9" /></div>
-        <Button type="submit" disabled={search.loading} className="h-10 rounded-full bg-brass text-primary-foreground hover:bg-brass-lt"><Filter />{search.loading ? "Searching…" : "Search"}</Button>
+        <Button type="submit" disabled={search.loading} className="h-10 rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt"><Filter />{search.loading ? "Searching…" : "Search"}</Button>
       </form>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <select value={maxDaysOld} onChange={(event) => setMaxDaysOld(event.target.value)} className="h-9 rounded-md border border-border/70 bg-panel px-3 text-xs text-foreground">
@@ -1030,17 +1010,17 @@ function JobCard({ job, resumeId }: { job: JobMatch; resumeId?: string | undefin
             {experienceRequirementText && <span className="flex items-center gap-1">{experienceRequirementText}</span>}
           </div>
         </div>
-        <div className="shrink-0"><ScoreGauge value={job.score} max={100} size={64} strokeWidth={6} label="Skill match" /></div>
+        {resumeId && <div className="shrink-0"><ScoreGauge value={job.score} max={100} size={64} strokeWidth={6} label="Skill match" /></div>}
       </div>
       {job.matchedSkills.length > 0 && (
         <div className="mt-3">
-          <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">You have</div>
+          <div className="text-xs font-medium text-muted-foreground">You have</div>
           <div className="mt-1.5"><TagList items={job.matchedSkills} /></div>
         </div>
       )}
       {job.missingSkills.length > 0 && (
         <div className="mt-3">
-          <div className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">This role also wants</div>
+          <div className="text-xs font-medium text-muted-foreground">This role also wants</div>
           <div className="mt-1.5 flex flex-wrap gap-2">{job.missingSkills.map((skill) => <span key={skill} className="rounded-full border border-destructive/30 bg-destructive/10 px-3 py-1 text-xs text-destructive-foreground">{skill}</span>)}</div>
         </div>
       )}
@@ -1054,7 +1034,7 @@ function JobCard({ job, resumeId }: { job: JobMatch; resumeId?: string | undefin
   );
 }
 
-function EmptyJobs() { return <section className={`${panel} flex min-h-64 flex-col items-center justify-center px-6 py-12 text-center`}><div className="grid size-12 place-items-center rounded-full border border-brass/25 text-brass"><BriefcaseBusiness /></div><h2 className="mt-4 font-display text-xl">No open roles matched right now.</h2><p className="mt-2 max-w-md text-sm text-muted-foreground">Try a broader keyword or a different location, or check back soon as new postings come in.</p></section>; }
+function EmptyJobs() { return <section className={`${panel} flex min-h-64 flex-col items-center justify-center px-6 py-12 text-center`}><div className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-brass to-ember text-primary-foreground shadow-[0_12px_30px_-10px_var(--color-brass)]"><BriefcaseBusiness /></div><h2 className="mt-4 font-display text-xl">No open roles matched right now.</h2><p className="mt-2 max-w-md text-sm text-muted-foreground">Try a broader keyword or a different location, or check back soon as new postings come in.</p></section>; }
 
 // Distinct from EmptyJobs: this is what happens when Adzuna DID return
 // postings, but the "confirmed experience fit" / "matches my skills"
@@ -1064,7 +1044,7 @@ function EmptyJobs() { return <section className={`${panel} flex min-h-64 flex-c
 function FilteredEmptyJobs({ onClear }: { onClear: () => void }) {
   return (
     <section className={`${panel} flex min-h-64 flex-col items-center justify-center px-6 py-12 text-center`}>
-      <div className="grid size-12 place-items-center rounded-full border border-brass/25 text-brass"><Filter /></div>
+      <div className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-brass to-ember text-primary-foreground shadow-[0_12px_30px_-10px_var(--color-brass)]"><Filter /></div>
       <h2 className="mt-4 font-display text-xl">No roles match your current filters.</h2>
       <p className="mt-2 max-w-md text-sm text-muted-foreground">Postings came back for this search, but none passed the "confirmed experience fit" / "matches my skills" toggles. Try clearing filters to see everything.</p>
       <Button variant="outline" className={`${quietButton} mt-4`} onClick={onClear}><X />Clear filters</Button>
@@ -1111,17 +1091,17 @@ export function CoverLetterPage() {
           </div>
           <div className="mt-3 flex items-center justify-between gap-3">
             <span className={`text-xs ${description.trim().length < 30 ? "text-destructive" : "text-muted-foreground"}`}>{description.trim().length < 30 ? `${description.trim().length}/30 characters minimum` : `${description.trim().length} characters`}</span>
-            <Button onClick={submit} disabled={description.trim().length < 30 || generate.loading} className="rounded-full bg-brass text-primary-foreground hover:bg-brass-lt">{generate.loading ? <><span className="size-3 animate-spin rounded-full border-2 border-primary-foreground/30 border-t-primary-foreground" />Drafting…</> : <><Sparkles />Draft cover letter</>}</Button>
+            <Button onClick={submit} disabled={description.trim().length < 30 || generate.loading} className="rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt">{generate.loading ? <><span className="size-3 animate-spin rounded-full border-2 border-primary-foreground/30 border-t-primary-foreground" />Drafting…</> : <><Sparkles />Draft cover letter</>}</Button>
           </div>
           <ErrorNote message={generate.error} />
         </section>
         {letter ? (
           <section className={`${panel} score-reveal p-5 md:p-6`}>
-            <div className="flex items-center justify-between"><div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Draft</div><CopyButton text={letter} /></div>
+            <div className="flex items-center justify-between"><div className="text-xs font-medium text-muted-foreground">Draft</div><CopyButton text={letter} /></div>
             <div className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-foreground">{letter}</div>
           </section>
         ) : (
-          <section className={`${panel} flex min-h-64 items-center justify-center p-6 text-center`}><div><div className="mx-auto grid size-12 place-items-center rounded-full border border-brass/25 text-brass"><Mail /></div><h2 className="mt-4 font-display text-xl">Your draft will land here.</h2><p className="mt-2 max-w-xs text-sm text-muted-foreground">Always review before sending - treat it as a strong first draft.</p></div></section>
+          <section className={`${panel} flex min-h-64 items-center justify-center p-6 text-center`}><div><div className="mx-auto grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-brass to-ember text-primary-foreground shadow-[0_12px_30px_-10px_var(--color-brass)]"><Mail /></div><h2 className="mt-4 font-display text-xl">Your draft will land here.</h2><p className="mt-2 max-w-xs text-sm text-muted-foreground">Always review before sending - treat it as a strong first draft.</p></div></section>
         )}
       </div>
     </AppLayout>
@@ -1156,7 +1136,7 @@ export function ApplicationsPage() {
         eyebrow="Tracker"
         title="Your applications"
         description="Every role you're pursuing, in one place - add manually or save straight from job matches."
-        actions={<Button onClick={() => setShowForm((current) => !current)} className="rounded-full bg-brass text-primary-foreground hover:bg-brass-lt">{showForm ? <><X />Close</> : <><Plus />Add application</>}</Button>}
+        actions={<Button onClick={() => setShowForm((current) => !current)} className="rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt">{showForm ? <><X />Close</> : <><Plus />Add application</>}</Button>}
       />
       {showForm && <NewApplicationForm onCreated={(application) => { setItems((current) => [application, ...(current || [])]); setShowForm(false); }} />}
       <div className="mt-6 flex flex-wrap gap-2">
@@ -1203,7 +1183,7 @@ function NewApplicationForm({ onCreated }: { onCreated: (application: Applicatio
       <label className="block text-sm">Role<Input required value={form.roleTitle} onChange={(event) => setForm({ ...form, roleTitle: event.target.value })} className="mt-2 h-10 border-border/70 bg-raise" placeholder="e.g. Backend Engineer" /></label>
       <label className="block text-sm sm:col-span-2">Job posting URL (optional)<Input value={form.jobUrl} onChange={(event) => setForm({ ...form, jobUrl: event.target.value })} className="mt-2 h-10 border-border/70 bg-raise" placeholder="https://…" /></label>
       <label className="block text-sm sm:col-span-2">Notes (optional)<Textarea value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} className="mt-2 min-h-20 border-border/70 bg-raise" placeholder="Referral, recruiter contact, prep notes…" /></label>
-      <div className="sm:col-span-2"><ErrorNote message={create.error} /><Button type="submit" disabled={create.loading} className="mt-1 rounded-full bg-brass text-primary-foreground hover:bg-brass-lt">{create.loading ? "Adding…" : "Add to tracker"}</Button></div>
+      <div className="sm:col-span-2"><ErrorNote message={create.error} /><Button type="submit" disabled={create.loading} className="mt-1 rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt">{create.loading ? "Adding…" : "Add to tracker"}</Button></div>
     </form>
   );
 }
@@ -1247,7 +1227,7 @@ function ApplicationRow({ application, onChanged, onDeleted }: { application: Ap
   );
 }
 
-function EmptyApplications() { return <section className={`${panel} flex min-h-64 flex-col items-center justify-center px-6 py-12 text-center`}><div className="grid size-12 place-items-center rounded-full border border-brass/25 text-brass"><ClipboardList /></div><h2 className="mt-4 font-display text-xl">Nothing tracked yet.</h2><p className="mt-2 max-w-md text-sm text-muted-foreground">Add a role manually, or save one straight from your job matches.</p></section>; }
+function EmptyApplications() { return <section className={`${panel} flex min-h-64 flex-col items-center justify-center px-6 py-12 text-center`}><div className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-brass to-ember text-primary-foreground shadow-[0_12px_30px_-10px_var(--color-brass)]"><ClipboardList /></div><h2 className="mt-4 font-display text-xl">Nothing tracked yet.</h2><p className="mt-2 max-w-md text-sm text-muted-foreground">Add a role manually, or save one straight from your job matches.</p></section>; }
 
 type RoadmapStep = { title: string; detail: string; skills: string[] };
 type RoadmapTrack = { key: string; title: string; tagline: string; steps: RoadmapStep[] };
@@ -1359,7 +1339,7 @@ function RoadmapStepRow({ index, step, skills }: { index: number; step: RoadmapS
     <div className="flex gap-4">
       <div className={`grid size-8 shrink-0 place-items-center rounded-full border font-display text-sm ${covered ? "border-brass/60 bg-brass/15 text-brass" : "border-border/60 text-muted-foreground"}`}>{covered ? <Check className="size-4" /> : index + 1}</div>
       <div className="flex-1">
-        <div className="flex flex-wrap items-center gap-2"><h3 className="font-medium">{step.title}</h3>{covered && <span className="rounded-full border border-brass/40 bg-brass/10 px-2 py-0.5 text-[10px] uppercase tracking-wide text-brass">On your resume</span>}</div>
+        <div className="flex flex-wrap items-center gap-2"><h3 className="font-medium">{step.title}</h3>{covered && <span className="rounded-full border border-brass/40 bg-brass/10 px-2 py-0.5 text-[11px] font-medium tracking-wide text-brass">On your resume</span>}</div>
         <p className="mt-1 text-sm text-muted-foreground">{step.detail}</p>
       </div>
     </div>

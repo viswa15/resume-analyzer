@@ -69,14 +69,14 @@ export function AtsPage() {
               <div className="flex items-center gap-5">
                 <ScoreGauge value={report.score} max={100} size={132} sublabel={`${report.checks.filter((c) => c.status !== "pass").length} issue${report.checks.filter((c) => c.status !== "pass").length === 1 ? "" : "s"}`} />
                 <div>
-                  <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">ATS readiness</div>
+                  <div className="text-xs font-medium text-muted-foreground">ATS readiness</div>
                   <p className="mt-2 max-w-xs text-sm text-muted-foreground">Instant, rule-based checks on structure, wording and keywords.</p>
                 </div>
               </div>
               {/* Phones: a full-width summary row under the gauge. Wider screens: a column on the right. */}
               <div className="flex w-full items-end justify-between border-t border-border/60 pt-4 sm:block sm:w-auto sm:border-0 sm:pt-0 sm:text-right">
                 <div>
-                  <div className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Grade</div>
+                  <div className="text-xs font-medium text-muted-foreground">Grade</div>
                   <div className="font-display text-5xl leading-none sm:text-6xl">{report.grade}</div>
                 </div>
                 <div className="text-xs text-muted-foreground sm:mt-2">
@@ -118,7 +118,7 @@ export function AtsPage() {
                 <Button
                   onClick={runWithJd}
                   disabled={description.trim().length < 30 || check.loading}
-                  className="rounded-full bg-brass text-primary-foreground hover:bg-brass-lt"
+                  className="rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt"
                 >
                   <ScanSearch />
                   {check.loading ? "Checking…" : "Check keywords"}

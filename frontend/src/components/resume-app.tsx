@@ -345,7 +345,10 @@ function BulletRewrite({ bullet, role }: { bullet: string; role: string }) { con
 function InfoPanel({ title, children }: { title: string; children: React.ReactNode }) { return <section className={`${panel} p-5`}><h2 className="font-display text-base">{title}</h2><div className="mt-3">{children}</div></section>; }
 function TagList({ items }: { items: string[] }) { return items.length ? <div className="flex flex-wrap gap-2">{items.map((item) => <span key={item} className="rounded-full border border-border bg-raise/50 px-3 py-1 text-xs text-muted-foreground">{item}</span>)}</div> : <p className="text-sm text-muted-foreground">No skills listed.</p>; }
 function BulletList({ items }: { items: string[] }) { return items.length ? <ul className="space-y-2 text-sm text-muted-foreground">{items.map((item) => <li key={item} className="flex gap-2"><span className="mt-2 size-1 shrink-0 rounded-full bg-brass/70" />{item}</li>)}</ul> : <p className="text-sm text-muted-foreground">No suggestions returned.</p>; }
-function RecentUploads({ items, onDeleted }: { items: ResumeListItem[]; onDeleted: (id: number) => void }) { return <section className={`${panel} mt-4 p-5 md:p-6`}><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-display text-lg">Recent uploads</h2><p className="mt-1 text-sm text-muted-foreground">Your latest dossiers, most recent first.</p></div><Link to="/history" className="text-sm text-brass hover:text-brass-lt">View all history <ChevronRight className="inline size-4" /></Link></div><div className="mt-4 divide-y divide-border/60">{items.map((item) => <ResumeRow key={item.id} item={item} onDeleted={onDeleted} />)}</div></section>; }
+function RecentUploads({ items, onDeleted }: { items: ResumeListItem[]; onDeleted: (id: number) => void }) { return <section className={`${panel} mt-4 p-5 md:p-6`}><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-display text-lg">Recent uploads</h2><p className="mt-1 text-sm text-muted-foreground">Your latest dossiers, most recent first.</p></div><Link to="/history" className="text-sm text-brass hover:text-brass-lt">View all history <ChevronRight className="inline size-4" /></Link></div><div className="-mx-5 mt-4 divide-y divide-border/60 md:-mx-6">{items.map((item) => <ResumeRow key={item.id} item={item} onDeleted={onDeleted} />)}</div></section>; }
+// Shared by the history header and rows so the columns always line up.
+const resumeGrid = "grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 px-5 md:px-6 sm:grid-cols-[minmax(0,1fr)_8rem_4.5rem_2rem]";
+
 function ResumeRow({ item, onDeleted }: { item: ResumeListItem; onDeleted: (id: number) => void }) {
   const del = useApiAction(api.deleteResume, { success: "Resume deleted" });
   const [confirming, setConfirming] = useState(false);
@@ -364,12 +367,15 @@ function ResumeRow({ item, onDeleted }: { item: ResumeListItem; onDeleted: (id: 
     }
   };
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 py-3 transition-colors hover:bg-raise/40 sm:grid-cols-[1.4fr_1fr_auto_auto]">
-      <Link to="/resumes/$id" params={{ id: String(item.id) }} className="min-w-0">
-        <div className="truncate text-sm">{item.file_name}</div>
-        <div className="truncate text-xs text-muted-foreground">{item.name || "Unnamed candidate"} · {item.email || "No email"}</div>
+    <div className={`${resumeGrid} group py-3 transition-colors hover:bg-white/[0.03]`}>
+      <Link to="/resumes/$id" params={{ id: String(item.id) }} className="flex min-w-0 items-center gap-3">
+        <span className="icon-tile icon-tile-lg shrink-0 bg-white/[0.06] text-foreground/70 group-hover:text-brass-lt"><FileText className="size-4" /></span>
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-medium text-foreground group-hover:text-brass-lt">{item.file_name}</span>
+          <span className="block truncate text-xs text-muted-foreground">{item.name || "Unnamed candidate"} · {item.email || "No email"}</span>
+        </span>
       </Link>
-      <Link to="/resumes/$id" params={{ id: String(item.id) }} className="hidden text-xs text-muted-foreground sm:block">{formatDate(item.uploaded_at)}</Link>
+      <Link to="/resumes/$id" params={{ id: String(item.id) }} className="hidden text-sm text-muted-foreground sm:block">{formatDate(item.uploaded_at)}</Link>
       <Link to="/resumes/$id" params={{ id: String(item.id) }} className="text-right font-display text-lg text-brass-lt">{item.resume_rating}<span className="text-xs text-muted-foreground">/10</span></Link>
       <Button
         type="button"
@@ -431,7 +437,7 @@ export function HistoryPage() {
     <div className="mt-6">
       {mode === "content"
         ? <ContentSearchResults loading={contentSearch.loading} error={contentSearch.error} results={contentResults} />
-        : <>{list.error && <ErrorNote message={list.error} />}{loading ? <LoadingState label="Loading your archive…" /> : items.length ? <section className={`${panel} overflow-hidden`}><div className="hidden grid-cols-[1.4fr_1fr_0.8fr_auto] gap-4 border-b border-border/60 px-5 py-3 text-xs font-medium text-muted-foreground sm:grid"><span>File</span><span>Candidate</span><span>Uploaded</span><span>Rating</span></div><div className="divide-y divide-border/60">{items.map((item) => <ResumeRow key={item.id} item={item} onDeleted={handleDeleted} />)}</div><div className="flex items-center justify-between border-t border-border/60 px-5 py-3 text-xs text-muted-foreground"><span>{pagination.total} dossier{pagination.total === 1 ? "" : "s"}</span><div className="flex items-center gap-2"><Button variant="outline" size="icon" className={quietButton} disabled={pagination.page <= 1 || list.loading} onClick={() => void load(pagination.page - 1)} aria-label="Previous page"><ChevronLeft /></Button><span>{pagination.page} / {Math.max(1, pagination.totalPages)}</span><Button variant="outline" size="icon" className={quietButton} disabled={pagination.page >= pagination.totalPages || list.loading} onClick={() => void load(pagination.page + 1)} aria-label="Next page"><ChevronRight /></Button></div></div></section> : <EmptyHistory query={query} />}</>}
+        : <>{list.error && <ErrorNote message={list.error} />}{loading ? <LoadingState label="Loading your archive…" /> : items.length ? <section className={`${panel} overflow-hidden`}><div className={`${resumeGrid} !hidden border-b border-border/60 py-3 text-xs font-medium text-muted-foreground sm:!grid`}><span>Resume</span><span>Uploaded</span><span className="text-right">Rating</span><span /></div><div className="divide-y divide-border/60">{items.map((item) => <ResumeRow key={item.id} item={item} onDeleted={handleDeleted} />)}</div><div className="flex items-center justify-between border-t border-border/60 px-5 md:px-6 py-3 text-xs text-muted-foreground"><span>{pagination.total} dossier{pagination.total === 1 ? "" : "s"}</span><div className="flex items-center gap-2"><Button variant="outline" size="icon" className={quietButton} disabled={pagination.page <= 1 || list.loading} onClick={() => void load(pagination.page - 1)} aria-label="Previous page"><ChevronLeft /></Button><span>{pagination.page} / {Math.max(1, pagination.totalPages)}</span><Button variant="outline" size="icon" className={quietButton} disabled={pagination.page >= pagination.totalPages || list.loading} onClick={() => void load(pagination.page + 1)} aria-label="Next page"><ChevronRight /></Button></div></div></section> : <EmptyHistory query={query} />}</>}
     </div>
   </AppLayout>;
 }

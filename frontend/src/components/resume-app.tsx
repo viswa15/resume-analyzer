@@ -326,7 +326,27 @@ function WhatsNew() {
 }
 
 function EmptyAnalysis() { return <section className={`${panel} mt-4 p-6`}><div className="flex items-start gap-4"><div className="icon-tile icon-tile-lg bg-tile-red"><FileText /></div><div><h2 className="font-display text-xl">Your next opportunity starts here.</h2><p className="mt-1 max-w-prose text-sm text-muted-foreground">A first analysis gives you the rating, structure, and next steps to make your resume easier to trust.</p></div></div></section>; }
-function ResumeOverview({ resume }: { resume: Resume }) { return <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]"><section className={`${panel} p-5 md:p-6`}><div className="flex items-center justify-between"><h2 className="font-display text-lg">Experience</h2><span className="text-xs text-muted-foreground">{resume.work_experience.length} roles</span></div><div className="mt-4 space-y-3">{resume.work_experience.map((experience, index) => <ExperienceBlock key={`${experience.company}-${index}`} experience={experience} />)}</div></section><div className="flex flex-col gap-4"><InfoPanel title="Skills"><TagList items={[...resume.technical_skills, ...resume.soft_skills]} /></InfoPanel><InfoPanel title="Improving"><p className="text-sm text-muted-foreground">{resume.improvement_areas || "No improvement areas were returned."}</p></InfoPanel><InfoPanel title="Upskills"><BulletList items={resume.upskill_suggestions} /></InfoPanel></div></div>; }
+// Masonry: one card per role plus the skills and feedback cards, packed into
+// columns by their real height, so a resume with two roles and forty skills
+// doesn't leave a tall empty Experience box next to a long sidebar.
+function ResumeOverview({ resume }: { resume: Resume }) {
+  const card = `${panel} mb-4 break-inside-avoid p-5`;
+  const roles = resume.work_experience;
+  const skills = [...resume.technical_skills, ...resume.soft_skills];
+  return (
+    <div className="mt-4 columns-1 gap-4 md:columns-2 xl:columns-3">
+      {roles.map((experience, index) => (
+        <section key={`${experience.company}-${index}`} className={card}>
+          <div className="flex items-center justify-between"><h2 className="font-display text-base">Experience</h2><span className="text-xs text-muted-foreground">{roles.length > 1 ? `${index + 1} of ${roles.length}` : "1 role"}</span></div>
+          <div className="mt-3"><ExperienceBlock experience={experience} /></div>
+        </section>
+      ))}
+      {skills.length > 0 && <section className={card}><h2 className="font-display text-base">Skills</h2><div className="mt-3"><TagList items={skills} /></div></section>}
+      {resume.improvement_areas && <section className={card}><h2 className="font-display text-base">Improving</h2><p className="mt-3 text-sm text-muted-foreground">{resume.improvement_areas}</p></section>}
+      {resume.upskill_suggestions.length > 0 && <section className={card}><h2 className="font-display text-base">Upskills</h2><div className="mt-3"><BulletList items={resume.upskill_suggestions} /></div></section>}
+    </div>
+  );
+}
 function ExperienceBlock({ experience, resumeId }: { experience: Resume["work_experience"][number]; resumeId?: number }) { return <div className="rounded-xl border border-border/60 bg-raise/40 p-4"><div className="flex flex-wrap items-baseline justify-between gap-2"><div className="font-medium">{experience.role}</div><div className="text-xs text-muted-foreground">{experience.company} · {experience.duration}</div></div><ul className="mt-3 space-y-2 text-sm text-muted-foreground">{experience.description.map((bullet, index) => <BulletRewrite key={`${bullet}-${index}`} bullet={bullet} role={experience.role} />)}</ul>{resumeId && <Link className="mt-3 inline-flex text-xs text-brass hover:text-brass-lt" to="/resumes/$id" params={{ id: String(resumeId) }}>Open full dossier <ChevronRight className="ml-1 size-3" /></Link>}</div>; }
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
@@ -579,7 +599,7 @@ export function ResumeDetailPage() {
   const [resume, setResume] = useState<Resume | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [layoutMode, setLayoutMode] = useState<LayoutMode>("classic");
+  const [layoutMode, setLayoutMode] = useState<LayoutMode>("masonry");
   const { handleUnauthorized } = useAuth();
   useEffect(() => {
     if (!id) return;

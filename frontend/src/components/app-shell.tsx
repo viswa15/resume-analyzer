@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Command as CommandPrimitive } from "cmdk";
 import { BookOpen, Bot, BriefcaseBusiness, ChartLine, ClipboardList, FileText, History, LogOut, Mail, Menu, MessageCircle, Milestone, ScanSearch, Search, Upload, WandSparkles } from "lucide-react";
 import { Button } from "./ui/button";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "./ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "./ui/sheet";
@@ -58,6 +59,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const askSignOut = () => setConfirmSignOut(true);
   useEffect(() => {
     if (ready && !user && location.pathname !== "/login" && location.pathname !== "/register") void navigate({ to: "/login" });
   }, [location.pathname, navigate, ready, user]);
@@ -72,9 +75,21 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   if (!user) return <>{children}</>;
   return (
     <div className="min-h-screen app-bg text-foreground">
-      <TopBar user={user} onSignOut={signOut} onOpenPalette={() => setPaletteOpen(true)} />
+      <TopBar user={user} onSignOut={askSignOut} onOpenPalette={() => setPaletteOpen(true)} />
       <main className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 md:py-10">{children}</main>
-      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} onSignOut={signOut} />
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} onSignOut={askSignOut} />
+      <AlertDialog open={confirmSignOut} onOpenChange={setConfirmSignOut}>
+        <AlertDialogContent className="rounded-2xl border-white/10 bg-popover/95 backdrop-blur-xl sm:max-w-sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Sign out of Shortlist?</AlertDialogTitle>
+            <AlertDialogDescription>You'll need your password, an email code or Google to sign back in.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Stay signed in</AlertDialogCancel>
+            <AlertDialogAction onClick={signOut} className="bg-brass font-semibold text-primary-foreground hover:bg-brass-lt">Sign out</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

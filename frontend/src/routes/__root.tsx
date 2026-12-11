@@ -9,6 +9,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { inject as injectAnalytics } from "@vercel/analytics";
 import { initSentry, reportError } from "../lib/sentry";
 
 import appCss from "../styles.css?url";
@@ -123,6 +124,9 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useEffect(() => {
     initSentry();
+    // Cookieless page-view counts; only does anything once Web Analytics is
+    // enabled for the project in Vercel. Off in dev so local visits don't count.
+    if (import.meta.env.PROD) injectAnalytics({ mode: "production" });
   }, []);
 
   return (

@@ -11,6 +11,14 @@ const email = z
   .toLowerCase()
   .email('Please provide a valid email address.');
 
+// The rule for any password a user chooses: at sign-up, reset or change.
+const newPassword = z
+  .string()
+  .min(8, 'Password must be at least 8 characters long.')
+  .refine((value) => Buffer.byteLength(value, 'utf8') <= PASSWORD_MAX_BYTES, {
+    message: `Password must be at most ${PASSWORD_MAX_BYTES} characters long.`,
+  });
+
 const registerSchema = z.object({
   // The form sends "" when the optional name is left blank; treat that as no name.
   name: z
@@ -20,12 +28,7 @@ const registerSchema = z.object({
     .optional()
     .transform((value) => value || undefined),
   email,
-  password: z
-    .string()
-    .min(8, 'Password must be at least 8 characters long.')
-    .refine((value) => Buffer.byteLength(value, 'utf8') <= PASSWORD_MAX_BYTES, {
-      message: `Password must be at most ${PASSWORD_MAX_BYTES} characters long.`,
-    }),
+  password: newPassword,
 });
 
 const loginSchema = z.object({
@@ -46,8 +49,27 @@ const googleSchema = z.object({
   credential: z.string().min(1, 'Google credential is required.').max(4096),
 });
 
+// Forgot password, step 2: the emailed code plus the new password.
+const resetPasswordSchema = z.object({ email, code, password: newPassword });
+
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'Enter your current password.'),
+  newPassword,
+});
+
+const updateProfileSchema = z.object({
+  name: z.string().trim().min(1, 'Name cannot be empty.').max(255, 'Name must be at most 255 characters.'),
+});
+
+// Deleting an account is confirmed by typing the account's email address.
+const deleteAccountSchema = z.object({ confirmEmail: email });
+
 module.exports = {
   registerSchema,
+  resetPasswordSchema,
+  changePasswordSchema,
+  updateProfileSchema,
+  deleteAccountSchema,
   loginSchema,
   verifyCodeSchema,
   requestCodeSchema,

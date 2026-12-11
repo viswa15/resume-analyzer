@@ -8,6 +8,7 @@ const { jdMatchSchema, chatSchema, rewriteSchema, coverLetterSchema, atsSchema, 
 const { uploadLimiter, aiLimiter, jobsLimiter, exportLimiter } = require('../middleware/rateLimiter');
 const { detectFormat } = require('../services/documentParser');
 const ApiError = require('../utils/ApiError');
+const aiQuota = require('../middleware/aiQuota');
 
 const router = express.Router();
 
@@ -33,21 +34,21 @@ const upload = multer({
 // Every resume route requires a signed-in user; resumes are always scoped to their owner.
 router.use(requireAuth);
 
-router.post('/upload', uploadLimiter, upload.single('resume'), resumeController.uploadResume);
+router.post('/upload', uploadLimiter, aiQuota('analysis'), upload.single('resume'), resumeController.uploadResume);
 router.get('/', resumeController.getAllResumes);
 // Before '/:id' so 'search' isn't read as a resume id.
 router.get('/search', aiLimiter, resumeController.searchResumesByContent);
-router.post('/rewrite', aiLimiter, validate(rewriteSchema), resumeController.rewriteBullet);
+router.post('/rewrite', aiLimiter, validate(rewriteSchema), aiQuota('rewrite'), resumeController.rewriteBullet);
 router.get('/:id', resumeController.getResumeById);
 router.delete('/:id', resumeController.deleteResume);
-router.post('/:id/match', aiLimiter, validate(jdMatchSchema), resumeController.matchJobDescription);
-router.post('/:id/tailor', aiLimiter, validate(tailorSchema), resumeController.tailorResumeForJob);
+router.post('/:id/match', aiLimiter, validate(jdMatchSchema), aiQuota('jdMatch'), resumeController.matchJobDescription);
+router.post('/:id/tailor', aiLimiter, validate(tailorSchema), aiQuota('tailor'), resumeController.tailorResumeForJob);
 router.post('/:id/tailor/pdf', exportLimiter, validate(tailoredDocumentSchema), resumeController.downloadTailoredPdf);
 router.post('/:id/ats', validate(atsSchema), resumeController.checkAts);
 router.get('/:id/chat', resumeController.getChatHistory);
-router.post('/:id/chat/stream', aiLimiter, validate(chatSchema), resumeController.streamChatMessage);
-router.post('/:id/chat', aiLimiter, validate(chatSchema), resumeController.postChatMessage);
+router.post('/:id/chat/stream', aiLimiter, validate(chatSchema), aiQuota('chat'), resumeController.streamChatMessage);
+router.post('/:id/chat', aiLimiter, validate(chatSchema), aiQuota('chat'), resumeController.postChatMessage);
 router.get('/:id/jobs', jobsLimiter, resumeController.searchJobsForResume);
-router.post('/:id/cover-letter', aiLimiter, validate(coverLetterSchema), resumeController.generateResumeCoverLetter);
+router.post('/:id/cover-letter', aiLimiter, validate(coverLetterSchema), aiQuota('coverLetter'), resumeController.generateResumeCoverLetter);
 
 module.exports = router;

@@ -3,6 +3,24 @@ export type User = {
   email: string;
   name: string | null;
   createdAt: string;
+  /** Listed in the server's ADMIN_EMAILS: sees /admin and has no daily AI limit. */
+  isAdmin?: boolean;
+};
+
+export type AiUsage = { used: number; limit: number | null; remaining: number | null; resetsAt: string };
+export type Account = User & { hasPassword: boolean; hasGoogle: boolean; usage: AiUsage };
+
+export type AdminDay = { day: string; count: number };
+export type AdminAiDay = { day: string; ok: number; failed: number; limitHits: number };
+export type AdminStats = {
+  days: number;
+  dailyAiLimit: number;
+  totals: { users: number; resumes: number; applications: number; savedSearches: number; chatMessages: number; aiActionsToday: number; activeUsers7d: number };
+  signupsPerDay: AdminDay[];
+  uploadsPerDay: AdminDay[];
+  aiPerDay: AdminAiDay[];
+  features: { feature: string; ok: number; failed: number; limitHits: number; avgMs: number | null }[];
+  users: { id: number; email: string; name: string | null; createdAt: string; hasPassword: boolean; hasGoogle: boolean; resumes: number; applications: number; aiToday: number; lastActiveAt: string | null }[];
 };
 
 export type WorkExperience = {
@@ -218,6 +236,23 @@ export const api = {
   googleSignIn: (credential: string) => request<{ token: string; user: User; created: boolean }>("/auth/google", { method: "POST", body: JSON.stringify({ credential }) }),
   me: () => request<User>("/auth/me"),
   logout: () => request<void>("/auth/logout", { method: "POST" }),
+  forgotPassword: (body: { email: string }) => request<{ sent: true; email: string }>("/auth/password/forgot", { method: "POST", body: JSON.stringify(body) }),
+  resetPassword: (body: { email: string; code: string; password: string }) => request<{ token: string; user: User }>("/auth/password/reset", { method: "POST", body: JSON.stringify(body) }),
+  getAccount: () => request<Account>("/account"),
+  updateProfile: (body: { name: string }) => request<Account>("/account", { method: "PATCH", body: JSON.stringify(body) }),
+  changePassword: (body: { currentPassword: string; newPassword: string }) => request<void>("/account/password", { method: "POST", body: JSON.stringify(body) }),
+  deleteAccount: (body: { confirmEmail: string }) => request<void>("/account", { method: "DELETE", body: JSON.stringify(body) }),
+  // A file download, so it reads the body as a Blob instead of parsing JSON.
+  exportData: async (): Promise<{ blob: Blob; fileName: string }> => {
+    const headers = new Headers();
+    const authToken = token();
+    if (authToken) headers.set("Authorization", `Bearer ${authToken}`);
+    const response = await fetch(`${API_BASE_URL}/api/account/export`, { headers });
+    if (!response.ok) return parseResponse<never>(response);
+    // Content-Disposition isn't readable cross-origin, so the name is set here.
+    return { blob: await response.blob(), fileName: `shortlist-data-${new Date().toISOString().slice(0, 10)}.json` };
+  },
+  adminStats: () => request<AdminStats>("/admin/stats"),
   upload: (file: File) => { const body = new FormData(); body.append("resume", file); return request<Resume>("/resumes/upload", { method: "POST", body }); },
   listResumes: (page: number, limit: number, q: string) => request<{ data: ResumeListItem[]; pagination: Pagination }>(`/resumes?page=${page}&limit=${limit}&q=${encodeURIComponent(q)}`),
   searchResumesByContent: (q: string) => request<{ data: ContentSearchResult[]; pending: number }>(`/resumes/search?q=${encodeURIComponent(q)}`),

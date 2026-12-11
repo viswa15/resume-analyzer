@@ -1,5 +1,5 @@
 // backend/services/emailCodeService.js
-// Six-digit codes emailed for sign-up verification and passwordless login.
+// Six-digit codes emailed for sign-up verification, passwordless login and password resets.
 // Codes are stored as an HMAC (keyed with JWT_SECRET), expire after 10 minutes,
 // allow 5 wrong guesses, and can be re-sent once a minute.
 
@@ -22,6 +22,7 @@ const hashCode = (email, purpose, code) =>
 const INTROS = {
   signup: 'Use this code to finish creating your Shortlist account:',
   login: 'Use this code to sign in to Shortlist:',
+  reset: 'Use this code to set a new password for your Shortlist account:',
 };
 
 const buildEmail = (purpose, code) => {
@@ -40,7 +41,7 @@ const buildEmail = (purpose, code) => {
 
 /**
  * Creates a new code (replacing any unused one) and emails it.
- * @param {{ email: string, purpose: 'signup'|'login', payload?: object }} args
+ * @param {{ email: string, purpose: 'signup'|'login'|'reset', payload?: object }} args
  */
 const issueCode = async ({ email, purpose, payload = null }) => {
   const { rows: recent } = await db.query(
@@ -86,7 +87,7 @@ const issueCode = async ({ email, purpose, payload = null }) => {
 
 /**
  * Checks a code and marks it used. Returns the stored row (with payload) on success.
- * @param {{ email: string, purpose: 'signup'|'login', code: string }} args
+ * @param {{ email: string, purpose: 'signup'|'login'|'reset', code: string }} args
  */
 const verifyCode = async ({ email, purpose, code }) => {
   const { rows } = await db.query(

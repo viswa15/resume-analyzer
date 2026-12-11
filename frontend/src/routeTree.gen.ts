@@ -10,7 +10,9 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ApplicationsRouteImport } from './routes/applications'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as GuideRouteImport } from './routes/guide'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as InsightsRouteImport } from './routes/insights'
@@ -19,6 +21,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as RoadmapsRouteImport } from './routes/roadmaps'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ResumesIdRouteImport } from './routes/resumes.$id'
 import { Route as ResumesIdIndexRouteImport } from './routes/resumes.$id.index'
 import { Route as ResumesIdAtsRouteImport } from './routes/resumes.$id.ats'
@@ -33,9 +36,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApplicationsRoute = ApplicationsRouteImport.update({
   id: '/applications',
   path: '/applications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GuideRoute = GuideRouteImport.update({
@@ -76,6 +89,11 @@ const RegisterRoute = RegisterRouteImport.update({
 const RoadmapsRoute = RoadmapsRouteImport.update({
   id: '/roadmaps',
   path: '/roadmaps',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResumesIdRoute = ResumesIdRouteImport.update({
@@ -121,7 +139,9 @@ const ResumesIdTailorRoute = ResumesIdTailorRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/applications': typeof ApplicationsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/guide': typeof GuideRoute
   '/history': typeof HistoryRoute
   '/insights': typeof InsightsRoute
@@ -130,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/roadmaps': typeof RoadmapsRoute
+  '/settings': typeof SettingsRoute
   '/resumes/$id': typeof ResumesIdRouteWithChildren
   '/resumes/$id/ats': typeof ResumesIdAtsRoute
   '/resumes/$id/chat': typeof ResumesIdChatRoute
@@ -141,7 +162,9 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/applications': typeof ApplicationsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/guide': typeof GuideRoute
   '/history': typeof HistoryRoute
   '/insights': typeof InsightsRoute
@@ -150,6 +173,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/roadmaps': typeof RoadmapsRoute
+  '/settings': typeof SettingsRoute
   '/resumes/$id/ats': typeof ResumesIdAtsRoute
   '/resumes/$id/chat': typeof ResumesIdChatRoute
   '/resumes/$id/cover-letter': typeof ResumesIdCoverLetterRoute
@@ -161,7 +185,9 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/applications': typeof ApplicationsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/guide': typeof GuideRoute
   '/history': typeof HistoryRoute
   '/insights': typeof InsightsRoute
@@ -170,6 +196,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/roadmaps': typeof RoadmapsRoute
+  '/settings': typeof SettingsRoute
   '/resumes/$id': typeof ResumesIdRouteWithChildren
   '/resumes/$id/ats': typeof ResumesIdAtsRoute
   '/resumes/$id/chat': typeof ResumesIdChatRoute
@@ -183,7 +210,9 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/applications'
+    | '/forgot-password'
     | '/guide'
     | '/history'
     | '/insights'
@@ -192,6 +221,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/register'
     | '/roadmaps'
+    | '/settings'
     | '/resumes/$id'
     | '/resumes/$id/ats'
     | '/resumes/$id/chat'
@@ -203,7 +233,9 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/applications'
+    | '/forgot-password'
     | '/guide'
     | '/history'
     | '/insights'
@@ -212,6 +244,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/register'
     | '/roadmaps'
+    | '/settings'
     | '/resumes/$id/ats'
     | '/resumes/$id/chat'
     | '/resumes/$id/cover-letter'
@@ -222,7 +255,9 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/applications'
+    | '/forgot-password'
     | '/guide'
     | '/history'
     | '/insights'
@@ -231,6 +266,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/register'
     | '/roadmaps'
+    | '/settings'
     | '/resumes/$id'
     | '/resumes/$id/ats'
     | '/resumes/$id/chat'
@@ -243,7 +279,9 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   ApplicationsRoute: typeof ApplicationsRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   GuideRoute: typeof GuideRoute
   HistoryRoute: typeof HistoryRoute
   InsightsRoute: typeof InsightsRoute
@@ -252,6 +290,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   RegisterRoute: typeof RegisterRoute
   RoadmapsRoute: typeof RoadmapsRoute
+  SettingsRoute: typeof SettingsRoute
   ResumesIdRoute: typeof ResumesIdRouteWithChildren
 }
 
@@ -264,11 +303,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/applications': {
       id: '/applications'
       path: '/applications'
       fullPath: '/applications'
       preLoaderRoute: typeof ApplicationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/guide': {
@@ -325,6 +378,13 @@ declare module '@tanstack/react-router' {
       path: '/roadmaps'
       fullPath: '/roadmaps'
       preLoaderRoute: typeof RoadmapsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/resumes/$id': {
@@ -412,7 +472,9 @@ const ResumesIdRouteWithChildren = ResumesIdRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   ApplicationsRoute: ApplicationsRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   GuideRoute: GuideRoute,
   HistoryRoute: HistoryRoute,
   InsightsRoute: InsightsRoute,
@@ -421,6 +483,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   RegisterRoute: RegisterRoute,
   RoadmapsRoute: RoadmapsRoute,
+  SettingsRoute: SettingsRoute,
   ResumesIdRoute: ResumesIdRouteWithChildren,
 }
 export const routeTree = rootRouteImport

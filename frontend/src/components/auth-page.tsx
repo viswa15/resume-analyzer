@@ -216,14 +216,27 @@ export function AuthPage({ mode }: { mode: Mode }) {
                   />
                 </label>
                 {(mode === "register" || method === "password") && (
-                  <PasswordField
-                    label="Password"
-                    value={form.password}
-                    onChange={(value) => setForm({ ...form, password: value })}
-                    placeholder={mode === "login" ? "Your password" : "At least 8 characters"}
-                    minLength={mode === "login" ? undefined : 8}
-                    autoComplete={mode === "login" ? "current-password" : "new-password"}
-                  />
+                  <div>
+                    <PasswordField
+                      label="Password"
+                      value={form.password}
+                      onChange={(value) => setForm({ ...form, password: value })}
+                      placeholder={mode === "login" ? "Your password" : "At least 8 characters"}
+                      minLength={mode === "login" ? undefined : 8}
+                      autoComplete={mode === "login" ? "current-password" : "new-password"}
+                    />
+                    {mode === "login" && (
+                      <div className="mt-1.5 text-right">
+                        <Link
+                          to="/forgot-password"
+                          search={form.email ? { email: form.email } : {}}
+                          className="text-xs text-brass hover:text-brass-lt"
+                        >
+                          Forgot password?
+                        </Link>
+                      </div>
+                    )}
+                  </div>
                 )}
                 {mode === "register" && (
                   <div>
@@ -397,6 +410,232 @@ function CodeStep({
         >
           <ArrowLeft className="size-3.5" />
           Use a different email
+        </button>
+        <button
+          type="button"
+          onClick={() => void resend()}
+          disabled={secondsLeft > 0 || resending}
+          className="text-brass hover:text-brass-lt disabled:text-muted-foreground"
+        >
+          {resending ? "Sending…" : secondsLeft > 0 ? `Resend in ${secondsLeft}s` : "Resend code"}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/**
+ * Forgot password: email a code, then enter it with a new password. Signed-out
+ * users land here from the sign-in page; the same form is used in Settings to
+ * add a password to a Google-only account.
+ */
+export function ForgotPasswordPage({ initialEmail = "" }: { initialEmail?: string }) {
+  const { signIn } = useAuth();
+  const navigate = useNavigate();
+  const [email, setEmail] = useState(initialEmail);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const send = useApiAction(api.forgotPassword, {
+    success: (result) => `If ${result.email} has an account, a code is on its way`,
+  });
+
+  const sendCode = async () => {
+    const result = await send.run({ email });
+    setSentTo(result.email);
+  };
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background px-5 py-10">
+      <div className="w-full max-w-md">
+        <Brand />
+        <div className={`${panel} mt-8 p-6 md:p-8`}>
+          <div className="text-xs font-medium text-brass/80">{sentTo ? "Check your inbox" : "Forgot password"}</div>
+          <h1 className="mt-2 font-display text-3xl">{sentTo ? "Set a new password" : "Reset your password"}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {sentTo ? (
+              <>
+                If <span className="text-foreground">{sentTo}</span> has an account, we sent it a 6-digit code.
+                It expires in 10 minutes.
+              </>
+            ) : (
+              "Enter your account email and we'll send you a code to set a new password."
+            )}
+          </p>
+
+          {sentTo ? (
+            <ResetPasswordForm
+              email={sentTo}
+              onResend={sendCode}
+              onBack={() => setSentTo(null)}
+              onDone={(session) => {
+                signIn(session.token, session.user);
+                void navigate({ to: "/" });
+              }}
+            />
+          ) : (
+            <form
+              className="mt-6 space-y-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                sendCode().catch(() => {});
+              }}
+            >
+              <label className="block text-sm">
+                Email
+                <Input
+                  required
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  className="mt-2 border-border/70 bg-raise"
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                  autoFocus
+                />
+              </label>
+              <ErrorNote message={send.error} />
+              <Button type="submit" disabled={send.loading} className={primaryButton}>
+                {send.loading ? (
+                  <>
+                    <Spinner />
+                    Sending code…
+                  </>
+                ) : (
+                  "Email me a code"
+                )}
+              </Button>
+            </form>
+          )}
+
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            Remembered it?{" "}
+            <Link className="text-brass hover:text-brass-lt" to="/login">
+              Sign in
+            </Link>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The emailed code plus a new password. Calls onDone with the new session. */
+export function ResetPasswordForm({
+  email,
+  onDone,
+  onResend,
+  onBack,
+  backLabel = "Use a different email",
+  submitLabel = "Set password and sign in",
+}: {
+  email: string;
+  onDone: (session: Session) => void;
+  onResend: () => Promise<void>;
+  onBack: () => void;
+  backLabel?: string;
+  submitLabel?: string;
+}) {
+  const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
+  const [resending, setResending] = useState(false);
+  const reset = useApiAction(api.resetPassword, { success: "Password set" });
+  const mismatched = confirm.length > 0 && password !== confirm;
+  const ready = code.length === 6 && password.length >= 8 && password === confirm;
+
+  useEffect(() => {
+    if (secondsLeft <= 0) return;
+    const timer = window.setTimeout(() => setSecondsLeft((current) => current - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [secondsLeft]);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!ready || reset.loading) return;
+    try {
+      onDone(await reset.run({ email, code, password }));
+    } catch {
+      setCode("");
+    }
+  };
+
+  const resend = async () => {
+    setResending(true);
+    try {
+      await onResend();
+      setCode("");
+      setSecondsLeft(RESEND_SECONDS);
+    } catch {
+      /* the toast explains it */
+    } finally {
+      setResending(false);
+    }
+  };
+
+  return (
+    <form className="mt-6 space-y-4" onSubmit={submit}>
+      <div>
+        <div className="text-sm">Code</div>
+        <div className="mt-2 flex justify-center sm:justify-start">
+          <InputOTP
+            maxLength={6}
+            value={code}
+            onChange={setCode}
+            autoFocus
+            inputMode="numeric"
+            pattern="^[0-9]*$"
+            aria-label="6-digit code"
+            disabled={reset.loading}
+          >
+            <InputOTPGroup className="gap-2">
+              {Array.from({ length: 6 }, (_, index) => (
+                <InputOTPSlot
+                  key={index}
+                  index={index}
+                  className="size-11 rounded-lg border border-white/10 bg-raise text-lg font-semibold first:rounded-lg last:rounded-lg"
+                />
+              ))}
+            </InputOTPGroup>
+          </InputOTP>
+        </div>
+      </div>
+      <PasswordField
+        label="New password"
+        value={password}
+        onChange={setPassword}
+        placeholder="At least 8 characters"
+        minLength={8}
+        autoComplete="new-password"
+      />
+      <div>
+        <PasswordField
+          label="Confirm new password"
+          value={confirm}
+          onChange={setConfirm}
+          placeholder="Re-enter the new password"
+          autoComplete="new-password"
+        />
+        {mismatched && <p className="mt-1.5 text-xs text-destructive">Passwords don't match.</p>}
+      </div>
+      <ErrorNote message={reset.error} />
+      <Button type="submit" disabled={!ready || reset.loading} className={primaryButton}>
+        {reset.loading ? (
+          <>
+            <Spinner />
+            Saving…
+          </>
+        ) : (
+          submitLabel
+        )}
+      </Button>
+      <div className="flex items-center justify-between text-sm">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="size-3.5" />
+          {backLabel}
         </button>
         <button
           type="button"

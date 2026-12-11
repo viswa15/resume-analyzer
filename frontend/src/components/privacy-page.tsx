@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { PublicPage } from "./resume-app";
 
 const CONTACT_EMAIL = "viswatejatummala@gmail.com";
-const UPDATED = "10 December 2026";
+const UPDATED = "11 December 2026";
 
 const sections: { title: string; body: React.ReactNode }[] = [
   {
@@ -21,6 +21,7 @@ const sections: { title: string; body: React.ReactNode }[] = [
         <li><strong>Account details:</strong> your name and email address, and a hashed password if you set one. If you sign in with Google, we receive your Google account ID, name and email address, and nothing else from your Google account.</li>
         <li><strong>Sign-in codes:</strong> one-time email codes, stored only as a hash and valid for 10 minutes.</li>
         <li><strong>Resumes:</strong> the files you upload, the text extracted from them, and the ratings, feedback and search embeddings generated from that text.</li>
+        <li><strong>Usage counts:</strong> when you use an AI feature, which one, whether it worked and how long it took, so the daily AI allowance can be enforced and problems spotted.</li>
         <li><strong>What you create in the app:</strong> job descriptions you paste, match scores, tailored resumes, cover letters, chat messages, tracked applications, saved job searches and alert settings.</li>
       </ul>
     ),
@@ -46,6 +47,7 @@ const sections: { title: string; body: React.ReactNode }[] = [
         <li><strong>Adzuna</strong> receives job search terms (role and location, not your resume) to return job listings.</li>
         <li><strong>Google Sign-In</strong>, if you choose it, confirms your identity.</li>
         <li><strong>Sentry</strong> receives error reports when something breaks: the error, the page or request, your browser type and your account ID. Not your email, resume or IP address.</li>
+        <li><strong>Vercel Web Analytics</strong> counts page views (page, referrer, country, browser and device type) without cookies and without identifying you.</li>
         <li><strong>Better Stack</strong> stores server logs (requests, timings and errors) for a few days so problems can be fixed. Logs do not contain your resume text.</li>
       </ul>
     ),
@@ -68,9 +70,10 @@ const sections: { title: string; body: React.ReactNode }[] = [
     body: (
       <p>
         We keep your data while your account exists. You can delete resumes, applications and saved searches in the app at
-        any time. To delete your whole account and everything in it, email{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> from the address on the account; it is done within 30 days.
-        You can also ask for a copy of your data the same way.
+        any time. In <Link to="/settings">Settings</Link> you can download a copy of all your data as a JSON file, and
+        delete your whole account and everything in it, immediately. If you can't sign in, email{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> from the address on the account and it will be done within
+        30 days.
       </p>
     ),
   },

@@ -158,6 +158,101 @@ paths:
       responses:
         '204': { description: Signed out }
         '401': { description: Not authenticated }
+  /auth/password/forgot:
+    post:
+      summary: Email a code for setting a new password (same answer whether or not the account exists)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CodeRequest' }
+      responses:
+        '200': { description: 'If the account exists, a code was sent' }
+        '429': { description: Asked for a code too recently }
+  /auth/password/reset:
+    post:
+      summary: Set a new password with the emailed code, then sign in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, code, password]
+              properties:
+                email: { type: string, format: email }
+                code: { type: string, pattern: '^\d{6}$' }
+                password: { type: string, minLength: 8 }
+      responses:
+        '200': { description: Password set; returns a token and the user }
+        '400': { description: Wrong or expired code, or invalid password }
+  /account:
+    get:
+      summary: The signed-in user's account, sign-in methods and today's AI usage
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: OK }
+        '401': { description: Not authenticated }
+    patch:
+      summary: Change the display name
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 255 }
+      responses:
+        '200': { description: Updated account }
+        '400': { description: Invalid name }
+    delete:
+      summary: Delete the account and everything in it
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirmEmail]
+              properties:
+                confirmEmail: { type: string, format: email, description: The account email, typed to confirm }
+      responses:
+        '204': { description: Deleted }
+        '400': { description: The typed email does not match }
+  /account/password:
+    post:
+      summary: Change the password, given the current one
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string }
+                newPassword: { type: string, minLength: 8 }
+      responses:
+        '204': { description: Password changed }
+        '400': { description: Wrong current password, or the account has no password yet }
+  /account/export:
+    get:
+      summary: Download everything stored about the user as one JSON file
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: JSON attachment }
+  /admin/stats:
+    get:
+      summary: Site-wide numbers for the owner (accounts listed in ADMIN_EMAILS only)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Totals, 30-day series, per-feature AI usage and the user list }
+        '403': { description: Not an admin }
   /auth/me:
     get:
       summary: Get the current user's profile
@@ -167,7 +262,7 @@ paths:
         '401': { description: Not authenticated }
   /resumes/upload:
     post:
-      summary: Upload and analyze a PDF or DOCX resume (max 5MB)
+      summary: Upload and analyze a PDF or DOCX resume (max 5MB). AI routes return 429 once the daily AI allowance is used
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true

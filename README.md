@@ -253,6 +253,8 @@ from the response, click **Authorize** and paste it in.
 | `JOB_ALERTS_MAX_PER_RUN` / `JOB_ALERTS_DELAY_MS` | no (`50` / `2500`) | Saved searches checked per run and the pause between Adzuna calls, to stay inside Adzuna's free limits |
 | `LOG_LEVEL` | no (`info`) | Winston log level |
 | `AI_ATTEMPT_TIMEOUT_MS` / `AI_TOTAL_TIMEOUT_MS` | no (`45000` / `90000`) | Time limit for one AI call to one model, and for a whole request including fallbacks. Tune from the `AI call` timing logs |
+| `ADMIN_EMAILS` | no | Comma-separated emails that can open `/admin` (site stats and users) and have no daily AI limit |
+| `DAILY_AI_LIMIT` | no (`20`) | Successful AI actions each user gets per day (resets at midnight UTC). Failed calls don't count |
 | `SENTRY_DSN` | no | Sentry error tracking for the API. Server errors (5xx) are reported with the user id only. Unset turns it off |
 | `SENTRY_ENVIRONMENT` / `SENTRY_TRACES_SAMPLE_RATE` | no (`NODE_ENV` / `0.1`) | Environment name shown in Sentry, and the share of requests traced for performance |
 | `BETTERSTACK_SOURCE_TOKEN` / `BETTERSTACK_INGESTING_HOST` | no | Ships every log line to Better Stack. Both come from the source's page in Better Stack. Unset keeps logs local |

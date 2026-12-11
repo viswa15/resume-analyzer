@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Command as CommandPrimitive } from "cmdk";
-import { BookOpen, Bot, BriefcaseBusiness, ChartLine, ClipboardList, FileText, History, LogOut, Mail, Menu, MessageCircle, Milestone, ScanSearch, Search, Upload, WandSparkles } from "lucide-react";
+import { BookOpen, Bot, BriefcaseBusiness, ChartLine, ClipboardList, FileText, History, LogOut, Settings, ShieldCheck, Mail, Menu, MessageCircle, Milestone, ScanSearch, Search, Upload, WandSparkles } from "lucide-react";
 import { Button } from "./ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "./ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
@@ -136,6 +136,8 @@ function AccountMenu({ user, onSignOut }: { user: User; onSignOut: () => void })
           <div className="truncate text-xs text-muted-foreground">{user.email}</div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild><Link to="/settings"><Settings />Settings</Link></DropdownMenuItem>
+        {user.isAdmin && <DropdownMenuItem asChild><Link to="/admin"><ShieldCheck />Admin</Link></DropdownMenuItem>}
         <DropdownMenuItem asChild><Link to="/guide"><BookOpen />Guide</Link></DropdownMenuItem>
         <DropdownMenuItem onSelect={onSignOut}><LogOut />Sign out</DropdownMenuItem>
       </DropdownMenuContent>
@@ -174,6 +176,7 @@ const headingClass = "px-1 pt-2 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-hea
 
 function CommandPalette({ open, onOpenChange, onSignOut }: { open: boolean; onOpenChange: (open: boolean) => void; onSignOut: () => void }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { pathname } = useLocation();
   const resumeId = pathname.match(/^\/resumes\/(\d+)/)?.[1];
   const [recent, setRecent] = useState<ResumeListItem[] | null>(null);
@@ -224,6 +227,14 @@ function CommandPalette({ open, onOpenChange, onSignOut }: { open: boolean; onOp
               </CommandPrimitive.Group>
             )}
             <CommandPrimitive.Group heading="Account" className={headingClass}>
+              <CommandPrimitive.Item value="settings account password delete export data" onSelect={() => run(() => void navigate({ to: "/settings" }))} className={itemClass}>
+                <span className="icon-tile bg-tile-gray"><Settings /></span>Settings
+              </CommandPrimitive.Item>
+              {user?.isAdmin && (
+                <CommandPrimitive.Item value="admin site overview users stats" onSelect={() => run(() => void navigate({ to: "/admin" }))} className={itemClass}>
+                  <span className="icon-tile bg-tile-gray"><ShieldCheck /></span>Admin
+                </CommandPrimitive.Item>
+              )}
               <CommandPrimitive.Item value="sign out log out" onSelect={() => run(onSignOut)} className={itemClass}>
                 <span className="icon-tile bg-tile-gray"><LogOut /></span>Sign out
               </CommandPrimitive.Item>

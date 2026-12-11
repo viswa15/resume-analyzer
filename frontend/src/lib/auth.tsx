@@ -10,6 +10,10 @@ type AuthContextValue = {
   ready: boolean;
   signIn: (token: string, user: User) => void;
   signOut: () => void;
+  /** Updates the signed-in user after a profile change, without a new session. */
+  updateUser: (user: User) => void;
+  /** Clears the session without calling the server, e.g. after the account is deleted. */
+  clearSession: () => void;
   handleUnauthorized: () => void;
 };
 
@@ -49,6 +53,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       window.localStorage.removeItem(TOKEN_KEY);
       setUser(null);
       toast.success("Signed out");
+      void navigate({ to: "/login" });
+    },
+    updateUser: (nextUser) => setUser((current) => (current ? { ...current, ...nextUser } : current)),
+    clearSession: () => {
+      window.localStorage.removeItem(TOKEN_KEY);
+      setUser(null);
       void navigate({ to: "/login" });
     },
     handleUnauthorized: () => {

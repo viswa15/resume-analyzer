@@ -856,6 +856,33 @@ const EMPLOYMENT_TYPE_OPTIONS: { value: EmploymentType | ""; label: string }[] =
   { value: "permanent", label: "Permanent" },
 ];
 
+// Experience brackets for the Jobs page. Adzuna has no experience filter, so this
+// narrows the loaded results using the years each posting asks for (parsed on the
+// backend by extractJobExperienceRequirement). A posting matches when its range
+// overlaps the bracket; "5+ yrs" counts as open-ended.
+const EXPERIENCE_LEVEL_OPTIONS = [
+  { value: "", label: "Any experience", min: 0, max: Infinity },
+  { value: "0-1", label: "Fresher (0–1 yrs)", min: 0, max: 1 },
+  { value: "1-3", label: "1–3 yrs", min: 1, max: 3 },
+  { value: "3-5", label: "3–5 yrs", min: 3, max: 5 },
+  { value: "5-8", label: "5–8 yrs", min: 5, max: 8 },
+  { value: "8+", label: "8+ yrs", min: 8, max: Infinity },
+] as const;
+type ExperienceLevel = (typeof EXPERIENCE_LEVEL_OPTIONS)[number]["value"];
+
+function matchesExperienceLevel(job: JobMatch, level: ExperienceLevel, includeUnstated: boolean): boolean {
+  if (!level) return true;
+  const bracket = EXPERIENCE_LEVEL_OPTIONS.find((option) => option.value === level);
+  const requirement = job.experienceRequirement;
+  if (!bracket || !requirement || (requirement.min == null && requirement.max == null)) return includeUnstated;
+  const jobMin = requirement.min ?? 0;
+  // "N+ yrs" has no ceiling, so it belongs to the bracket N falls in rather than
+  // every bracket above it (a "2+ yrs" role is not an 8+ yrs role).
+  if (requirement.max == null) return jobMin >= bracket.min && (jobMin < bracket.max || bracket.max === Infinity);
+  // A stated range matches any bracket it overlaps.
+  return jobMin <= bracket.max && requirement.max >= bracket.min;
+}
+
 type JobsPageFilterState = { what: string; where: string; maxDaysOld: string; employmentType: EmploymentType | ""; salaryMin: string; salaryMax: string };
 
 export function JobsPage() {
@@ -880,6 +907,9 @@ export function JobsPage() {
   // instantly instead of waiting on another round trip.
   const [goodFitOnly, setGoodFitOnly] = useState(false);
   const [skillMatchOnly, setSkillMatchOnly] = useState(false);
+  // Also applied instantly to loaded results, with or without a resume.
+  const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel>("");
+  const [includeUnstatedExperience, setIncludeUnstatedExperience] = useState(true);
   const [resumeOptions, setResumeOptions] = useState<ResumeListItem[] | null>(null);
   const search = useApiAction(api.getJobMatches);
   const effectiveResumeId = pathResumeId ?? (selectedResumeId || undefined);
@@ -914,7 +944,7 @@ export function JobsPage() {
     return () => { cancelled = true; };
   }, []);
   const activeResume = resumeOptions?.find((item) => String(item.id) === effectiveResumeId);
-  const hasActiveFilters = Boolean(what || where || maxDaysOld || employmentType || salaryMin || salaryMax || goodFitOnly || skillMatchOnly);
+  const hasActiveFilters = Boolean(what || where || maxDaysOld || employmentType || salaryMin || salaryMax || goodFitOnly || skillMatchOnly || experienceLevel);
   const clearFilters = () => {
     setWhat("");
     setWhere("");
@@ -924,6 +954,8 @@ export function JobsPage() {
     setSalaryMax("");
     setGoodFitOnly(false);
     setSkillMatchOnly(false);
+    setExperienceLevel("");
+    setIncludeUnstatedExperience(true);
     void load({ what: "", where: "", maxDaysOld: "", employmentType: "", salaryMin: "", salaryMax: "" });
   };
   const applySaved = (filters: SavedSearchFilters) => {
@@ -935,7 +967,13 @@ export function JobsPage() {
     setSalaryMax(filters.salaryMax);
     void load(filters);
   };
-  const visibleJobs = jobs?.filter((job) => (!goodFitOnly || job.experienceFit.tier === "good") && (!skillMatchOnly || job.score > 0)) ?? null;
+  const visibleJobs =
+    jobs?.filter(
+      (job) =>
+        (!goodFitOnly || job.experienceFit.tier === "good") &&
+        (!skillMatchOnly || job.score > 0) &&
+        matchesExperienceLevel(job, experienceLevel, includeUnstatedExperience),
+    ) ?? null;
   return (
     <AppLayout>
       <PageHeader
@@ -989,11 +1027,15 @@ export function JobsPage() {
           <span className="text-xs text-muted-foreground">–</span>
           <Input value={salaryMax} onChange={(event) => setSalaryMax(event.target.value.replace(/\D/g, ""))} placeholder="Max salary" inputMode="numeric" className="h-9 w-28 border-border/70 bg-panel text-xs" />
         </div>
+        <select aria-label="Experience" value={experienceLevel} onChange={(event) => setExperienceLevel(event.target.value as ExperienceLevel)} className="h-9 rounded-md border border-border/70 bg-panel px-3 text-xs text-foreground">
+          {EXPERIENCE_LEVEL_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
+        {experienceLevel && <FilterChip label="Include postings that don't say" active={includeUnstatedExperience} onClick={() => setIncludeUnstatedExperience((value) => !value)} />}
         {effectiveResumeId && <FilterChip label="Confirmed experience fit only" active={goodFitOnly} onClick={() => setGoodFitOnly((value) => !value)} />}
         {effectiveResumeId && <FilterChip label="Matches my skills only" active={skillMatchOnly} onClick={() => setSkillMatchOnly((value) => !value)} />}
         {hasActiveFilters && <Button type="button" variant="outline" className={`${quietButton} h-9`} onClick={clearFilters}><X />Clear filters</Button>}
       </div>
-      <p className="mt-1.5 text-xs text-muted-foreground">Posted-within, employment type, and salary range apply on Search. {effectiveResumeId ? "The two toggles above apply instantly to the results already loaded." : "Pick a resume above to unlock experience-fit and skill-match filtering."}</p>
+      <p className="mt-1.5 text-xs text-muted-foreground">Posted-within, employment type, and salary range apply on Search. {effectiveResumeId ? "Experience and the toggles apply" : "Experience applies"} instantly to the results already loaded, using the years each posting asks for. {effectiveResumeId ? "" : "Pick a resume above to unlock experience-fit and skill-match filtering."}</p>
       {activeResume ? (
         <p className="mt-2 text-xs text-muted-foreground">Currently matching against <span className="text-foreground">{activeResume.file_name}</span>{activeResume.name ? ` (${activeResume.name})` : ""}.</p>
       ) : (

@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { ApiError, api, type User } from "./resume-api";
-import { TOKEN_KEY, hasStoredSession } from "./session";
+import { TOKEN_KEY, USER_KEY, hasStoredSession } from "./session";
 import { setSentryUser } from "./sentry";
 
 type AuthContextValue = {
@@ -19,6 +19,25 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+function readCachedUser(): User | null {
+  try {
+    const raw = window.localStorage.getItem(USER_KEY);
+    return raw ? (JSON.parse(raw) as User) : null;
+  } catch {
+    return null;
+  }
+}
+
+function cacheUser(user: User | null) {
+  if (user) window.localStorage.setItem(USER_KEY, JSON.stringify(user));
+  else window.localStorage.removeItem(USER_KEY);
+}
+
+function forgetSession() {
+  window.localStorage.removeItem(TOKEN_KEY);
+  window.localStorage.removeItem(USER_KEY);
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
@@ -30,19 +49,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   useEffect(() => {
-    const savedToken = window.localStorage.getItem("resume_analyzer_token");
+    const savedToken = window.localStorage.getItem(TOKEN_KEY);
     if (!savedToken) {
+      window.localStorage.removeItem(USER_KEY);
       setReady(true);
       return;
     }
-    api.me().then(setUser).catch(() => window.localStorage.removeItem("resume_analyzer_token")).finally(() => setReady(true));
+    // Show the app at once from the cached user; /auth/me confirms it in the background.
+    // Without this the page stays blank while a sleeping backend wakes up.
+    const cached = readCachedUser();
+    if (cached) {
+      setUser(cached);
+      setReady(true);
+    }
+    api
+      .me()
+      .then((freshUser) => {
+        setUser(freshUser);
+        cacheUser(freshUser);
+      })
+      .catch((error: unknown) => {
+        // Only a 401 means the session is gone. A slow or failed network call keeps
+        // a cached session rather than signing the user out.
+        if (isUnauthorized(error) || !cached) {
+          forgetSession();
+          setUser(null);
+        }
+      })
+      .finally(() => setReady(true));
   }, []);
 
   const value = useMemo<AuthContextValue>(() => ({
     user,
     ready,
     signIn: (nextToken, nextUser) => {
-      window.localStorage.setItem("resume_analyzer_token", nextToken);
+      window.localStorage.setItem(TOKEN_KEY, nextToken);
+      cacheUser(nextUser);
       setUser(nextUser);
     },
     signOut: () => {
@@ -50,21 +92,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // synchronously by the request, so clearing it right after is safe.
       // A failure here must never block signing out.
       api.logout().catch(() => {});
-      window.localStorage.removeItem(TOKEN_KEY);
+      forgetSession();
       setUser(null);
       toast.success("Signed out");
       void navigate({ to: "/login" });
     },
-    updateUser: (nextUser) => setUser((current) => (current ? { ...current, ...nextUser } : current)),
+    updateUser: (nextUser) =>
+      setUser((current) => {
+        if (!current) return current;
+        const merged = { ...current, ...nextUser };
+        cacheUser(merged);
+        return merged;
+      }),
     clearSession: () => {
-      window.localStorage.removeItem(TOKEN_KEY);
+      forgetSession();
       setUser(null);
       void navigate({ to: "/login" });
     },
     handleUnauthorized: () => {
       // Several requests can fail at once when a session expires; the toast id shows it only once.
       if (hasStoredSession()) toast.error("Your session has expired. Please sign in again.", { id: "session-expired" });
-      window.localStorage.removeItem(TOKEN_KEY);
+      forgetSession();
       setUser(null);
       void navigate({ to: "/login" });
     },

@@ -47,6 +47,16 @@ const aiLimiter = rateLimit({
   message: { error: 'Too many AI requests. Please slow down and try again shortly.' },
 });
 
+// Each spoken question is a transcribe call and usually a speak call.
+const voiceLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 40,
+  keyGenerator: perAccount,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many voice requests. Please slow down and try again shortly.' },
+});
+
 const jobsLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 40,
@@ -65,4 +75,4 @@ const exportLimiter = rateLimit({
   message: { error: 'Too many exports. Please try again in a few minutes.' },
 });
 
-module.exports = { authLimiter, emailCodeLimiter, uploadLimiter, aiLimiter, jobsLimiter, exportLimiter };
+module.exports = { authLimiter, emailCodeLimiter, uploadLimiter, aiLimiter, voiceLimiter, jobsLimiter, exportLimiter };

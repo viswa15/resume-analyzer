@@ -53,6 +53,10 @@ services:
         sync: false
       - key: DAILY_AI_LIMIT
         value: "20"
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: DAILY_VOICE_LIMIT
+        value: "30"
       - key: SENTRY_DSN
         sync: false
       - key: BETTERSTACK_SOURCE_TOKEN

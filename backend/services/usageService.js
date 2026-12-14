@@ -5,6 +5,12 @@ const db = require('../db');
 const logger = require('../utils/logger');
 
 const DAILY_AI_LIMIT = Number(process.env.DAILY_AI_LIMIT) || 20;
+// Voice chat (transcribing a question, reading an answer aloud) has its own
+// allowance: it spends ElevenLabs credits, not Gemini quota, and one spoken
+// question costs two voice actions on top of the chat action.
+const DAILY_VOICE_LIMIT = Number(process.env.DAILY_VOICE_LIMIT) || 30;
+const VOICE_FEATURE_PREFIX = 'voice';
+const limitFor = (pool) => (pool === 'voice' ? DAILY_VOICE_LIMIT : DAILY_AI_LIMIT);
 const isTrackingOn = () => process.env.USAGE_TRACKING !== 'off';
 
 // Accounts listed in ADMIN_EMAILS (comma-separated) see the admin page and
@@ -20,11 +26,13 @@ const isAdminEmail = (email) => Boolean(email) && adminEmails().includes(String(
 const nextResetAt = (now = new Date()) =>
   new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)).toISOString();
 
-const usedToday = async (userId) => {
+// pool 'ai' counts every AI action except voice ones; pool 'voice' counts only voice.
+const usedToday = async (userId, pool = 'ai') => {
+  const featureFilter = pool === 'voice' ? 'feature LIKE $2' : 'feature NOT LIKE $2';
   const { rows } = await db.query(
     `SELECT COUNT(*)::int AS used FROM usage_events
-     WHERE user_id = $1 AND ok AND created_at >= date_trunc('day', NOW(), 'UTC');`,
-    [userId]
+     WHERE user_id = $1 AND ok AND ${featureFilter} AND created_at >= date_trunc('day', NOW(), 'UTC');`,
+    [userId, `${VOICE_FEATURE_PREFIX}%`]
   );
   return rows[0]?.used ?? 0;
 };
@@ -49,4 +57,4 @@ const recordEvent = ({ userId, feature, ok, status, durationMs }) =>
     )
     .catch((err) => logger.error(`Could not record usage event: ${err.message}`, { feature }));
 
-module.exports = { DAILY_AI_LIMIT, isTrackingOn, isAdminEmail, nextResetAt, usedToday, getUsage, recordEvent };
+module.exports = { DAILY_AI_LIMIT, DAILY_VOICE_LIMIT, limitFor, isTrackingOn, isAdminEmail, nextResetAt, usedToday, getUsage, recordEvent };

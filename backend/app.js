@@ -20,6 +20,7 @@ const savedSearchRoutes = require('./routes/savedSearchRoutes');
 const internalRoutes = require('./routes/internalRoutes');
 const accountRoutes = require('./routes/accountRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const voiceRoutes = require('./routes/voiceRoutes');
 const errorHandler = require('./middleware/errorHandler');
 const logger = require('./utils/logger');
 
@@ -64,6 +65,7 @@ app.use('/api/saved-searches', savedSearchRoutes);
 app.use('/api/internal', internalRoutes);
 app.use('/api/account', accountRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/voice', voiceRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Not found.' });

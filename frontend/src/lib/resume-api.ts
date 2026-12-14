@@ -324,6 +324,27 @@ export const api = {
     if (answer === null) throw new ApiError("The answer was cut off before it finished. Please try again.", 502);
     return answer;
   },
+  // Voice chat (ElevenLabs, through the backend so the key stays server-side).
+  voiceStatus: () => request<{ enabled: boolean }>("/voice/status"),
+  transcribe: (audio: Blob) => {
+    const body = new FormData();
+    const extension = audio.type.includes("mp4") ? "m4a" : audio.type.includes("ogg") ? "ogg" : "webm";
+    body.append("audio", audio, `question.${extension}`);
+    return request<{ text: string }>("/voice/transcribe", { method: "POST", body });
+  },
+  speak: async (text: string, signal?: AbortSignal): Promise<Blob> => {
+    const headers = new Headers({ "Content-Type": "application/json" });
+    const authToken = token();
+    if (authToken) headers.set("Authorization", `Bearer ${authToken}`);
+    const response = await fetch(`${API_BASE_URL}/api/voice/speak`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ text }),
+      ...(signal ? { signal } : {}),
+    });
+    if (!response.ok) return parseResponse<Blob>(response);
+    return response.blob();
+  },
   tailorResume: (id: string, jobDescription: string) => request<TailorResult>(`/resumes/${id}/tailor`, { method: "POST", body: JSON.stringify({ jobDescription }) }),
   downloadTailoredPdf: async (id: string, document: TailoredDocument): Promise<Blob> => {
     const headers = new Headers({ "Content-Type": "application/json" });

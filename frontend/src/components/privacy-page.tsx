@@ -44,6 +44,7 @@ const sections: { title: string; body: React.ReactNode }[] = [
         <li><strong>Neon</strong> hosts the database (AWS, United States).</li>
         <li><strong>Render</strong> hosts the API server and <strong>Vercel</strong> hosts the website (United States).</li>
         <li><strong>Resend</strong> delivers sign-in codes and job alert emails.</li>
+        <li><strong>ElevenLabs</strong> receives your voice recording when you ask a question by voice, to turn it into text, and the text of an answer when you choose to hear it read aloud. Shortlist does not store the recordings.</li>
         <li><strong>Adzuna</strong> receives job search terms (role and location, not your resume) to return job listings.</li>
         <li><strong>Google Sign-In</strong>, if you choose it, confirms your identity.</li>
         <li><strong>Sentry</strong> receives error reports when something breaks: the error, the page or request, your browser type and your account ID. Not your email, resume or IP address.</li>

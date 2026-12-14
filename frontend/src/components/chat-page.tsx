@@ -1,23 +1,55 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "@tanstack/react-router";
-import { Send, Square } from "lucide-react";
+import { Loader2, Mic, Send, Square, Volume2, X } from "lucide-react";
 import { toast } from "sonner";
 import { AppLayout, ErrorNote, LoadingState, Mascot, PageHeader, panel, quietButton } from "./resume-app";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { api, type ChatMessage } from "../lib/resume-api";
 import { isUnauthorized, useAuth } from "../lib/auth";
+import { useVoice, type PlaybackState } from "../hooks/use-voice";
 
-function ChatBubble({ message }: { message: ChatMessage }) {
+function ChatBubble({
+  message,
+  speakable,
+  playback,
+  onSpeak,
+  onStop,
+}: {
+  message: ChatMessage;
+  speakable: boolean;
+  playback: PlaybackState;
+  onSpeak: () => void;
+  onStop: () => void;
+}) {
   const mine = message.role === "user";
+  const active = playback?.id === message.id ? playback.status : null;
   return (
     <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
       <div className={`max-w-[85%] whitespace-pre-wrap rounded-xl px-4 py-3 text-sm ${mine ? "bg-brass text-primary-foreground" : "bg-raise text-foreground"}`}>
         {message.content}
+        {speakable && (
+          <div className="mt-2 flex justify-end">
+            <button
+              type="button"
+              onClick={active ? onStop : onSpeak}
+              className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground"
+              aria-label={active ? "Stop reading aloud" : "Read this answer aloud"}
+            >
+              {active === "loading" ? <Loader2 className="size-3.5 animate-spin" /> : active === "playing" ? <Square className="size-3.5" /> : <Volume2 className="size-3.5" />}
+              {active === "loading" ? "Preparing…" : active === "playing" ? "Stop" : "Listen"}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
 }
+
+const formatElapsed = (ms: number) => {
+  const seconds = Math.floor(ms / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+};
 
 export function ChatPage() {
   const { id } = useParams({ strict: false });
@@ -30,6 +62,14 @@ export function ChatPage() {
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const submitRef = useRef<(spoken?: string) => Promise<void>>(async () => {});
+  const voice = useVoice({
+    onTranscript: (text) => void submitRef.current(text),
+    onError: (message) => {
+      toast.error(message, { id: message });
+      setError(message);
+    },
+  });
 
   useEffect(() => {
     if (!id) return;
@@ -51,10 +91,11 @@ export function ChatPage() {
     bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages]);
 
-  const submit = async () => {
-    const content = question.trim();
+  // A spoken question gets a spoken answer; typed questions stay silent.
+  const submit = async (spoken?: string) => {
+    const content = (spoken ?? question).trim();
     if (!id || !content || streaming) return;
-    setQuestion("");
+    if (spoken === undefined) setQuestion("");
     setError(null);
     const stamp = Date.now();
     const answerId = `answer-${stamp}`;
@@ -67,12 +108,13 @@ export function ChatPage() {
     abortRef.current = controller;
     setStreaming(true);
     try {
-      await api.streamChat(
+      const answer = await api.streamChat(
         id,
         content,
         (delta) => setMessages((current) => current.map((m) => (m.id === answerId ? { ...m, content: m.content + delta } : m))),
         controller.signal,
       );
+      if (spoken !== undefined && answer) void voice.speak(answerId, answer);
     } catch (caught) {
       if (controller.signal.aborted) {
         // The user pressed Stop. The server does not save an interrupted answer.
@@ -91,6 +133,10 @@ export function ChatPage() {
       abortRef.current = null;
     }
   };
+
+  submitRef.current = submit;
+  const recording = voice.recorderState === "recording";
+  const transcribing = voice.recorderState === "transcribing";
 
   const waitingForFirstToken = streaming && messages[messages.length - 1]?.content === "";
 
@@ -116,7 +162,19 @@ export function ChatPage() {
         ) : (
           <div className="flex-1 space-y-4 overflow-auto py-2" aria-live="polite">
             {messages.length ? (
-              messages.filter((m) => m.content || m.role === "user").map((message) => <ChatBubble key={message.id} message={message} />)
+              messages
+                .filter((m) => m.content || m.role === "user")
+                .map((message, index, shown) => (
+                  <ChatBubble
+                    key={message.id}
+                    message={message}
+                    // Not while this answer is still streaming in.
+                    speakable={voice.canSpeak && message.role === "assistant" && !(streaming && index === shown.length - 1)}
+                    playback={voice.playback}
+                    onSpeak={() => void voice.speak(message.id, message.content)}
+                    onStop={voice.stopPlayback}
+                  />
+                ))
             ) : (
               <div className="flex min-h-56 items-center justify-center text-center md:min-h-80">
                 <div>
@@ -147,18 +205,51 @@ export function ChatPage() {
             void submit();
           }}
         >
-          <Input
-            value={question}
-            onChange={(event) => setQuestion(event.target.value)}
-            placeholder="Ask about this resume"
-            className="h-11 border-border/70 bg-raise"
-          />
-          {streaming ? (
+          {recording ? (
+            <div className="flex h-11 flex-1 items-center gap-3 rounded-lg border border-destructive/40 bg-destructive/10 px-3 text-sm" role="status">
+              <span className="pulse-dot size-2 rounded-full bg-destructive" />
+              Listening… {formatElapsed(voice.elapsedMs)}
+              <span className="ml-auto hidden text-xs text-muted-foreground sm:inline">Tap stop when you're done</span>
+            </div>
+          ) : (
+            <Input
+              value={transcribing ? "" : question}
+              onChange={(event) => setQuestion(event.target.value)}
+              placeholder={transcribing ? "Transcribing your question…" : "Ask about this resume"}
+              disabled={transcribing}
+              className="h-11 border-border/70 bg-raise"
+            />
+          )}
+          {voice.canRecord && !streaming && (
+            recording ? (
+              <>
+                <Button type="button" variant="outline" onClick={voice.cancelRecording} className={`h-11 ${quietButton}`} aria-label="Cancel recording">
+                  <X />
+                </Button>
+                <Button type="button" onClick={voice.stopRecording} className="h-11 rounded-lg bg-destructive text-white hover:bg-destructive/90" aria-label="Stop recording and send">
+                  <Square />
+                </Button>
+              </>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void voice.startRecording()}
+                disabled={transcribing}
+                className={`h-11 ${quietButton}`}
+                aria-label="Ask by voice"
+                title="Ask by voice"
+              >
+                {transcribing ? <Loader2 className="animate-spin" /> : <Mic />}
+              </Button>
+            )
+          )}
+          {recording ? null : streaming ? (
             <Button type="button" variant="outline" onClick={() => abortRef.current?.abort()} className={`h-11 ${quietButton}`} aria-label="Stop generating">
               <Square />
             </Button>
           ) : (
-            <Button type="submit" disabled={!question.trim()} className="h-11 rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt" aria-label="Send message">
+            <Button type="submit" disabled={!question.trim() || transcribing} className="h-11 rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt" aria-label="Send message">
               <Send />
             </Button>
           )}

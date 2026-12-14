@@ -31,6 +31,9 @@ applications you send.
 - **Chat with your resume.** Ask anything ("Is this ready for a senior role?", "What's my
   weakest section?"). Answers stream in word by word, can be stopped mid-answer, are grounded
   only in that resume's text, and the conversation is saved per resume.
+- **Voice chat.** Tap the mic to ask out loud and hear the answer read back, or press
+  "Listen" on any answer. Speech-to-text and text-to-speech run through the
+  [ElevenLabs](https://elevenlabs.io/) API on the backend, with its own daily allowance.
 - **Rule-based ATS checker.** Instant checks for contact info, section headings, length, action
   verbs, quantified bullets, passive phrasing and layout, plus keyword coverage against a pasted
   job description. **No AI calls**, so it's free to run as often as you like.

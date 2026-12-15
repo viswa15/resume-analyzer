@@ -12,7 +12,9 @@ const TIMEOUT_MS = Number(process.env.ELEVENLABS_TIMEOUT_MS) || 30000;
 // large share of the account's monthly character allowance.
 const MAX_SPEECH_CHARS = 2500;
 
-const apiKey = () => process.env.ELEVENLABS_API_KEY;
+// Trimmed: a space or line break pasted into the hosting dashboard would
+// otherwise make ElevenLabs reject the key with a confusing 401.
+const apiKey = () => process.env.ELEVENLABS_API_KEY?.trim();
 const isConfigured = () => Boolean(apiKey());
 
 const sttModel = () => process.env.ELEVENLABS_STT_MODEL || 'scribe_v2';

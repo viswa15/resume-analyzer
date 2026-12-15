@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { ArrowUp, Bell, Bot, ChartLine, ScanSearch, BookOpen, BriefcaseBusiness, Building2, Check, ChevronLeft, ChevronRight, ClipboardList, Copy, DollarSign, Eye, EyeOff, ExternalLink, FileText, Filter, History, ListChecks, Mail, MapPin, MessageCircle, Milestone, Plus, Search, Send, Sparkles, Trash2, Upload, WandSparkles, X } from "lucide-react";
+import { ArrowUp, Bell, Mic, Bot, ChartLine, ScanSearch, BookOpen, BriefcaseBusiness, Building2, Check, ChevronLeft, ChevronRight, ClipboardList, Copy, DollarSign, Eye, EyeOff, ExternalLink, FileText, Filter, History, ListChecks, Mail, MapPin, MessageCircle, Milestone, Plus, Search, Send, Sparkles, Trash2, Upload, WandSparkles, X } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
@@ -207,6 +207,7 @@ const LANDING_GROUPS: { title: string; blurb: string; features: Feature[] }[] = 
     features: [
       { icon: <FileText />, title: "Instant rating", body: "Upload a PDF or Word resume and get a 1-10 rating, a structured breakdown, improvement areas, and upskilling ideas.", isNew: true },
       { icon: <MessageCircle />, title: "Chat with your resume", body: "Ask anything, like \"Is this ready for a senior role?\" Answers are grounded only in what you actually wrote." },
+      { icon: <Mic />, title: "Voice chat", body: "Tap the mic in the assistant to ask out loud and hear the answer read back, or press Listen on any answer.", isNew: true },
       { icon: <ScanSearch />, title: "ATS checker", body: "Instant checks for headings, length, action verbs, numbers in your bullets, and keyword coverage. Free to run as often as you like." },
     ],
   },
@@ -339,26 +340,29 @@ export function AnalysisPage() {
   const { handleUnauthorized } = useAuth();
   useEffect(() => { api.listResumes(1, 3, "").then(async (result) => { setRecent(result.data); const first = result.data[0]; if (first) setResume(await api.getResume(String(first.id))); }).catch((error) => { if (error?.status === 401) handleUnauthorized(); }).finally(() => setLoading(false)); }, [handleUnauthorized]);
   return <AppLayout><PageHeader eyebrow="Analysis workspace" title={resume?.name ? `${resume.name}'s dossier` : "Build your resume dossier"} description={resume ? `${resume.file_name} · analyzed ${formatDate(resume.uploaded_at)}` : "Upload a resume to turn experience into a clear, actionable read."} actions={resume ? <><Button asChild variant="outline" className={quietButton}><Link to="/resumes/$id/match" params={{ id: String(resume.id) }}>JD match</Link></Button>
-          <Button asChild variant="outline" className={quietButton}><Link to="/resumes/$id/ats" params={{ id: String(resume.id) }}><ScanSearch />ATS check</Link></Button><Button asChild className="rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt"><Link to="/resumes/$id/chat" params={{ id: String(resume.id) }}><MessageCircle />Start assistant</Link></Button></> : undefined} /><WhatsNew /><div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]"><UploadPanel onBusyChange={setAnalyzing} onUploaded={(next) => { setResume(next); setRecent((items) => [next, ...items.filter((item) => item.id !== next.id)].slice(0, 3)); toast.success("Resume analysis is ready"); }} /><ScoreCard resume={resume} /></div>{loading ? <div className="mt-4"><LoadingState label="Loading your latest dossier…" /></div> : analyzing ? <OverviewPlaceholder /> : resume ? <ResumeOverview resume={resume} /> : <EmptyAnalysis />}{recent.length > 0 && <RecentUploads items={recent} onDeleted={(id) => { setRecent((items) => items.filter((item) => item.id !== id)); setResume((current) => (current?.id === id ? null : current)); }} />}</AppLayout>;
+          <Button asChild variant="outline" className={quietButton}><Link to="/resumes/$id/ats" params={{ id: String(resume.id) }}><ScanSearch />ATS check</Link></Button><Button asChild className="rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt"><Link to="/resumes/$id/chat" params={{ id: String(resume.id) }}><MessageCircle />Start assistant</Link></Button></> : undefined} /><WhatsNew resumeId={resume?.id} /><div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]"><UploadPanel onBusyChange={setAnalyzing} onUploaded={(next) => { setResume(next); setRecent((items) => [next, ...items.filter((item) => item.id !== next.id)].slice(0, 3)); toast.success("Resume analysis is ready"); }} /><ScoreCard resume={resume} /></div>{loading ? <div className="mt-4"><LoadingState label="Loading your latest dossier…" /></div> : analyzing ? <OverviewPlaceholder /> : resume ? <ResumeOverview resume={resume} /> : <EmptyAnalysis />}{recent.length > 0 && <RecentUploads items={recent} onDeleted={(id) => { setRecent((items) => items.filter((item) => item.id !== id)); setResume((current) => (current?.id === id ? null : current)); }} />}</AppLayout>;
 }
 
 // Signed-in users never see the landing page, so new features are announced here once.
 // Bump WHATS_NEW_VERSION (and the list) when shipping new features; it shows again for everyone.
-const WHATS_NEW_VERSION = "2026-12";
+const WHATS_NEW_VERSION = "2026-12-voice";
 const WHATS_NEW_KEY = "shortlist_whats_new_dismissed";
-function WhatsNew() {
+function WhatsNew({ resumeId }: { resumeId?: number | string | undefined }) {
   const [visible, setVisible] = useState(false);
   useEffect(() => { setVisible(window.localStorage.getItem(WHATS_NEW_KEY) !== WHATS_NEW_VERSION); }, []);
   if (!visible) return null;
   const dismiss = () => { window.localStorage.setItem(WHATS_NEW_KEY, WHATS_NEW_VERSION); setVisible(false); };
-  const items: { icon: React.ReactNode; title: string; body: string; to: "/jobs" | "/history" | "/" ; cta: string }[] = [
-    { icon: <Bell />, title: "Job alerts", body: "Save a search on Jobs and hear about new postings every day.", to: "/jobs", cta: "Try it" },
-    { icon: <Search />, title: "Search by content", body: "Find past resumes by meaning in History, not just by name.", to: "/history", cta: "Try it" },
-    { icon: <Upload />, title: "Word uploads", body: "Upload .docx resumes as well as PDFs.", to: "/", cta: "" },
+  const ctaClass = "mt-2 inline-flex items-center text-xs text-brass hover:text-brass-lt";
+  const arrow = <ChevronRight className="ml-0.5 size-3" />;
+  // Voice chat lives in a resume's assistant, so it links there when there is a resume, else to the Guide.
+  const items: { icon: React.ReactNode; title: string; body: string; action: React.ReactNode }[] = [
+    { icon: <Mic />, title: "Voice chat", body: "Ask the assistant out loud and hear its answer read back.", action: resumeId ? <Link to="/resumes/$id/chat" params={{ id: String(resumeId) }} className={ctaClass}>Try it{arrow}</Link> : <Link to="/guide" className={ctaClass}>Learn more{arrow}</Link> },
+    { icon: <Bell />, title: "Job alerts", body: "Save a search on Jobs and hear about new postings every day.", action: <Link to="/jobs" className={ctaClass}>Try it{arrow}</Link> },
+    { icon: <Search />, title: "Search by content", body: "Find past resumes by meaning in History, not just by name.", action: <Link to="/history" className={ctaClass}>Try it{arrow}</Link> },
   ];
   return <section className={`${panel} mt-6 border-brass/30 p-5 md:p-6`} aria-label="What's new">
     <div className="flex items-start justify-between gap-3"><div className="flex items-center gap-2"><Sparkles className="size-4 text-brass" /><h2 className="font-display text-lg">What's new</h2></div><Button type="button" variant="ghost" size="icon" className="size-8 text-muted-foreground" onClick={dismiss} aria-label="Dismiss what's new"><X /></Button></div>
-    <div className="mt-3 grid gap-3 sm:grid-cols-3">{items.map((item, index) => <div key={item.title} className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4"><div className="flex items-center gap-2.5 text-sm font-medium text-foreground"><span className={`icon-tile ${tileColor(index + 1)}`}>{item.icon}</span>{item.title}</div><p className="mt-1.5 text-xs text-muted-foreground">{item.body}</p>{item.cta && <Link to={item.to} className="mt-2 inline-flex items-center text-xs text-brass hover:text-brass-lt">{item.cta}<ChevronRight className="ml-0.5 size-3" /></Link>}</div>)}</div>
+    <div className="mt-3 grid gap-3 sm:grid-cols-3">{items.map((item, index) => <div key={item.title} className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4"><div className="flex items-center gap-2.5 text-sm font-medium text-foreground"><span className={`icon-tile ${tileColor(index + 1)}`}>{item.icon}</span>{item.title}</div><p className="mt-1.5 text-xs text-muted-foreground">{item.body}</p>{item.action}</div>)}</div>
     <p className="mt-3 text-xs text-muted-foreground">See every feature in the <Link to="/guide" className="text-brass hover:text-brass-lt">Guide</Link>.</p>
   </section>;
 }
@@ -552,7 +556,7 @@ const GUIDE_SECTIONS: { title: string; steps: Feature[] }[] = [
     title: "Understand your resume",
     steps: [
       { icon: <Upload />, title: "Upload your resume", body: "On the Analysis page, drop in a PDF or Word (.docx) file. Within seconds you get a rating out of 10 and a full breakdown: contact info, experience, education, skills, projects, certifications, improvement areas, and upskill suggestions. Old .doc files need to be saved as .docx or PDF first." },
-      { icon: <MessageCircle />, title: "Ask the assistant", body: "From a resume's dossier, click \"Assistant\" to chat about that resume. Ask what to tailor for a role, which bullets need more proof, or how to prepare for an interview. Answers stream in, can be stopped, and the conversation is saved." },
+      { icon: <MessageCircle />, title: "Ask the assistant", body: "From a resume's dossier, click \"Assistant\" to chat about that resume. Ask what to tailor for a role, which bullets need more proof, or how to prepare for an interview. Answers stream in, can be stopped, and the conversation is saved. Tap the mic to ask by voice, and the answer is read aloud; press Listen under any answer to hear it again." },
       { icon: <ScanSearch />, title: "Run the ATS check", body: "Click \"ATS check\" to see how well applicant-tracking software can read your resume: headings, length, action verbs, numbers in bullets, and layout. Paste a job description to check keyword coverage too. It uses no AI, so run it as often as you like." },
     ],
   },

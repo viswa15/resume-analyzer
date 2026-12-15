@@ -37,6 +37,9 @@ services:
         value: gemini-3.6-flash,gemini-flash-latest,gemini-flash-lite-latest
       - key: GEMINI_RPM_LIMIT
         value: "5"
+      # Give up on a slow or overloaded model after 20s and try the next one.
+      - key: AI_ATTEMPT_TIMEOUT_MS
+        value: "20000"
       - key: GROQ_API_KEY
         sync: false
       - key: ADZUNA_APP_ID

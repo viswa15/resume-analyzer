@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { ConversationProvider, useConversation, useConversationClientTool } from "@elevenlabs/react";
-import { Compass, Loader2, Mic, MicOff, PhoneOff } from "lucide-react";
+import { AudioLines, Loader2, Mic, MicOff, PhoneOff, X } from "lucide-react";
 import { toast } from "sonner";
 import { api, type ApplicationStatus, type EmploymentType, type ResumeListItem } from "../lib/resume-api";
 import { isUnauthorized, useAuth } from "../lib/auth";
@@ -50,6 +50,22 @@ const pageName = (pathname: string) => {
 
 type Line = { id: number; role: "user" | "agent"; text: string };
 
+// A one-time bubble that introduces the navigator; gone once tried or closed.
+const INTRO_KEY = "shortlist_voice_navigator_intro_seen";
+function useIntro() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (window.localStorage.getItem(INTRO_KEY)) return;
+    const timer = window.setTimeout(() => setShow(true), 1200);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const dismiss = () => {
+    window.localStorage.setItem(INTRO_KEY, "1");
+    setShow(false);
+  };
+  return { show, dismiss };
+}
+
 function NavigatorPanel({ firstName }: { firstName: string }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -57,6 +73,7 @@ function NavigatorPanel({ firstName }: { firstName: string }) {
   const [starting, setStarting] = useState(false);
   const [lines, setLines] = useState<Line[]>([]);
   const lineId = useRef(0);
+  const intro = useIntro();
 
   const conversation = useConversation({
     onMessage: ({ message, role }) => {
@@ -179,6 +196,7 @@ function NavigatorPanel({ firstName }: { firstName: string }) {
 
   const start = async () => {
     if (starting || status === "connecting" || active) return;
+    intro.dismiss();
     setStarting(true);
     setLines([]);
     try {
@@ -251,16 +269,38 @@ function NavigatorPanel({ firstName }: { firstName: string }) {
           </div>
         </div>
       )}
+      {!active && intro.show && !connecting && (
+        <div className="relative w-[min(18rem,calc(100vw-2rem))] rounded-2xl border border-brass/30 bg-popover/95 p-4 text-sm shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl" role="dialog" aria-label="Introducing the voice navigator">
+          <button type="button" onClick={intro.dismiss} className="absolute right-2 top-2 rounded-md p-1 text-muted-foreground hover:bg-white/[0.06] hover:text-foreground" aria-label="Close">
+            <X className="size-3.5" />
+          </button>
+          <div className="flex items-center gap-2 font-medium">
+            <span className="rounded-full bg-brass/15 px-2 py-0.5 text-[11px] font-semibold text-brass">New</span>
+            Voice navigator
+          </div>
+          <p className="mt-1.5 text-muted-foreground">Talk to Shortlist instead of clicking around. Try “find React jobs in Bangalore from this week”.</p>
+          <button type="button" onClick={() => void start()} className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-lg bg-brass px-3 text-xs font-semibold text-primary-foreground hover:bg-brass-lt">
+            <Mic className="size-3.5" />
+            Try it
+          </button>
+          {/* Points at the button below. */}
+          <span className="absolute -bottom-1.5 right-5 size-3 rotate-45 border-b border-r border-brass/30 bg-popover" aria-hidden="true" />
+        </div>
+      )}
       {!active && (
         <button
           type="button"
           onClick={() => void start()}
           disabled={connecting}
-          className="group inline-flex size-12 items-center justify-center rounded-full border border-brass/40 bg-popover/90 text-foreground shadow-[0_12px_40px_-12px_var(--color-brass)] backdrop-blur-xl transition hover:border-brass/70 disabled:opacity-70"
+          className="group inline-flex h-12 items-center rounded-full border border-brass/40 bg-popover/90 pl-3.5 pr-3.5 text-sm font-medium text-foreground shadow-[0_12px_40px_-12px_var(--color-brass)] backdrop-blur-xl transition-all hover:border-brass/70 focus-visible:border-brass/70 disabled:opacity-70"
           aria-label={connecting ? "Connecting the voice navigator" : "Start the voice navigator"}
           title="Voice navigator: open pages, search jobs, find a resume"
         >
-          {connecting ? <Loader2 className="size-5 animate-spin text-brass" /> : <Compass className="size-5 text-brass transition-transform group-hover:rotate-45" />}
+          {connecting ? <Loader2 className="size-5 animate-spin text-brass" /> : <AudioLines className="size-5 text-brass" />}
+          {/* The name slides out on hover or keyboard focus, and stays out while connecting. */}
+          <span className={`overflow-hidden whitespace-nowrap transition-all duration-200 ${connecting ? "ml-2 max-w-40" : "max-w-0 group-hover:ml-2 group-hover:max-w-40 group-focus-visible:ml-2 group-focus-visible:max-w-40"}`}>
+            {connecting ? "Connecting…" : "Voice navigator"}
+          </span>
         </button>
       )}
     </div>

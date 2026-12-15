@@ -61,7 +61,10 @@ export function ChatPage() {
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  // Follow new messages only while the reader is at (or near) the bottom, so
+  // scrolling up to reread an earlier answer isn't yanked back down.
+  const stickToBottom = useRef(true);
   const submitRef = useRef<(spoken?: string) => Promise<void>>(async () => {});
   const voice = useVoice({
     onTranscript: (text) => void submitRef.current(text),
@@ -88,14 +91,20 @@ export function ChatPage() {
 
   useEffect(() => () => abortRef.current?.abort(), []);
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: "end" });
-  }, [messages]);
+    const box = scrollRef.current;
+    if (box && stickToBottom.current) box.scrollTop = box.scrollHeight;
+  }, [messages, loading, streaming]);
+  const onScroll = () => {
+    const box = scrollRef.current;
+    if (box) stickToBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  };
 
   // A spoken question gets a spoken answer; typed questions stay silent.
   const submit = async (spoken?: string) => {
     const content = (spoken ?? question).trim();
     if (!id || !content || streaming) return;
     if (spoken === undefined) setQuestion("");
+    stickToBottom.current = true;
     setError(null);
     const stamp = Date.now();
     const answerId = `answer-${stamp}`;
@@ -154,13 +163,13 @@ export function ChatPage() {
           ) : undefined
         }
       />
-      <section className={`${panel} mt-6 flex h-[calc(100dvh-19rem)] min-h-[380px] flex-col p-4 md:h-auto md:min-h-[560px] md:p-6`}>
+      <section className={`${panel} mt-6 flex h-[calc(100dvh-19rem)] min-h-[380px] flex-col p-4 md:h-[calc(100dvh-17rem)] md:min-h-[460px] md:p-6`}>
         {loading ? (
           <div className="flex flex-1 items-center justify-center"><LoadingState label="Restoring conversation…" /></div>
         ) : loadError ? (
           <ErrorNote message={loadError} />
         ) : (
-          <div className="flex-1 space-y-4 overflow-auto py-2" aria-live="polite">
+          <div ref={scrollRef} onScroll={onScroll} className="flex-1 space-y-4 overflow-y-auto overscroll-contain py-2 pr-1" aria-live="polite">
             {messages.length ? (
               messages
                 .filter((m) => m.content || m.role === "user")
@@ -195,7 +204,6 @@ export function ChatPage() {
               </div>
             )}
             <ErrorNote message={error} />
-            <div ref={bottomRef} />
           </div>
         )}
         <form

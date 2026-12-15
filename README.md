@@ -40,6 +40,10 @@ applications you send.
   "how many applications am I tracking?". The agent calls client-side tools in the browser
   (open a page, open a resume tool, run a job search, list resumes, summarise applications);
   the backend only mints a one-time conversation token, so the API key never reaches the browser.
+- **Feedback.** Users rate Shortlist 1 to 5 stars with an optional comment, from the account menu
+  ("Give feedback"), a one-time in-app prompt after their third AI action, or a single reminder
+  email about an hour after sign-up (one-tap star links that work without signing in, plus a
+  "don't ask again" link). Ratings and comments show on the admin page.
 - **Rule-based ATS checker.** Instant checks for contact info, section headings, length, action
   verbs, quantified bullets, passive phrasing and layout, plus keyword coverage against a pasted
   job description. **No AI calls**, so it's free to run as often as you like.
@@ -268,6 +272,7 @@ from the response, click **Authorize** and paste it in.
 | `ELEVENLABS_VOICE_ID` / `ELEVENLABS_STT_MODEL` / `ELEVENLABS_TTS_MODEL` | no | Voice and models for voice chat (defaults: a premade voice, `scribe_v2`, `eleven_flash_v2_5`) |
 | `ELEVENLABS_AGENT_ID` | for the voice navigator | Agent id printed by `npm run setup-voice-agent` (run it again after changing `config/voiceAgent.js`). Unset hides the navigator |
 | `DAILY_VOICE_LIMIT` | no (`30`) | Voice actions per user per day (transcriptions, read-alouds and navigator conversations), separate from `DAILY_AI_LIMIT` |
+| `FEEDBACK_REMINDERS_MAX_PER_RUN` | no (`50`) | Feedback reminder emails sent per hourly run (`.github/workflows/feedback-reminders.yml`, which needs `CRON_SECRET` and `RESEND_API_KEY`) |
 | `SENTRY_DSN` | no | Sentry error tracking for the API. Server errors (5xx) are reported with the user id only. Unset turns it off |
 | `SENTRY_ENVIRONMENT` / `SENTRY_TRACES_SAMPLE_RATE` | no (`NODE_ENV` / `0.1`) | Environment name shown in Sentry, and the share of requests traced for performance |
 | `BETTERSTACK_SOURCE_TOKEN` / `BETTERSTACK_INGESTING_HOST` | no | Ships every log line to Better Stack. Both come from the source's page in Better Stack. Unset keeps logs local |

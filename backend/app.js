@@ -21,6 +21,7 @@ const internalRoutes = require('./routes/internalRoutes');
 const accountRoutes = require('./routes/accountRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const voiceRoutes = require('./routes/voiceRoutes');
+const feedbackRoutes = require('./routes/feedbackRoutes');
 const errorHandler = require('./middleware/errorHandler');
 const logger = require('./utils/logger');
 
@@ -66,6 +67,7 @@ app.use('/api/internal', internalRoutes);
 app.use('/api/account', accountRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/voice', voiceRoutes);
+app.use('/api/feedback', feedbackRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Not found.' });

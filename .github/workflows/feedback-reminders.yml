@@ -1,0 +1,35 @@
+name: Feedback reminders
+
+# Every hour, emails users who signed up at least an hour ago and haven't given
+# feedback yet. Each user gets this email at most once, and it has a "don't ask
+# me again" link. Uses the same CRON_SECRET as the job alerts workflow, and
+# only sends email when RESEND_API_KEY is set on Render.
+#
+# GitHub can start scheduled workflows late, so "an hour after sign-up" is
+# really one to two hours.
+
+on:
+  schedule:
+    - cron: "17 * * * *" # every hour, at a quiet minute
+  workflow_dispatch:
+
+jobs:
+  send-reminders:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BACKEND_URL: https://resume-analyzer-7lfr.onrender.com
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - name: Wake the backend
+        run: curl --fail --silent --show-error --max-time 120 --retry 2 --retry-delay 10 "$BACKEND_URL/api/health"
+
+      - name: Send due feedback reminders
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::notice::CRON_SECRET is not set in this repository's secrets; skipping."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error --max-time 300 \
+            -X POST -H "Authorization: Bearer $CRON_SECRET" \
+            "$BACKEND_URL/api/internal/feedback-reminders/run"

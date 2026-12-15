@@ -22,6 +22,7 @@ const sections: { title: string; body: React.ReactNode }[] = [
         <li><strong>Sign-in codes:</strong> one-time email codes, stored only as a hash and valid for 10 minutes.</li>
         <li><strong>Resumes:</strong> the files you upload, the text extracted from them, and the ratings, feedback and search embeddings generated from that text.</li>
         <li><strong>Usage counts:</strong> when you use an AI feature, which one, whether it worked and how long it took, so the daily AI allowance can be enforced and problems spotted.</li>
+        <li><strong>Feedback:</strong> star ratings and comments you send, with the page you sent them from. About an hour after you sign up, we email you once to ask for feedback, unless you have already given some; the email has a link to stop it, and we never send it twice.</li>
         <li><strong>What you create in the app:</strong> job descriptions you paste, match scores, tailored resumes, cover letters, chat messages, tracked applications, saved job searches and alert settings.</li>
       </ul>
     ),
@@ -43,7 +44,7 @@ const sections: { title: string; body: React.ReactNode }[] = [
         <li><strong>Google Gemini API</strong> reads resume text and the content you submit to produce analyses, chat replies and embeddings. Shortlist uses Gemini's free tier, under which Google may use submitted content to improve its products. Do not upload anything you would not share on that basis.</li>
         <li><strong>Neon</strong> hosts the database (AWS, United States).</li>
         <li><strong>Render</strong> hosts the API server and <strong>Vercel</strong> hosts the website (United States).</li>
-        <li><strong>Resend</strong> delivers sign-in codes and job alert emails.</li>
+        <li><strong>Resend</strong> delivers sign-in codes, job alert emails and the one feedback request email.</li>
         <li><strong>ElevenLabs</strong> receives your voice recording when you ask a question by voice, to turn it into text, and the text of an answer when you choose to hear it read aloud. Shortlist does not store the recordings. If you use the voice navigator, the conversation (your voice, its replies, your first name, the page you started on, and the resume names, ratings and application statuses it looks up for you) is processed by ElevenLabs, which keeps a transcript and recording of each navigator conversation under its own retention policy.</li>
         <li><strong>Adzuna</strong> receives job search terms (role and location, not your resume) to return job listings.</li>
         <li><strong>Google Sign-In</strong>, if you choose it, confirms your identity.</li>

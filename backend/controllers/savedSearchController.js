@@ -5,6 +5,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 const { fetchCurrentJobIds, runJobAlerts, searchParams } = require('../services/jobAlertService');
 const { isEmailConfigured } = require('../services/emailService');
+const { assertCronSecret, publicUrls } = require('../utils/cronAuth');
 
 const MAX_SAVED_SEARCHES = 5;
 
@@ -120,26 +121,14 @@ const unsubscribe = asyncHandler(async (req, res) => {
     : unsubscribePage('Link not recognised', 'This unsubscribe link is invalid, or the saved search was deleted.'));
 });
 
-const secretMatches = (provided, expected) => {
-  const a = Buffer.from(provided);
-  const b = Buffer.from(expected);
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
-};
-
 /**
  * POST /api/internal/job-alerts/run - called by the daily GitHub Action with
  * "Authorization: Bearer <CRON_SECRET>".
  */
 const runAlerts = asyncHandler(async (req, res) => {
-  const secret = process.env.CRON_SECRET;
-  // Without a configured secret the endpoint doesn't exist, rather than being open.
-  if (!secret) throw new ApiError(404, 'Not found.');
-  const provided = (req.get('authorization') || '').replace(/^Bearer\s+/i, '');
-  if (!secretMatches(provided, secret)) throw new ApiError(401, 'Unauthorized.');
-
-  const apiBaseUrl = (process.env.API_PUBLIC_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
-  const appUrl = `${(process.env.APP_URL || (process.env.CORS_ORIGIN || '').split(',')[0] || apiBaseUrl).trim().replace(/\/$/, '')}/jobs`;
-  const summary = await runJobAlerts({ apiBaseUrl, appUrl });
+  assertCronSecret(req);
+  const { apiBaseUrl, appUrl } = publicUrls(req);
+  const summary = await runJobAlerts({ apiBaseUrl, appUrl: `${appUrl}/jobs` });
   res.status(200).json(summary);
 });
 

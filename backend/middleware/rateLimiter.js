@@ -57,6 +57,16 @@ const voiceLimiter = rateLimit({
   message: { error: 'Too many voice requests. Please slow down and try again shortly.' },
 });
 
+// Feedback, including the public email-link endpoint (keyed by IP there).
+const feedbackLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  keyGenerator: perAccount,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too much feedback at once. Please try again in a few minutes.' },
+});
+
 const jobsLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 40,
@@ -75,4 +85,4 @@ const exportLimiter = rateLimit({
   message: { error: 'Too many exports. Please try again in a few minutes.' },
 });
 
-module.exports = { authLimiter, emailCodeLimiter, uploadLimiter, aiLimiter, voiceLimiter, jobsLimiter, exportLimiter };
+module.exports = { authLimiter, emailCodeLimiter, uploadLimiter, aiLimiter, voiceLimiter, feedbackLimiter, jobsLimiter, exportLimiter };

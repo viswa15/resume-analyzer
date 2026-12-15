@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Command as CommandPrimitive } from "cmdk";
-import { BookOpen, Bot, BriefcaseBusiness, ChartLine, ClipboardList, FileText, History, LogOut, Settings, ShieldCheck, Mail, Menu, MessageCircle, Milestone, ScanSearch, Search, Upload, WandSparkles } from "lucide-react";
+import { BookOpen, Bot, MessageSquareHeart, BriefcaseBusiness, ChartLine, ClipboardList, FileText, History, LogOut, Settings, ShieldCheck, Mail, Menu, MessageCircle, Milestone, ScanSearch, Search, Upload, WandSparkles } from "lucide-react";
 import { Button } from "./ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "./ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
@@ -139,6 +139,7 @@ function AccountMenu({ user, onSignOut }: { user: User; onSignOut: () => void })
         <DropdownMenuItem asChild><Link to="/settings"><Settings />Settings</Link></DropdownMenuItem>
         {user.isAdmin && <DropdownMenuItem asChild><Link to="/admin"><ShieldCheck />Admin</Link></DropdownMenuItem>}
         <DropdownMenuItem asChild><Link to="/guide"><BookOpen />Guide</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link to="/feedback"><MessageSquareHeart />Give feedback</Link></DropdownMenuItem>
         <DropdownMenuItem onSelect={onSignOut}><LogOut />Sign out</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -229,6 +230,9 @@ function CommandPalette({ open, onOpenChange, onSignOut }: { open: boolean; onOp
             <CommandPrimitive.Group heading="Account" className={headingClass}>
               <CommandPrimitive.Item value="settings account password delete export data" onSelect={() => run(() => void navigate({ to: "/settings" }))} className={itemClass}>
                 <span className="icon-tile bg-tile-gray"><Settings /></span>Settings
+              </CommandPrimitive.Item>
+              <CommandPrimitive.Item value="feedback rate review suggestion bug" onSelect={() => run(() => void navigate({ to: "/feedback" }))} className={itemClass}>
+                <span className="icon-tile bg-tile-purple"><MessageSquareHeart /></span>Give feedback
               </CommandPrimitive.Item>
               {user?.isAdmin && (
                 <CommandPrimitive.Item value="admin site overview users stats" onSelect={() => run(() => void navigate({ to: "/admin" }))} className={itemClass}>

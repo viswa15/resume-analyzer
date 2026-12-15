@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AppLayout, ErrorNote, LoadingState, PageHeader, panel } from "./resume-app";
 import { useAuth } from "../lib/auth";
+import { Star } from "lucide-react";
 import { api, type AdminStats } from "../lib/resume-api";
 import { useApiAction } from "../lib/use-api-action";
 
@@ -17,7 +18,72 @@ const FEATURE_LABELS: Record<string, string> = {
   tailor: "Tailoring",
   coverLetter: "Cover letter",
   rewrite: "Bullet rewrite",
+  search: "Search by content",
+  voiceTranscribe: "Voice: transcribe",
+  voiceSpeak: "Voice: read aloud",
+  voiceAgent: "Voice navigator session",
 };
+
+const SOURCE_LABELS: Record<string, string> = { menu: "Menu", prompt: "In-app prompt", email: "Email" };
+
+function Stars({ rating }: { rating: number }) {
+  return (
+    <span className="inline-flex" aria-label={`${rating} out of 5`}>
+      {[1, 2, 3, 4, 5].map((n) => <Star key={n} className={`size-3.5 ${n <= rating ? "fill-brass text-brass" : "text-muted-foreground/40"}`} />)}
+    </span>
+  );
+}
+
+function FeedbackPanel({ feedback }: { feedback: AdminStats["feedback"] }) {
+  const most = Math.max(1, ...feedback.distribution);
+  return (
+    <section className={`${panel} p-5`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-display text-lg">Feedback ({feedback.count})</h2>
+        <span className="text-xs text-muted-foreground">{feedback.withComment} with a comment · {feedback.emailsSent} reminder emails sent</span>
+      </div>
+      {feedback.count === 0 ? (
+        <p className="mt-3 text-sm text-muted-foreground">No feedback yet. It arrives from the account menu, the in-app prompt after a user's third AI action, and the reminder email an hour after sign-up.</p>
+      ) : (
+        <div className="mt-4 grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+          <div>
+            <div className="flex items-baseline gap-2">
+              <span className="font-display text-4xl tabular-nums">{feedback.average?.toFixed(1) ?? "N/A"}</span>
+              <span className="text-sm text-muted-foreground">out of 5</span>
+            </div>
+            <div className="mt-3 space-y-1.5">
+              {[5, 4, 3, 2, 1].map((rating) => {
+                const count = feedback.distribution[rating - 1] ?? 0;
+                return (
+                  <div key={rating} className="flex items-center gap-2 text-xs">
+                    <span className="w-3 tabular-nums text-muted-foreground">{rating}</span>
+                    <Star className="size-3 fill-brass text-brass" />
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/[0.06]"><div className="h-full rounded-full bg-brass" style={{ width: `${(count / most) * 100}%` }} /></div>
+                    <span className="w-6 text-right tabular-nums text-muted-foreground">{count}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          <ul className="max-h-[420px] divide-y divide-white/[0.06] overflow-y-auto pr-1">
+            {feedback.recent.map((entry) => (
+              <li key={entry.id} className="py-3 first:pt-0">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                  <Stars rating={entry.rating} />
+                  <span className="text-foreground/90">{entry.name || entry.email || "Deleted account"}</span>
+                  {entry.name && entry.email && <span>{entry.email}</span>}
+                  <span>{SOURCE_LABELS[entry.source] ?? entry.source}{entry.page ? ` · ${entry.page}` : ""}</span>
+                  <span className="ml-auto whitespace-nowrap">{dateTime(entry.createdAt)}</span>
+                </div>
+                {entry.comment ? <p className="mt-1.5 whitespace-pre-wrap text-sm">{entry.comment}</p> : <p className="mt-1 text-xs italic text-muted-foreground">No comment</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
 
 const shortDay = (day: string) => new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
 const dateTime = (iso: string | null) => (iso ? new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(iso)) : "Never");
@@ -102,6 +168,8 @@ export function AdminPage() {
               <DailyBars title="Resume uploads" unit="uploads" data={stats.uploadsPerDay.map((d) => ({ day: d.day, value: d.count }))} />
               <DailyBars title="Successful AI actions" unit="AI actions" data={stats.aiPerDay.map((d) => ({ day: d.day, value: d.ok }))} />
             </div>
+
+            <FeedbackPanel feedback={stats.feedback} />
 
             <section className={`${panel} p-5`}>
               <h2 className="font-display text-lg">AI features, last 30 days</h2>

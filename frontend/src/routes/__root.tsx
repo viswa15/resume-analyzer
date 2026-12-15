@@ -16,6 +16,7 @@ import appCss from "../styles.css?url";
 import { AuthProvider } from "../lib/auth";
 import { Toaster } from "../components/ui/sonner";
 import { VoiceNavigator } from "../components/voice-navigator";
+import { FeedbackPrompt } from "../components/feedback";
 
 function NotFoundComponent() {
   return (
@@ -135,6 +136,7 @@ function RootComponent() {
       <AuthProvider>
         <Outlet />
         <VoiceNavigator />
+        <FeedbackPrompt />
         {/* Raised so toasts stack above the voice navigator button (bottom right). */}
         <Toaster position="bottom-right" offset={{ bottom: 84 }} mobileOffset={{ bottom: 156 }} />
       </AuthProvider>

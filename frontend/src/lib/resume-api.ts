@@ -21,7 +21,19 @@ export type AdminStats = {
   aiPerDay: AdminAiDay[];
   features: { feature: string; ok: number; failed: number; limitHits: number; avgMs: number | null }[];
   users: { id: number; email: string; name: string | null; createdAt: string; hasPassword: boolean; hasGoogle: boolean; resumes: number; applications: number; aiToday: number; lastActiveAt: string | null }[];
+  feedback: {
+    count: number;
+    average: number | null;
+    /** Counts for 1 to 5 stars, in that order. */
+    distribution: number[];
+    withComment: number;
+    emailsSent: number;
+    recent: FeedbackEntry[];
+  };
 };
+
+export type FeedbackEntry = { id: number; rating: number; comment: string | null; page: string | null; source: "menu" | "prompt" | "email"; createdAt: string; email: string | null; name: string | null };
+export type FeedbackSource = "menu" | "prompt";
 
 export type WorkExperience = {
   role: string;
@@ -253,6 +265,13 @@ export const api = {
     return { blob: await response.blob(), fileName: `shortlist-data-${new Date().toISOString().slice(0, 10)}.json` };
   },
   adminStats: () => request<AdminStats>("/admin/stats"),
+  feedbackStatus: () => request<{ given: boolean; showPrompt: boolean }>("/feedback/status"),
+  submitFeedback: (body: { rating: number; comment?: string; page?: string; source: FeedbackSource }) =>
+    request<{ id: number; rating: number; comment: string | null }>("/feedback", { method: "POST", body: JSON.stringify(body) }),
+  dismissFeedbackPrompt: () => request<void>("/feedback/prompt/dismiss", { method: "POST" }),
+  // From the reminder email's links; the token stands in for signing in.
+  submitEmailFeedback: (body: { token: string; rating: number; comment?: string; id?: number }) =>
+    request<{ id: number; rating: number; comment: string | null; firstName: string | null }>("/feedback/email", { method: "POST", body: JSON.stringify(body) }),
   upload: (file: File) => { const body = new FormData(); body.append("resume", file); return request<Resume>("/resumes/upload", { method: "POST", body }); },
   listResumes: (page: number, limit: number, q: string) => request<{ data: ResumeListItem[]; pagination: Pagination }>(`/resumes?page=${page}&limit=${limit}&q=${encodeURIComponent(q)}`),
   searchResumesByContent: (q: string) => request<{ data: ContentSearchResult[]; pending: number }>(`/resumes/search?q=${encodeURIComponent(q)}`),

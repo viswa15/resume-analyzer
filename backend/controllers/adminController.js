@@ -15,7 +15,7 @@ const perDay = (sql) => `
   FROM days ORDER BY days.day;`;
 
 const stats = asyncHandler(async (req, res) => {
-  const [totals, signups, uploads, ai, features, users] = await Promise.all([
+  const [totals, signups, uploads, ai, features, users, feedbackSummary, feedbackRecent] = await Promise.all([
     db.query(`SELECT
         (SELECT COUNT(*)::int FROM users) AS users,
         (SELECT COUNT(*)::int FROM resumes) AS resumes,
@@ -47,7 +47,20 @@ const stats = asyncHandler(async (req, res) => {
           (SELECT MAX(e.created_at) FROM usage_events e WHERE e.user_id = u.id)
         ) AS "lastActiveAt"
       FROM users u ORDER BY u.created_at DESC;`),
+    db.query(`SELECT COUNT(*)::int AS count,
+        ROUND(AVG(rating)::numeric, 2)::float AS average,
+        COUNT(*) FILTER (WHERE rating = 1)::int AS "r1", COUNT(*) FILTER (WHERE rating = 2)::int AS "r2",
+        COUNT(*) FILTER (WHERE rating = 3)::int AS "r3", COUNT(*) FILTER (WHERE rating = 4)::int AS "r4",
+        COUNT(*) FILTER (WHERE rating = 5)::int AS "r5",
+        COUNT(*) FILTER (WHERE comment IS NOT NULL AND comment <> '')::int AS "withComment",
+        (SELECT COUNT(*)::int FROM users WHERE feedback_email_sent_at IS NOT NULL) AS "emailsSent"
+      FROM feedback;`),
+    db.query(`SELECT f.id, f.rating, f.comment, f.page, f.source, f.created_at AS "createdAt",
+        u.email, u.name
+      FROM feedback f LEFT JOIN users u ON u.id = f.user_id
+      ORDER BY f.created_at DESC LIMIT 100;`),
   ]);
+  const summary = feedbackSummary.rows[0] || {};
 
   res.status(200).json({
     days: DAYS,
@@ -58,6 +71,14 @@ const stats = asyncHandler(async (req, res) => {
     aiPerDay: ai.rows,
     features: features.rows,
     users: users.rows,
+    feedback: {
+      count: summary.count ?? 0,
+      average: summary.average ?? null,
+      distribution: [summary.r1, summary.r2, summary.r3, summary.r4, summary.r5].map((n) => n ?? 0),
+      withComment: summary.withComment ?? 0,
+      emailsSent: summary.emailsSent ?? 0,
+      recent: feedbackRecent.rows,
+    },
   });
 });
 

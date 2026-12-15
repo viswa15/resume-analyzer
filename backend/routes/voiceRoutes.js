@@ -31,5 +31,7 @@ router.use(requireAuth);
 router.get('/status', voiceController.getStatus);
 router.post('/transcribe', voiceLimiter, aiQuota('voiceTranscribe', 'voice'), upload.single('audio'), voiceController.transcribe);
 router.post('/speak', voiceLimiter, validate(speakSchema), aiQuota('voiceSpeak', 'voice'), voiceController.speak);
+// Each navigator conversation counts as one voice action; the agent caps its length.
+router.post('/agent/session', voiceLimiter, aiQuota('voiceAgent', 'voice'), voiceController.startAgentSession);
 
 module.exports = router;

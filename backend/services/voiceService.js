@@ -16,6 +16,9 @@ const MAX_SPEECH_CHARS = 2500;
 // otherwise make ElevenLabs reject the key with a confusing 401.
 const apiKey = () => process.env.ELEVENLABS_API_KEY?.trim();
 const isConfigured = () => Boolean(apiKey());
+const agentId = () => process.env.ELEVENLABS_AGENT_ID?.trim();
+// The voice navigator needs both the key and an agent made by scripts/setup-voice-agent.js.
+const isAgentConfigured = () => isConfigured() && Boolean(agentId());
 
 const sttModel = () => process.env.ELEVENLABS_STT_MODEL || 'scribe_v2';
 const ttsModel = () => process.env.ELEVENLABS_TTS_MODEL || 'eleven_flash_v2_5';
@@ -95,4 +98,22 @@ const synthesizeSpeech = async (text) => {
   return Buffer.from(await response.arrayBuffer());
 };
 
-module.exports = { isConfigured, transcribeAudio, synthesizeSpeech, MAX_SPEECH_CHARS };
+/**
+ * Mints a short-lived token the browser uses to open one WebRTC conversation
+ * with the voice navigator. The agent requires it (enable_auth), so nobody can
+ * talk to the agent, and spend its minutes, without going through our backend.
+ * @returns {Promise<string>}
+ */
+const getAgentConversationToken = async () => {
+  if (!isAgentConfigured()) throw new ApiError(503, 'The voice navigator is not set up on this server.');
+  const response = await callElevenLabs(
+    `/convai/conversation/token?agent_id=${encodeURIComponent(agentId())}`,
+    { method: 'GET' },
+    'agent token'
+  );
+  const data = await response.json();
+  if (!data.token) throw new ApiError(502, 'The voice service did not respond properly. Please try again.');
+  return data.token;
+};
+
+module.exports = { isConfigured, isAgentConfigured, transcribeAudio, synthesizeSpeech, getAgentConversationToken, MAX_SPEECH_CHARS };

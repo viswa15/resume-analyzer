@@ -325,7 +325,9 @@ export const api = {
     return answer;
   },
   // Voice chat (ElevenLabs, through the backend so the key stays server-side).
-  voiceStatus: () => request<{ enabled: boolean }>("/voice/status"),
+  voiceStatus: () => request<{ enabled: boolean; agentEnabled: boolean }>("/voice/status"),
+  // A one-time token for a voice navigator conversation (ElevenAgents, WebRTC).
+  startVoiceAgentSession: () => request<{ conversationToken: string }>("/voice/agent/session", { method: "POST" }),
   transcribe: (audio: Blob) => {
     const body = new FormData();
     const extension = audio.type.includes("mp4") ? "m4a" : audio.type.includes("ogg") ? "ogg" : "webm";

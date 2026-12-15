@@ -5,7 +5,7 @@ const voice = require('../services/voiceService');
 
 /** Tells the app whether to show the voice controls. */
 const getStatus = (req, res) => {
-  res.status(200).json({ enabled: voice.isConfigured() });
+  res.status(200).json({ enabled: voice.isConfigured(), agentEnabled: voice.isAgentConfigured() });
 };
 
 /** Transcribes an uploaded recording (multipart field "audio"). */
@@ -22,4 +22,10 @@ const speak = asyncHandler(async (req, res) => {
   res.status(200).set({ 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' }).send(audio);
 });
 
-module.exports = { getStatus, transcribe, speak };
+/** Starts a voice navigator session: returns a one-time conversation token. */
+const startAgentSession = asyncHandler(async (req, res) => {
+  const conversationToken = await voice.getAgentConversationToken();
+  res.status(200).set('Cache-Control', 'no-store').json({ conversationToken });
+});
+
+module.exports = { getStatus, transcribe, speak, startAgentSession };

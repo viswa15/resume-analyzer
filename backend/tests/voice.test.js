@@ -21,6 +21,7 @@ beforeEach(() => {
 
 afterEach(() => {
   delete process.env.ELEVENLABS_API_KEY;
+  delete process.env.ELEVENLABS_AGENT_ID;
   global.fetch = realFetch;
 });
 
@@ -29,13 +30,24 @@ describe('GET /api/voice/status', () => {
     expect((await request(app).get('/api/voice/status')).status).toBe(401);
   });
 
-  it('reports whether voice is configured', async () => {
+  it('reports whether voice chat and the navigator are configured', async () => {
     let res = await request(app).get('/api/voice/status').set('Authorization', authHeader());
-    expect(res.body).toEqual({ enabled: true });
+    expect(res.body).toEqual({ enabled: true, agentEnabled: false });
+
+    process.env.ELEVENLABS_AGENT_ID = 'agent_123';
+    res = await request(app).get('/api/voice/status').set('Authorization', authHeader());
+    expect(res.body).toEqual({ enabled: true, agentEnabled: true });
 
     delete process.env.ELEVENLABS_API_KEY;
     res = await request(app).get('/api/voice/status').set('Authorization', authHeader());
-    expect(res.body).toEqual({ enabled: false });
+    expect(res.body).toEqual({ enabled: false, agentEnabled: false });
+  });
+
+  it('treats a key with stray whitespace as the trimmed key', async () => {
+    process.env.ELEVENLABS_API_KEY = '  sk_padded\n';
+    global.fetch.mockResolvedValue(audioResponse([1]));
+    await request(app).post('/api/voice/speak').set('Authorization', authHeader()).send({ text: 'hi' });
+    expect(global.fetch.mock.calls[0][1].headers['xi-api-key']).toBe('sk_padded');
   });
 });
 
@@ -127,5 +139,65 @@ describe('POST /api/voice/speak', () => {
     global.fetch.mockResolvedValue({ ok: false, status: 429, text: async () => 'quota' });
     const res = await speak({ text: 'hello' });
     expect(res.status).toBe(429);
+  });
+});
+
+describe('POST /api/voice/agent/session', () => {
+  const start = () => request(app).post('/api/voice/agent/session').set('Authorization', authHeader());
+
+  it('requires auth', async () => {
+    expect((await request(app).post('/api/voice/agent/session')).status).toBe(401);
+  });
+
+  it('answers 503 when no agent is configured', async () => {
+    const res = await start();
+    expect(res.status).toBe(503);
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it('returns a conversation token minted with the server key', async () => {
+    process.env.ELEVENLABS_AGENT_ID = 'agent_abc';
+    global.fetch.mockResolvedValue({ ok: true, status: 200, json: async () => ({ token: 'tok_xyz' }) });
+
+    const res = await start();
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ conversationToken: 'tok_xyz' });
+    expect(res.headers['cache-control']).toBe('no-store');
+    const [url, init] = global.fetch.mock.calls[0];
+    expect(url).toBe('https://api.elevenlabs.io/v1/convai/conversation/token?agent_id=agent_abc');
+    expect(init.headers['xi-api-key']).toBe('test-eleven-key');
+  });
+
+  it('hides provider errors', async () => {
+    process.env.ELEVENLABS_AGENT_ID = 'agent_abc';
+    global.fetch.mockResolvedValue({ ok: false, status: 403, text: async () => 'missing_permissions convai_read' });
+    const res = await start();
+    expect(res.status).toBe(503);
+    expect(JSON.stringify(res.body)).not.toContain('convai_read');
+  });
+});
+
+describe('voice navigator agent config', () => {
+  const { TOOLS, buildAgentConfig } = require('../config/voiceAgent');
+
+  // These names are implemented in frontend/src/components/voice-navigator.tsx.
+  it('declares exactly the client tools the frontend implements', () => {
+    expect(TOOLS.map((t) => t.name).sort()).toEqual(
+      ['get_application_summary', 'list_resumes', 'navigate_to', 'open_resume_tool', 'search_jobs'].sort()
+    );
+    for (const tool of TOOLS) {
+      expect(tool.type).toBe('client');
+      expect(tool.expects_response).toBe(true);
+      for (const key of tool.parameters.required) expect(tool.parameters.properties).toHaveProperty(key);
+    }
+  });
+
+  it('requires signed sessions and caps conversation length', () => {
+    const config = buildAgentConfig({ toolIds: ['t1'], voiceId: 'v1', llm: 'some-llm' });
+    expect(config.platform_settings.auth.enable_auth).toBe(true);
+    expect(config.conversation_config.conversation.max_duration_seconds).toBeLessThanOrEqual(600);
+    expect(config.conversation_config.agent.prompt).toMatchObject({ tool_ids: ['t1'], llm: 'some-llm' });
+    expect(config.conversation_config.agent.prompt.prompt).toContain('{{user_name}}');
   });
 });

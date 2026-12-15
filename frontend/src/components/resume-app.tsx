@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { ArrowUp, Bell, Mic, Bot, ChartLine, ScanSearch, BookOpen, BriefcaseBusiness, Building2, Check, ChevronLeft, ChevronRight, ClipboardList, Copy, DollarSign, Eye, EyeOff, ExternalLink, FileText, Filter, History, ListChecks, Mail, MapPin, MessageCircle, Milestone, Plus, Search, Send, Sparkles, Trash2, Upload, WandSparkles, X } from "lucide-react";
 import { Button } from "./ui/button";
@@ -129,7 +129,7 @@ export function InitialsBadge({ name, size = 48 }: { name: string; size?: number
 }
 
 function formatDate(value: string) { return new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" }).format(new Date(value)); }
-export function PageHeader({ eyebrow, title, description, actions }: { eyebrow: string; title: string; description?: string; actions?: React.ReactNode }) { return <header className="flex flex-wrap items-end justify-between gap-4"><div className="max-w-[52ch]"><div className="text-xs font-medium text-brass/80">{eyebrow}</div><h1 className="mt-2 font-display text-3xl leading-tight md:text-4xl">{title}</h1>{description && <p className="mt-2 text-base text-muted-foreground">{description}</p>}</div>{actions && <div className="flex flex-wrap gap-2">{actions}</div>}</header>; }
+export function PageHeader({ eyebrow, title, description, actions }: { eyebrow: string; title: string; description?: string; actions?: React.ReactNode }) { return <header className="flex flex-wrap items-end justify-between gap-4"><div className="max-w-[70ch]"><div className="text-xs font-medium text-brass/80">{eyebrow}</div><h1 className="mt-2 font-display text-3xl leading-tight md:text-4xl">{title}</h1>{description && <p className="mt-2 text-base text-muted-foreground">{description}</p>}</div>{actions && <div className="flex flex-wrap gap-2">{actions}</div>}</header>; }
 export function LoadingState({ label }: { label: string }) { return <div className={`${panel} flex min-h-40 items-center justify-center gap-3 p-6 text-sm text-muted-foreground`}><span className="size-4 animate-spin rounded-full border-2 border-brass/30 border-t-brass" />{label}</div>; }
 export function ErrorNote({ message }: { message: string | null }) { return message ? <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive-foreground" role="alert">{message}</div> : null; }
 
@@ -247,7 +247,7 @@ function LandingPage() {
   return (
     <div className="min-h-screen app-bg text-foreground">
       <header className="sticky top-0 z-40 border-b border-border/40 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-4 sm:px-6 lg:px-10">
           <Brand />
           <div className="flex items-center gap-2 sm:gap-3">
             <Button asChild variant="outline" className={`px-3 sm:px-4 ${quietButton}`}><Link to="/login">Sign in</Link></Button>
@@ -255,17 +255,17 @@ function LandingPage() {
           </div>
         </div>
       </header>
-      <section className="mx-auto max-w-3xl px-6 pb-20 pt-10 text-center md:pt-16">
+      <section className="mx-auto max-w-6xl px-6 pb-20 pt-10 text-center md:pt-16">
         <Link to="/register" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] py-1 pl-1 pr-3 text-xs text-foreground/80 backdrop-blur transition-colors hover:bg-white/[0.08]"><span className="rounded-full bg-brass/15 px-2 py-0.5 font-semibold text-brass">New</span>Daily alerts for saved job searches<ChevronRight className="size-3.5 text-muted-foreground" /></Link>
-        <h1 className="mt-6 bg-gradient-to-b from-white to-white/65 bg-clip-text font-display text-4xl leading-[1.08] text-transparent md:text-6xl">Know exactly where your resume stands, and how to make it stronger.</h1>
-        <p className="mt-4 text-base text-muted-foreground md:text-lg">Upload a PDF or Word resume once. Get an instant rating, tailor it to any job, find openings ranked for you, and get alerts when new ones appear.</p>
+        <h1 className="mt-6 bg-gradient-to-b from-white to-white/65 bg-clip-text mx-auto max-w-5xl font-display text-4xl leading-[1.05] text-transparent md:text-6xl xl:text-7xl">Know exactly where your resume stands, and how to make it stronger.</h1>
+        <p className="mx-auto mt-5 max-w-3xl text-base text-muted-foreground md:text-lg">Upload a PDF or Word resume once. Get an instant rating, tailor it to any job, find openings ranked for you, and get alerts when new ones appear.</p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Button asChild size="lg" className="rounded-lg bg-brass font-semibold text-primary-foreground shadow-[0_10px_30px_-12px_var(--color-brass)] hover:bg-brass-lt"><Link to="/register">Analyze your resume</Link></Button>
           <Button asChild size="lg" variant="outline" className={quietButton}><Link to="/guide">See how it works</Link></Button>
         </div>
         <LauncherPreview />
       </section>
-      <div className="mx-auto max-w-5xl space-y-20 px-6 pb-24">
+      <div className="mx-auto max-w-7xl space-y-20 px-6 pb-24 lg:px-10">
         {LANDING_GROUPS.map((group, groupIndex) => (
           <section key={group.title}>
             <SectionHeading index={groupIndex} title={group.title} blurb={group.blurb} />
@@ -309,7 +309,7 @@ function SectionHeading({ index, title, blurb }: { index: number; title: string;
 
 function LauncherPreview() {
   return (
-    <div role="img" aria-label="Preview of the Shortlist command palette" className={`${panel} mx-auto mt-12 max-w-xl overflow-hidden bg-panel/90 text-left`}>
+    <div role="img" aria-label="Preview of the Shortlist command palette" className={`${panel} mx-auto mt-12 max-w-2xl overflow-hidden bg-panel/90 text-left`}>
       <div className="flex items-center gap-3 border-b border-white/[0.07] px-4 py-3.5 text-[15px] text-muted-foreground"><Search className="size-4" />Ask about this resume, or type a command…<span className="ml-auto rounded-md bg-raise px-2 py-0.5 text-xs text-foreground/80">Priya Raman</span></div>
       <div className="p-1.5">
         <div className="px-2.5 pb-1 pt-1.5 text-xs font-medium text-muted-foreground">Overall 8/10 · 3 fixes suggested</div>
@@ -887,6 +887,16 @@ function matchesExperienceLevel(job: JobMatch, level: ExperienceLevel, includeUn
   return jobMin <= bracket.max && requirement.max >= bracket.min;
 }
 
+type JobsUrlSearch = { what?: string; where?: string; maxDaysOld?: number; employmentType?: EmploymentType; salaryMin?: number };
+function jobsFiltersFromUrl(search: JobsUrlSearch) {
+  return {
+    what: search.what ?? "",
+    where: search.where ?? "",
+    maxDaysOld: search.maxDaysOld ? String(search.maxDaysOld) : "",
+    employmentType: (search.employmentType ?? "") as EmploymentType | "",
+    salaryMin: search.salaryMin ? String(search.salaryMin) : "",
+  };
+}
 type JobsPageFilterState = { what: string; where: string; maxDaysOld: string; employmentType: EmploymentType | ""; salaryMin: string; salaryMax: string };
 
 export function JobsPage() {
@@ -896,15 +906,18 @@ export function JobsPage() {
   // only on the standalone route; pathResumeId always wins when present,
   // since that's an explicit deep link the dossier page constructed.
   const { id: pathResumeId } = useParams({ strict: false });
+  // Filters passed in the URL (by the voice navigator or a shared link) seed the form.
+  const urlSearch = useSearch({ strict: false }) as JobsUrlSearch;
+  const urlFilters = jobsFiltersFromUrl(urlSearch);
   const navigate = useNavigate();
   const [jobs, setJobs] = useState<JobMatch[] | null>(null);
   const [candidateExperienceYears, setCandidateExperienceYears] = useState<number | null>(null);
   const [selectedResumeId, setSelectedResumeId] = useState("");
-  const [what, setWhat] = useState("");
-  const [where, setWhere] = useState("");
-  const [maxDaysOld, setMaxDaysOld] = useState("");
-  const [employmentType, setEmploymentType] = useState<EmploymentType | "">("");
-  const [salaryMin, setSalaryMin] = useState("");
+  const [what, setWhat] = useState(urlFilters.what);
+  const [where, setWhere] = useState(urlFilters.where);
+  const [maxDaysOld, setMaxDaysOld] = useState(urlFilters.maxDaysOld);
+  const [employmentType, setEmploymentType] = useState<EmploymentType | "">(urlFilters.employmentType);
+  const [salaryMin, setSalaryMin] = useState(urlFilters.salaryMin);
   const [salaryMax, setSalaryMax] = useState("");
   // These two filters never touch the network - they just narrow down
   // whatever the last search already fetched, so toggling them applies
@@ -940,6 +953,22 @@ export function JobsPage() {
   // dropdown. No resume selected is a valid, immediately-loadable state:
   // it runs a plain, unranked search rather than waiting for a pick.
   useEffect(() => { void load(); }, [pathResumeId, selectedResumeId]);
+  // A new search in the URL while this page is already open (the voice
+  // navigator searching again) replaces the filters and searches. The first
+  // render is skipped: the state above already started from these values.
+  const urlFiltersKey = JSON.stringify(urlFilters);
+  const appliedUrlFilters = useRef(urlFiltersKey);
+  useEffect(() => {
+    if (appliedUrlFilters.current === urlFiltersKey) return;
+    appliedUrlFilters.current = urlFiltersKey;
+    setWhat(urlFilters.what);
+    setWhere(urlFilters.where);
+    setMaxDaysOld(urlFilters.maxDaysOld);
+    setEmploymentType(urlFilters.employmentType);
+    setSalaryMin(urlFilters.salaryMin);
+    setSalaryMax("");
+    void load({ ...urlFilters, salaryMax: "" });
+  }, [urlFiltersKey]);
   // The list of every analyzed resume, so this page can offer ranking
   // against one without a trip back through the dossier.
   useEffect(() => {

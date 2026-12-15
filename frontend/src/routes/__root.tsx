@@ -15,6 +15,7 @@ import { initSentry, reportError } from "../lib/sentry";
 import appCss from "../styles.css?url";
 import { AuthProvider } from "../lib/auth";
 import { Toaster } from "../components/ui/sonner";
+import { VoiceNavigator } from "../components/voice-navigator";
 
 function NotFoundComponent() {
   return (
@@ -133,6 +134,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <Outlet />
+        <VoiceNavigator />
         <Toaster position="bottom-right" />
       </AuthProvider>
     </QueryClientProvider>

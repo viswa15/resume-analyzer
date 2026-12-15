@@ -58,6 +58,8 @@ services:
         value: "20"
       - key: ELEVENLABS_API_KEY
         sync: false
+      - key: ELEVENLABS_AGENT_ID
+        sync: false
       - key: DAILY_VOICE_LIMIT
         value: "30"
       - key: SENTRY_DSN

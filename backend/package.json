@@ -9,6 +9,7 @@
     "migrate": "node db/migrate.js",
     "reset-password": "node db/reset-password.js",
     "seed-demo": "node db/seed-demo.js",
+    "setup-voice-agent": "node scripts/setup-voice-agent.js",
     "test": "jest --runInBand",
     "test:watch": "jest --runInBand --watch"
   },

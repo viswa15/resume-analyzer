@@ -76,7 +76,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen app-bg text-foreground">
       <TopBar user={user} onSignOut={askSignOut} onOpenPalette={() => setPaletteOpen(true)} />
-      <main className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 md:py-10">{children}</main>
+      <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 md:py-10 lg:px-10">{children}</main>
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} onSignOut={askSignOut} />
       <AlertDialog open={confirmSignOut} onOpenChange={setConfirmSignOut}>
         <AlertDialogContent className="rounded-2xl border-white/10 bg-popover/95 backdrop-blur-xl sm:max-w-sm">
@@ -98,7 +98,7 @@ function TopBar({ user, onSignOut, onOpenPalette }: { user: User; onSignOut: () 
   const shortcut = useShortcutLabel();
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-background/55 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-5 px-4 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-5 px-4 sm:px-6 lg:px-10">
         <Brand />
         <nav aria-label="Main" className="hidden items-center gap-0.5 text-sm lg:flex">
           {NAV_ITEMS.map((item) => (

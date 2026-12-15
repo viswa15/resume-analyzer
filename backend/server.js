@@ -4,7 +4,7 @@ const Sentry = require('./instrument');
 const app = require('./app');
 const { assertEnv, port } = require('./config/env');
 const logger = require('./utils/logger');
-const { isConfigured: isVoiceConfigured } = require('./services/voiceService');
+const { isConfigured: isVoiceConfigured, isAgentConfigured } = require('./services/voiceService');
 
 try {
   assertEnv();
@@ -16,6 +16,7 @@ try {
 app.listen(port, () => {
   logger.info(`🚀 Server is running on http://localhost:${port}`);
   logger.info(`Voice chat: ${isVoiceConfigured() ? 'on' : 'off (ELEVENLABS_API_KEY not set)'}`);
+  logger.info(`Voice navigator: ${isAgentConfigured() ? 'on' : 'off (needs ELEVENLABS_API_KEY and ELEVENLABS_AGENT_ID)'}`);
   logger.info(`Monitoring: Sentry ${process.env.SENTRY_DSN ? 'on' : 'off'}, Better Stack logs ${process.env.BETTERSTACK_SOURCE_TOKEN ? 'on' : 'off'}`);
 });
 

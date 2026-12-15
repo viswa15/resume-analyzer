@@ -8,6 +8,7 @@ import { Input } from "./ui/input";
 import { api, type ChatMessage } from "../lib/resume-api";
 import { isUnauthorized, useAuth } from "../lib/auth";
 import { useVoice, type PlaybackState } from "../hooks/use-voice";
+import { MarkdownText } from "./markdown-text";
 
 function ChatBubble({
   message,
@@ -26,8 +27,8 @@ function ChatBubble({
   const active = playback?.id === message.id ? playback.status : null;
   return (
     <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-      <div className={`max-w-[85%] whitespace-pre-wrap rounded-xl px-4 py-3 text-sm ${mine ? "bg-brass text-primary-foreground" : "bg-raise text-foreground"}`}>
-        {message.content}
+      <div className={`max-w-[85%] rounded-xl px-4 py-3 text-sm ${mine ? "whitespace-pre-wrap bg-brass text-primary-foreground" : "bg-raise text-foreground"}`}>
+        {mine ? message.content : <MarkdownText text={message.content} />}
         {speakable && (
           <div className="mt-2 flex justify-end">
             <button

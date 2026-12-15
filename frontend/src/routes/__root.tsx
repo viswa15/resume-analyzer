@@ -135,7 +135,8 @@ function RootComponent() {
       <AuthProvider>
         <Outlet />
         <VoiceNavigator />
-        <Toaster position="bottom-right" />
+        {/* Raised so toasts stack above the voice navigator button (bottom right). */}
+        <Toaster position="bottom-right" offset={{ bottom: 84 }} mobileOffset={{ bottom: 156 }} />
       </AuthProvider>
     </QueryClientProvider>
   );

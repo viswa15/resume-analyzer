@@ -207,7 +207,10 @@ function NavigatorPanel({ firstName }: { firstName: string }) {
   const connecting = starting || status === "connecting";
 
   return (
-    <div className="fixed bottom-24 left-4 z-50 flex flex-col items-start gap-2 sm:bottom-6 sm:left-6">
+    // Bottom right, out of the way of content that starts on the left. On phones it sits above
+    // the chat input bar. Toasts are offset upward in __root.tsx so they never cover it.
+    // The resume chat has its Send button at the bottom right, so sit higher there.
+    <div className={`fixed right-4 z-50 flex flex-col items-end gap-2 sm:right-6 ${pathname.endsWith("/chat") ? "bottom-28" : "bottom-24 sm:bottom-6"}`}>
       {active && (
         <div className="w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-popover/95 p-4 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl" role="status" aria-live="polite">
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
@@ -253,12 +256,11 @@ function NavigatorPanel({ firstName }: { firstName: string }) {
           type="button"
           onClick={() => void start()}
           disabled={connecting}
-          className="inline-flex h-11 items-center gap-2 rounded-full border border-brass/40 bg-popover/90 px-4 text-sm font-medium text-foreground shadow-[0_12px_40px_-12px_var(--color-brass)] backdrop-blur-xl transition hover:border-brass/70 disabled:opacity-70"
-          aria-label="Start the voice navigator"
-          title="Talk to Shortlist: open pages, search jobs, find a resume"
+          className="group inline-flex size-12 items-center justify-center rounded-full border border-brass/40 bg-popover/90 text-foreground shadow-[0_12px_40px_-12px_var(--color-brass)] backdrop-blur-xl transition hover:border-brass/70 disabled:opacity-70"
+          aria-label={connecting ? "Connecting the voice navigator" : "Start the voice navigator"}
+          title="Voice navigator: open pages, search jobs, find a resume"
         >
-          {connecting ? <Loader2 className="size-4 animate-spin text-brass" /> : <Compass className="size-4 text-brass" />}
-          {connecting ? "Connecting…" : "Voice navigator"}
+          {connecting ? <Loader2 className="size-5 animate-spin text-brass" /> : <Compass className="size-5 text-brass transition-transform group-hover:rotate-45" />}
         </button>
       )}
     </div>

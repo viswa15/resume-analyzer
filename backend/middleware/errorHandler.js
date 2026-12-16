@@ -11,6 +11,8 @@ const errorHandler = (err, req, res, next) => { // eslint-disable-line no-unused
     if (err.code === 'LIMIT_FILE_SIZE') err.message = 'This file is over 5MB. Please upload a smaller file.';
   }
   const statusCode = err.statusCode || 500;
+  // The real reason, for the usage log on the admin page (aiQuota reads it).
+  if (res.locals) res.locals.errorMessage = err.message;
 
   if (statusCode >= 500) {
     // Full detail (name/status/stack) goes to the log so the real cause of a

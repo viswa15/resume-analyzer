@@ -49,11 +49,11 @@ const getUsage = async (user) => {
   };
 };
 
-const recordEvent = ({ userId, feature, ok, status, durationMs }) =>
+const recordEvent = ({ userId, feature, ok, status, durationMs, error }) =>
   db
     .query(
-      'INSERT INTO usage_events (user_id, feature, ok, status, duration_ms) VALUES ($1, $2, $3, $4, $5);',
-      [userId ?? null, feature, ok, status ?? null, durationMs ?? null]
+      'INSERT INTO usage_events (user_id, feature, ok, status, duration_ms, error) VALUES ($1, $2, $3, $4, $5, $6);',
+      [userId ?? null, feature, ok, status ?? null, durationMs ?? null, error ? String(error).slice(0, 300) : null]
     )
     .catch((err) => logger.error(`Could not record usage event: ${err.message}`, { feature }));
 

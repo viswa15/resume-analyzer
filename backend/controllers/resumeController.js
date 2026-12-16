@@ -249,6 +249,9 @@ const streamChatMessage = asyncHandler(async (req, res) => {
     send({ answer }, 'done');
   } catch (err) {
     logger.error(`Chat stream failed: ${err.message}`);
+    // The response is already a 200 stream, so tell aiQuota it failed: it
+    // won't count against the allowance and the admin page shows why.
+    res.locals.usageFailure = { status: err.statusCode || 500, message: err.message };
     send({ error: err.statusCode ? err.message : 'The assistant could not finish that answer. Please try again.' }, 'error');
   } finally {
     res.end();

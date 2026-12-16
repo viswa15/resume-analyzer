@@ -8,5 +8,6 @@ const router = express.Router();
 router.use(requireAuth, requireAdmin);
 
 router.get('/stats', adminController.stats);
+router.get('/users/:id', adminController.userDetail);
 
 module.exports = router;

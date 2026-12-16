@@ -3,6 +3,7 @@ const logger = require('./logger');
 const ApiError = require('./ApiError');
 const { createRateLimiter } = require('./rateLimiter');
 const { createGroqModel } = require('./groqModel');
+const { recordModelCall } = require('../services/aiCallLog');
 
 // Errors worth retrying on the SAME model: transient server/network failures.
 // Not retried: 400/401/403/404 and JSON-parse/validation errors - those are
@@ -58,7 +59,8 @@ const withTimeout = (promise, ms, name) => {
 
 // One structured line per AI call attempt, so durations can be compared per
 // model and the timeouts above set from real numbers.
-const logAttempt = (level, { name, label, ms, outcome, attempt, status, message }) => {
+const logAttempt = (level, { name, label, ms, outcome, attempt, status, message, position }) => {
+  recordModelCall({ model: name, label: label || 'generate', outcome, status, position, durationMs: ms });
   logger[level](`AI call ${outcome}: ${label || 'generate'} on "${name}" in ${ms}ms`, {
     aiCall: true,
     model: name,
@@ -157,14 +159,14 @@ const reserveSlot = async (chain, index) => {
  * Groq models to append after the Gemini ones. Empty unless GROQ_API_KEY is set.
  * Model ids change over time; see https://console.groq.com/docs/models.
  */
+const splitNames = (value) => value.split(',').map((s) => s.trim()).filter(Boolean);
+const geminiModelNames = () => splitNames(process.env.GEMINI_MODEL || 'gemini-flash-latest');
+const groqModelNames = () => (process.env.GROQ_API_KEY ? splitNames(process.env.GROQ_MODEL || 'openai/gpt-oss-120b,qwen/qwen3.8-27b') : []);
+
 const buildGroqEntries = (generationConfig) => {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) return [];
-  const names = (process.env.GROQ_MODEL || 'openai/gpt-oss-120b,qwen/qwen3.8-27b')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
-  return names.map((model) => ({
+  return groqModelNames().map((model) => ({
     name: `groq:${model}`,
     rpm: GROQ_RPM_LIMIT,
     model: createGroqModel({ apiKey, model, generationConfig }),
@@ -184,11 +186,7 @@ const buildGroqEntries = (generationConfig) => {
  * @param {object} [generationConfig]
  */
 const buildModelChain = (genAI, generationConfig) => {
-  const names = (process.env.GEMINI_MODEL || 'gemini-flash-latest')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const geminiEntries = names.map((name) => ({
+  const geminiEntries = geminiModelNames().map((name) => ({
     name,
     model: genAI.getGenerativeModel(generationConfig ? { model: name, generationConfig } : { model: name }),
   }));
@@ -292,13 +290,13 @@ const generateWithRetry = async (chain, prompt, { maxRetries = 1, label } = {}) 
           });
         }
 
-        logAttempt('info', { name, label, ms: Date.now() - attemptStart, outcome: 'ok', attempt });
+        logAttempt('info', { name, label, ms: Date.now() - attemptStart, outcome: 'ok', attempt, position: modelIndex });
         return text;
       } catch (err) {
         lastErr = err;
         const status = extractStatus(err);
         const isRateLimit = status === 429;
-        logAttempt('warn', { name, label, ms: Date.now() - attemptStart, outcome: err.isTimeout ? 'timeout' : 'error', attempt, status, message: err.message });
+        logAttempt('warn', { name, label, ms: Date.now() - attemptStart, outcome: err.isTimeout ? 'timeout' : 'error', attempt, status, message: err.message, position: modelIndex });
 
         if (err.isTimeout) {
           logger.error(`AI call to "${name}" timed out${fallbackNote}`, { message: err.message });
@@ -424,6 +422,7 @@ const streamWithFallback = async (chain, prompt, onChunk, { label = 'stream' } =
           full += piece;
           onChunk(piece);
         }
+        recordModelCall({ model: name, label, outcome: 'ok', position: modelIndex, durationMs: Date.now() - attemptStart });
         logger.info(`AI call ok: ${label} on "${name}" in ${Date.now() - attemptStart}ms (first chunk ${firstChunkMs ?? '-'}ms)`, {
           aiCall: true, model: name, label, durationMs: Date.now() - attemptStart, firstChunkMs, outcome: 'ok', attempt: attempt + 1,
         });
@@ -432,7 +431,7 @@ const streamWithFallback = async (chain, prompt, onChunk, { label = 'stream' } =
         if (emitted) throw err; // mid-stream failure: cannot switch models now.
         lastErr = err;
         const status = extractStatus(err);
-        logAttempt('warn', { name, label, ms: Date.now() - attemptStart, outcome: err.isTimeout ? 'timeout' : 'error', attempt, status, message: err.message });
+        logAttempt('warn', { name, label, ms: Date.now() - attemptStart, outcome: err.isTimeout ? 'timeout' : 'error', attempt, status, message: err.message, position: modelIndex });
         if (err.isTimeout) {
           logger.error(`AI stream from "${name}" sent nothing before the time limit, trying the next model`, { message: err.message });
           break;
@@ -468,4 +467,28 @@ const streamWithFallback = async (chain, prompt, onChunk, { label = 'stream' } =
   throw buildFinalError(lastErr);
 };
 
-module.exports = { buildModelChain, generateWithRetry, streamWithFallback, ATTEMPT_TIMEOUT_MS, TOTAL_TIMEOUT_MS };
+/**
+ * The configured model chain as the admin page shows it: order, per-minute
+ * limit and how much of it is in use right now, and whether the model is
+ * resting after hitting its daily quota. In-memory, so it covers this server
+ * process since its last restart.
+ */
+const modelStatus = () => {
+  const entries = [
+    ...geminiModelNames().map((name) => ({ name, provider: 'gemini', rpm: RPM_LIMIT })),
+    ...groqModelNames().map((model) => ({ name: `groq:${model}`, provider: 'groq', rpm: GROQ_RPM_LIMIT })),
+  ];
+  return entries.map((entry, position) => {
+    const until = dailyQuotaExhaustedUntil.get(entry.name);
+    return {
+      name: entry.name,
+      provider: entry.provider,
+      position,
+      rpmLimit: entry.rpm,
+      usedThisMinute: limiters.has(entry.name) ? limiters.get(entry.name).inUse() : 0,
+      dailyQuotaExhaustedUntil: until && until > Date.now() ? new Date(until).toISOString() : null,
+    };
+  });
+};
+
+module.exports = { buildModelChain, modelStatus, generateWithRetry, streamWithFallback, ATTEMPT_TIMEOUT_MS, TOTAL_TIMEOUT_MS };

@@ -16,7 +16,7 @@ applications you send.
 🌐 **Live app:** https://shortlist.viswa15.tech
 🧪 **Interactive API docs (Swagger):** https://resume-analyzer-7lfr.onrender.com/api/docs
 
-> The API runs on Render's free tier. A scheduled GitHub Action keeps it warm, but if it has been
+> The API runs on Render's free tier. A cron-job.org ping keeps it warm, but if it has been
 > idle, the first request can take up to a minute.
 
 ---
@@ -44,6 +44,10 @@ applications you send.
   ("Give feedback"), a one-time in-app prompt after their third AI action, or a single reminder
   email about an hour after sign-up (one-tap star links that work without signing in, plus a
   "don't ask again" link). Ratings and comments show on the admin page.
+- **Admin monitoring.** `/admin` (accounts in `ADMIN_EMAILS` only) refreshes itself on a timer you
+  pick and shows recent failures with the reason, each AI model's calls, failures and rate limits
+  in fallback order, how often a backup model or Groq answered, voice usage against its own daily
+  limit, and a detail view for each account. Model calls and failure reasons are kept for 30 days.
 - **Rule-based ATS checker.** Instant checks for contact info, section headings, length, action
   verbs, quantified bullets, passive phrasing and layout, plus keyword coverage against a pasted
   job description. **No AI calls**, so it's free to run as often as you like.

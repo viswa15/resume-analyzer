@@ -12,15 +12,39 @@ export type Account = User & { hasPassword: boolean; hasGoogle: boolean; usage: 
 
 export type AdminDay = { day: string; count: number };
 export type AdminAiDay = { day: string; ok: number; failed: number; limitHits: number };
+export type AdminUserRow = { id: number; email: string; name: string | null; createdAt: string; hasPassword: boolean; hasGoogle: boolean; isAdmin: boolean; resumes: number; applications: number; aiToday: number; voiceToday: number; failures30d: number; lastActiveAt: string | null };
+export type AdminFailure = { id: number; feature: string; status: number | null; error: string | null; durationMs: number | null; createdAt: string; userId: number | null; email: string | null; name: string | null };
+export type AdminModel = {
+  name: string;
+  provider: "gemini" | "groq";
+  /** Place in the fallback chain (0 = tried first); null if no longer configured. */
+  position: number | null;
+  configured: boolean;
+  rpmLimit: number | null;
+  usedThisMinute: number;
+  /** Set while the model is resting after using up its daily quota. */
+  dailyQuotaExhaustedUntil: string | null;
+  callsToday: number; okToday: number; failedToday: number; rateLimitedToday: number;
+  calls30d: number; ok30d: number; failed30d: number; timeouts30d: number; backupAnswers30d: number;
+  avgMs: number | null;
+  lastCallAt: string | null;
+};
 export type AdminStats = {
+  generatedAt: string;
   days: number;
   dailyAiLimit: number;
-  totals: { users: number; resumes: number; applications: number; savedSearches: number; chatMessages: number; aiActionsToday: number; activeUsers7d: number };
+  dailyVoiceLimit: number;
+  totals: { users: number; resumes: number; applications: number; savedSearches: number; chatMessages: number; aiActionsToday: number; voiceActionsToday: number; failuresToday: number; activeUsers7d: number };
   signupsPerDay: AdminDay[];
   uploadsPerDay: AdminDay[];
   aiPerDay: AdminAiDay[];
+  voicePerDay: AdminDay[];
   features: { feature: string; ok: number; failed: number; limitHits: number; avgMs: number | null }[];
-  users: { id: number; email: string; name: string | null; createdAt: string; hasPassword: boolean; hasGoogle: boolean; resumes: number; applications: number; aiToday: number; lastActiveAt: string | null }[];
+  users: AdminUserRow[];
+  failures: AdminFailure[];
+  models: AdminModel[];
+  fallback: { answeredToday: number; byBackupToday: number; byGroqToday: number; answered30d: number; byBackup30d: number; byGroq30d: number };
+  voice: { enabled: boolean; navigatorEnabled: boolean; features: { feature: string; okToday: number; ok30d: number; failed30d: number; limitHits30d: number }[] };
   feedback: {
     count: number;
     average: number | null;
@@ -30,6 +54,16 @@ export type AdminStats = {
     emailsSent: number;
     recent: FeedbackEntry[];
   };
+};
+export type AdminUserDetail = {
+  user: { id: number; email: string; name: string | null; createdAt: string; hasPassword: boolean; hasGoogle: boolean; isAdmin: boolean; feedbackEmailSentAt: string | null; feedbackOptOut: boolean; lastActiveAt: string | null };
+  usage: { aiToday: number; voiceToday: number; dailyAiLimit: number; dailyVoiceLimit: number };
+  resumes: { id: number; fileName: string; name: string | null; uploadedAt: string; chatMessages: number; jdMatches: number }[];
+  applications: { status: string; count: number }[];
+  savedSearches: { total: number; withAlerts: number };
+  features: { feature: string; ok: number; failed: number; limitHits: number; lastUsedAt: string }[];
+  activity: { id: number; feature: string; ok: boolean; status: number | null; error: string | null; durationMs: number | null; createdAt: string }[];
+  feedback: { id: number; rating: number; comment: string | null; page: string | null; source: string; createdAt: string }[];
 };
 
 export type FeedbackEntry = { id: number; rating: number; comment: string | null; page: string | null; source: "menu" | "prompt" | "email"; createdAt: string; email: string | null; name: string | null };
@@ -265,6 +299,7 @@ export const api = {
     return { blob: await response.blob(), fileName: `shortlist-data-${new Date().toISOString().slice(0, 10)}.json` };
   },
   adminStats: () => request<AdminStats>("/admin/stats"),
+  adminUser: (id: number) => request<AdminUserDetail>(`/admin/users/${id}`),
   feedbackStatus: () => request<{ given: boolean; showPrompt: boolean }>("/feedback/status"),
   submitFeedback: (body: { rating: number; comment?: string; page?: string; source: FeedbackSource }) =>
     request<{ id: number; rating: number; comment: string | null }>("/feedback", { method: "POST", body: JSON.stringify(body) }),

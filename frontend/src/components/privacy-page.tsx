@@ -21,7 +21,7 @@ const sections: { title: string; body: React.ReactNode }[] = [
         <li><strong>Account details:</strong> your name and email address, and a hashed password if you set one. If you sign in with Google, we receive your Google account ID, name and email address, and nothing else from your Google account.</li>
         <li><strong>Sign-in codes:</strong> one-time email codes, stored only as a hash and valid for 10 minutes.</li>
         <li><strong>Resumes:</strong> the files you upload, the text extracted from them, and the ratings, feedback and search embeddings generated from that text.</li>
-        <li><strong>Usage counts:</strong> when you use an AI feature, which one, whether it worked and how long it took, so the daily AI allowance can be enforced and problems spotted.</li>
+        <li><strong>Usage counts:</strong> when you use an AI feature, which one, whether it worked, how long it took and, if it failed, the technical reason (kept for 30 days), so the daily AI allowance can be enforced and problems spotted.</li>
         <li><strong>Feedback:</strong> star ratings and comments you send, with the page you sent them from. About an hour after you sign up, we email you once to ask for feedback, unless you have already given some; the email has a link to stop it, and we never send it twice.</li>
         <li><strong>What you create in the app:</strong> job descriptions you paste, match scores, tailored resumes, cover letters, chat messages, tracked applications, saved job searches and alert settings.</li>
       </ul>

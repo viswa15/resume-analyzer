@@ -224,7 +224,7 @@ describe('Daily AI allowance', () => {
     expect(res.body.error).toMatch(/used today's 3 AI actions/);
     expect(res.body.details).toMatchObject({ used: 3, limit: 3 });
     expect(db.query.mock.calls[1][0]).toMatch(/INSERT INTO usage_events/);
-    expect(db.query.mock.calls[1][1]).toEqual([5, 'chat', false, 429, null]);
+    expect(db.query.mock.calls[1][1]).toEqual([5, 'chat', false, 429, null, null]);
   });
 
   it('lets admins past the limit without counting', async () => {

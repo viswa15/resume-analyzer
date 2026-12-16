@@ -55,7 +55,13 @@ const createRateLimiter = (maxPerWindow, windowMs) => {
     return timestamps.length < maxPerWindow;
   };
 
-  return { acquire, tryAcquire, hasCapacity };
+  /** @returns {number} calls inside the current window (for the admin page) */
+  const inUse = () => {
+    prune();
+    return timestamps.length;
+  };
+
+  return { acquire, tryAcquire, hasCapacity, inUse };
 };
 
 module.exports = { createRateLimiter };

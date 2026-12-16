@@ -26,12 +26,16 @@ const aiQuota = (feature, pool = 'ai') => async (req, res, next) => {
     }
     const startedAt = Date.now();
     res.on('finish', () => {
+      // usageFailure: a streamed response that failed after its 200 was sent.
+      const failure = res.locals.usageFailure;
+      const ok = !failure && res.statusCode < 400;
       usage.recordEvent({
         userId: req.user.id,
         feature,
-        ok: res.statusCode < 400,
-        status: res.statusCode,
+        ok,
+        status: failure ? failure.status : res.statusCode,
         durationMs: Date.now() - startedAt,
+        error: ok ? null : failure?.message || res.locals.errorMessage,
       });
     });
     next();

@@ -4,18 +4,15 @@ name: Keep backend awake
 # next request then waits ~1 minute for a cold start. Pinging the health
 # endpoint every 10 minutes keeps the service warm.
 #
+# Timing comes from cron-job.org, because GitHub ran these scheduled workflows
+# hours late or skipped them. This workflow is now manual only, kept as a backup:
+# Actions > Keep backend awake > Run workflow.
+#
 # Notes:
-# - Scheduled workflows only run from the default branch (main).
-# - GitHub may delay scheduled runs by several minutes under load, so an
-#   occasional cold start can still slip through.
-# - GitHub disables scheduled workflows after 60 days without repo activity;
-#   re-enable it from the Actions tab if that happens.
 # - A failed run means the backend didn't answer within 2 minutes, so the
 #   failure email doubles as a downtime alert.
 
 on:
-  schedule:
-    - cron: "*/10 * * * *"
   workflow_dispatch:
 
 jobs:

@@ -11,11 +11,11 @@ name: Job alerts
 # Until CRON_SECRET is set on Render the endpoint answers 404 and this workflow fails; until it is
 # set in GitHub, the workflow skips the call with a notice.
 #
-# Scheduled workflows only run from the default branch (main), and GitHub can start them late.
+# Timing comes from cron-job.org, because GitHub ran these scheduled workflows
+# hours late or skipped them. This workflow is now manual only, kept as a backup:
+# Actions > Job alerts > Run workflow.
 
 on:
-  schedule:
-    - cron: "30 3 * * *" # 03:30 UTC = 09:00 IST
   workflow_dispatch:
 
 jobs:

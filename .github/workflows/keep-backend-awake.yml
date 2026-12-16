@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      HEALTH_URL: https://resume-analyzer-7lfr.onrender.com/api/health
+      HEALTH_URL: https://api.shortlist.viswa15.tech/api/health
     steps:
       - name: Ping backend health endpoint
         run: |

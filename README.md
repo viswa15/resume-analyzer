@@ -14,7 +14,7 @@ openings that fit your experience, alerting you when new ones appear, and tracki
 applications you send.
 
 🌐 **Live app:** https://shortlist.viswa15.tech
-🧪 **Interactive API docs (Swagger):** https://resume-analyzer-7lfr.onrender.com/api/docs
+🧪 **Interactive API docs (Swagger):** https://api.shortlist.viswa15.tech/api/docs
 
 > The API runs on Render's free tier. A cron-job.org ping keeps it warm, but if it has been
 > idle, the first request can take up to a minute.
@@ -243,7 +243,7 @@ Both run automatically on every push and pull request (`.github/workflows/ci.yml
 
 ### API docs
 
-Open `http://localhost:3001/api/docs` locally, or the [live Swagger UI](https://resume-analyzer-7lfr.onrender.com/api/docs).
+Open `http://localhost:3001/api/docs` locally, or the [live Swagger UI](https://api.shortlist.viswa15.tech/api/docs).
 To call protected endpoints: run **POST /auth/login** (or `/auth/register`), copy the `token`
 from the response, click **Authorize** and paste it in.
 

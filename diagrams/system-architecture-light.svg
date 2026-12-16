@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1660" height="720" viewBox="0 0 1660 720">
+<svg xmlns="http://www.w3.org/2000/svg" width="1660" height="890" viewBox="0 0 1660 890">
 <defs>
 <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#0F172A" stroke-opacity="0.05"/></pattern>
 <radialGradient id="vignette" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#E2E8F0" stop-opacity="0.6"/></radialGradient>
@@ -15,11 +15,11 @@ text { font-family: 'Segoe UI', Inter, Helvetica, Arial, sans-serif; }
 .lg { font-size: 12.5px; fill: #475569; }
 </style>
 </defs>
-<rect width="1660" height="720" fill="#F8FAFC"/>
-<rect width="1660" height="720" fill="url(#grid)"/>
-<rect width="1660" height="720" fill="url(#vignette)"/>
-<text x="40" y="52" class="h1">Resume Analyzer · System Architecture</text>
-<text x="40" y="78" class="h2">AI resume analysis, chat, tailoring and job search · Vercel + Render + Neon · Gemini with Groq overflow</text>
+<rect width="1660" height="890" fill="#F8FAFC"/>
+<rect width="1660" height="890" fill="url(#grid)"/>
+<rect width="1660" height="890" fill="url(#vignette)"/>
+<text x="40" y="52" class="h1">Shortlist · System Architecture</text>
+<text x="40" y="78" class="h2">AI resume analysis, chat, tailoring, job search and voice · Vercel + Render + Neon · Gemini with Groq overflow</text>
 <rect x="40" y="110" width="270" height="136" rx="16" fill="#0891B2" fill-opacity="0.04" stroke="#0891B2" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="6 5"/>
 <svg x="58" y="123" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0891B2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20"/></svg>
 <text x="84" y="137" class="gt" fill="#0891B2">Client</text>
@@ -38,16 +38,18 @@ text { font-family: 'Segoe UI', Inter, Helvetica, Arial, sans-serif; }
 <svg x="89" y="334" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0891B2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
 <text x="124" y="349" class="nt">Web App</text>
 <text x="86" y="382" class="nd">TanStack Start · React 19</text>
-<text x="86" y="401" class="nd">Tailwind · sonner toasts</text>
-<rect x="40" y="460" width="270" height="136" rx="16" fill="#D97706" fill-opacity="0.04" stroke="#D97706" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="6 5"/>
-<svg x="58" y="473" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-6.9a5.4 5.4 0 0 0-1.5-3.7 5 5 0 0 0-.1-3.8s-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.3 1.6 5.1 2 5.1 2a5 5 0 0 0-.1 3.8A5.4 5.4 0 0 0 3.5 9.5c0 5.4 3.3 6.5 6.4 6.9a3.4 3.4 0 0 0-.9 2.6V22"/></svg>
-<text x="84" y="487" class="gt" fill="#D97706">GitHub Actions</text>
-<rect x="70" y="500" width="210" height="77" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="1.6" filter="url(#glow-D97706)"/>
-<rect x="70" y="500" width="210" height="77" rx="12" fill="#D97706" fill-opacity="0.04"/>
+<text x="86" y="401" class="nd">Tailwind · /admin dashboard</text>
+<rect x="40" y="460" width="270" height="175" rx="16" fill="#D97706" fill-opacity="0.04" stroke="#D97706" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="6 5"/>
+<svg x="58" y="473" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+<text x="84" y="487" class="gt" fill="#D97706">cron-job.org</text>
+<rect x="70" y="500" width="210" height="115" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="1.6" filter="url(#glow-D97706)"/>
+<rect x="70" y="500" width="210" height="115" rx="12" fill="#D97706" fill-opacity="0.04"/>
 <rect x="84" y="513" width="28" height="28" rx="8" fill="#D97706" fill-opacity="0.14"/>
 <svg x="89" y="518" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-<text x="124" y="533" class="nt">Keep-awake cron</text>
-<text x="86" y="566" class="nd">pings /api/health · 10 min</text>
+<text x="124" y="533" class="nt">Scheduled jobs</text>
+<text x="86" y="566" class="nd">keep-awake ping · 10 min</text>
+<text x="86" y="585" class="nd">feedback reminders · hourly</text>
+<text x="86" y="604" class="nd">job alerts · daily 09:00 IST</text>
 <rect x="470" y="110" width="650" height="474" rx="16" fill="#059669" fill-opacity="0.04" stroke="#059669" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="6 5"/>
 <svg x="488" y="123" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></svg>
 <text x="514" y="137" class="gt" fill="#059669">Render · Express 5 API</text>
@@ -57,14 +59,14 @@ text { font-family: 'Segoe UI', Inter, Helvetica, Arial, sans-serif; }
 <svg x="519" y="168" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10c-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
 <text x="554" y="183" class="nt">Middleware</text>
 <text x="516" y="216" class="nd">helmet · CORS allowlist · JWT auth</text>
-<text x="516" y="235" class="nd">zod validation · per-account limits</text>
+<text x="516" y="235" class="nd">zod validation · daily AI/voice limits</text>
 <rect x="800" y="150" width="290" height="96" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="1.6" filter="url(#glow-059669)"/>
 <rect x="800" y="150" width="290" height="96" rx="12" fill="#059669" fill-opacity="0.04"/>
 <rect x="814" y="163" width="28" height="28" rx="8" fill="#059669" fill-opacity="0.14"/>
 <svg x="819" y="168" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M6 3v12"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
 <text x="854" y="183" class="nt">REST Routes</text>
-<text x="816" y="216" class="nd">auth · resumes · applications</text>
-<text x="816" y="235" class="nd">jobs · insights · Swagger docs</text>
+<text x="816" y="216" class="nd">auth · resumes · jobs · applications</text>
+<text x="816" y="235" class="nd">voice · feedback · admin · internal</text>
 <rect x="500" y="300" width="290" height="96" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.6" filter="url(#glow-7C3AED)"/>
 <rect x="500" y="300" width="290" height="96" rx="12" fill="#7C3AED" fill-opacity="0.04"/>
 <rect x="514" y="313" width="28" height="28" rx="8" fill="#7C3AED" fill-opacity="0.14"/>
@@ -77,15 +79,22 @@ text { font-family: 'Segoe UI', Inter, Helvetica, Arial, sans-serif; }
 <rect x="814" y="313" width="28" height="28" rx="8" fill="#059669" fill-opacity="0.14"/>
 <svg x="819" y="318" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
 <text x="854" y="333" class="nt">Local Services</text>
-<text x="816" y="366" class="nd">PDF parse · ATS score</text>
-<text x="816" y="385" class="nd">job ranking · PDF export</text>
-<rect x="500" y="450" width="290" height="96" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.6" filter="url(#glow-7C3AED)"/>
-<rect x="500" y="450" width="290" height="96" rx="12" fill="#7C3AED" fill-opacity="0.04"/>
-<rect x="514" y="463" width="28" height="28" rx="8" fill="#7C3AED" fill-opacity="0.14"/>
-<svg x="519" y="468" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
-<text x="554" y="483" class="nt">Model Chain</text>
-<text x="516" y="516" class="nd">per-model RPM limits</text>
-<text x="516" y="535" class="nd">spillover · daily-quota cooldown</text>
+<text x="816" y="366" class="nd">PDF parse · ATS score · job ranking</text>
+<text x="816" y="385" class="nd">PDF export · voice proxy · email</text>
+<rect x="500" y="450" width="260" height="96" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="1.6" filter="url(#glow-D97706)"/>
+<rect x="500" y="450" width="260" height="96" rx="12" fill="#D97706" fill-opacity="0.04"/>
+<rect x="514" y="463" width="28" height="28" rx="8" fill="#D97706" fill-opacity="0.14"/>
+<svg x="519" y="468" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+<text x="554" y="483" class="nt">Usage &amp; Admin</text>
+<text x="516" y="516" class="nd">every request and model call</text>
+<text x="516" y="535" class="nd">failure reasons · kept 30 days</text>
+<rect x="800" y="450" width="290" height="96" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.6" filter="url(#glow-7C3AED)"/>
+<rect x="800" y="450" width="290" height="96" rx="12" fill="#7C3AED" fill-opacity="0.04"/>
+<rect x="814" y="463" width="28" height="28" rx="8" fill="#7C3AED" fill-opacity="0.14"/>
+<svg x="819" y="468" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+<text x="854" y="483" class="nt">Model Chain</text>
+<text x="816" y="516" class="nd">per-model RPM limits</text>
+<text x="816" y="535" class="nd">spillover · daily-quota cooldown</text>
 <rect x="1200" y="110" width="420" height="145" rx="16" fill="#DB2777" fill-opacity="0.04" stroke="#DB2777" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="6 5"/>
 <svg x="1218" y="123" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DB2777" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
 <text x="1244" y="137" class="gt" fill="#DB2777">Database</text>
@@ -97,7 +106,7 @@ text { font-family: 'Segoe UI', Inter, Helvetica, Arial, sans-serif; }
 <rect x="1494" y="176" width="82" height="20" rx="10" fill="#DB2777" fill-opacity="0.15" stroke="#DB2777" stroke-opacity="0.5"/>
 <text x="1535" y="190" class="tag" fill="#DB2777" text-anchor="middle">serverless</text>
 <text x="1246" y="225" class="nd">us-west-2 · pooled connections</text>
-<rect x="1200" y="269" width="420" height="136" rx="16" fill="#EA580C" fill-opacity="0.04" stroke="#EA580C" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="6 5"/>
+<rect x="1200" y="269" width="420" height="311" rx="16" fill="#EA580C" fill-opacity="0.04" stroke="#EA580C" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="6 5"/>
 <svg x="1218" y="282" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20"/></svg>
 <text x="1244" y="296" class="gt" fill="#EA580C">External APIs</text>
 <rect x="1230" y="309" width="360" height="77" rx="12" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.6" filter="url(#glow-EA580C)"/>
@@ -106,64 +115,79 @@ text { font-family: 'Segoe UI', Inter, Helvetica, Arial, sans-serif; }
 <svg x="1249" y="327" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>
 <text x="1284" y="342" class="nt">Adzuna</text>
 <text x="1246" y="375" class="nd">job search · 1 call returns 20 jobs</text>
-<rect x="1200" y="435" width="420" height="158" rx="16" fill="#7C3AED" fill-opacity="0.04" stroke="#7C3AED" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="6 5"/>
-<svg x="1218" y="448" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
-<text x="1244" y="462" class="gt" fill="#7C3AED">LLM Providers</text>
-<rect x="1230" y="475" width="172" height="96" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.6" filter="url(#glow-7C3AED)"/>
-<rect x="1230" y="475" width="172" height="96" rx="12" fill="#7C3AED" fill-opacity="0.04"/>
-<rect x="1244" y="488" width="28" height="28" rx="8" fill="#7C3AED" fill-opacity="0.14"/>
-<svg x="1249" y="493" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 14l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/></svg>
-<text x="1284" y="508" class="nt">Gemini</text>
-<text x="1246" y="541" class="nd">3 Flash models</text>
-<text x="1246" y="560" class="nd">tried in order</text>
-<rect x="1414" y="475" width="176" height="96" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.6" filter="url(#glow-7C3AED)"/>
-<rect x="1414" y="475" width="176" height="96" rx="12" fill="#7C3AED" fill-opacity="0.04"/>
-<rect x="1428" y="488" width="28" height="28" rx="8" fill="#7C3AED" fill-opacity="0.14"/>
-<svg x="1433" y="493" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
-<text x="1468" y="508" class="nt">Groq</text>
-<rect x="1540.2" y="492" width="35.8" height="20" rx="10" fill="#7C3AED" fill-opacity="0.15" stroke="#7C3AED" stroke-opacity="0.5"/>
-<text x="1558.1000000000001" y="506" class="tag" fill="#7C3AED" text-anchor="middle">opt</text>
-<text x="1430" y="541" class="nd">gpt-oss-120b</text>
-<text x="1430" y="560" class="nd">qwen3.8-27b</text>
+<rect x="1230" y="396" width="360" height="77" rx="12" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.6" filter="url(#glow-EA580C)"/>
+<rect x="1230" y="396" width="360" height="77" rx="12" fill="#EA580C" fill-opacity="0.04"/>
+<rect x="1244" y="409" width="28" height="28" rx="8" fill="#EA580C" fill-opacity="0.14"/>
+<svg x="1249" y="414" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>
+<text x="1284" y="429" class="nt">ElevenLabs</text>
+<text x="1246" y="462" class="nd">speech to text · read aloud · voice agent</text>
+<rect x="1230" y="483" width="360" height="77" rx="12" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.6" filter="url(#glow-EA580C)"/>
+<rect x="1230" y="483" width="360" height="77" rx="12" fill="#EA580C" fill-opacity="0.04"/>
+<rect x="1244" y="496" width="28" height="28" rx="8" fill="#EA580C" fill-opacity="0.14"/>
+<svg x="1249" y="501" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+<text x="1284" y="516" class="nt">Resend</text>
+<text x="1246" y="549" class="nd">sign-in codes · job alerts · reminders</text>
+<rect x="1200" y="610" width="420" height="158" rx="16" fill="#7C3AED" fill-opacity="0.04" stroke="#7C3AED" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="6 5"/>
+<svg x="1218" y="623" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+<text x="1244" y="637" class="gt" fill="#7C3AED">LLM Providers</text>
+<rect x="1230" y="650" width="172" height="96" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.6" filter="url(#glow-7C3AED)"/>
+<rect x="1230" y="650" width="172" height="96" rx="12" fill="#7C3AED" fill-opacity="0.04"/>
+<rect x="1244" y="663" width="28" height="28" rx="8" fill="#7C3AED" fill-opacity="0.14"/>
+<svg x="1249" y="668" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 14l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/></svg>
+<text x="1284" y="683" class="nt">Gemini</text>
+<text x="1246" y="716" class="nd">3 Flash models</text>
+<text x="1246" y="735" class="nd">tried in order</text>
+<rect x="1414" y="650" width="176" height="96" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.6" filter="url(#glow-7C3AED)"/>
+<rect x="1414" y="650" width="176" height="96" rx="12" fill="#7C3AED" fill-opacity="0.04"/>
+<rect x="1428" y="663" width="28" height="28" rx="8" fill="#7C3AED" fill-opacity="0.14"/>
+<svg x="1433" y="668" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
+<text x="1468" y="683" class="nt">Groq</text>
+<rect x="1540.2" y="667" width="35.8" height="20" rx="10" fill="#7C3AED" fill-opacity="0.15" stroke="#7C3AED" stroke-opacity="0.5"/>
+<text x="1558.1000000000001" y="681" class="tag" fill="#7C3AED" text-anchor="middle">opt</text>
+<text x="1430" y="716" class="nd">gpt-oss-120b</text>
+<text x="1430" y="735" class="nd">qwen3.8-27b</text>
 <path d="M175,227 V312" fill="none" stroke="#0891B2" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-0891B2)"/>
 <rect x="150" y="250" width="50" height="22" rx="11" fill="#FFFFFF" stroke="#0891B2" stroke-opacity="0.45"/>
 <text x="175" y="265" class="el" fill="#0891B2" text-anchor="middle">HTTPS</text>
 <path d="M280,364 H380 V198 H496" fill="none" stroke="#0891B2" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-0891B2)"/>
 <rect x="319.8" y="269" width="120.4" height="22" rx="11" fill="#FFFFFF" stroke="#0891B2" stroke-opacity="0.45"/>
 <text x="380" y="284" class="el" fill="#0891B2" text-anchor="middle">REST + SSE · JWT</text>
-<path d="M280,538.5 H448 V232 H496" fill="none" stroke="#D97706" stroke-width="1.6" stroke-opacity="0.9" stroke-dasharray="6 5" marker-end="url(#arrow-D97706)"/>
-<rect x="327" y="527.5" width="82" height="22" rx="11" fill="#FFFFFF" stroke="#D97706" stroke-opacity="0.45"/>
-<text x="368" y="542.5" class="el" fill="#D97706" text-anchor="middle">keep-awake</text>
+<path d="M280,557.5 H448 V232 H496" fill="none" stroke="#D97706" stroke-width="1.6" stroke-opacity="0.9" stroke-dasharray="6 5" marker-end="url(#arrow-D97706)"/>
+<rect x="311" y="546.5" width="114" height="22" rx="11" fill="#FFFFFF" stroke="#D97706" stroke-opacity="0.45"/>
+<text x="368" y="561.5" class="el" fill="#D97706" text-anchor="middle">scheduled calls</text>
 <path d="M790,198 H796" fill="none" stroke="#059669" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-059669)"/>
 <path d="M860,246 V266 H645 V296" fill="none" stroke="#7C3AED" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-7C3AED)"/>
 <path d="M945,246 V296" fill="none" stroke="#059669" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-059669)"/>
-<path d="M645,396 V446" fill="none" stroke="#7C3AED" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-7C3AED)"/>
+<path d="M645,396 V425 H945 V446" fill="none" stroke="#7C3AED" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-7C3AED)"/>
+<path d="M800,498 H764" fill="none" stroke="#D97706" stroke-width="1.6" stroke-opacity="0.9" stroke-dasharray="6 5" marker-end="url(#arrow-D97706)"/>
 <path d="M1090,198 H1226" fill="none" stroke="#DB2777" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-DB2777)"/>
 <rect x="1141.4" y="187" width="37.2" height="22" rx="11" fill="#FFFFFF" stroke="#DB2777" stroke-opacity="0.45"/>
 <text x="1160" y="202" class="el" fill="#DB2777" text-anchor="middle">SQL</text>
 <path d="M1090,348 H1226" fill="none" stroke="#EA580C" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-EA580C)"/>
-<rect x="1135" y="337" width="50" height="22" rx="11" fill="#FFFFFF" stroke="#EA580C" stroke-opacity="0.45"/>
-<text x="1160" y="352" class="el" fill="#EA580C" text-anchor="middle">HTTPS</text>
-<path d="M790,498 H1160 V523 H1226" fill="none" stroke="#7C3AED" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-7C3AED)"/>
-<rect x="919" y="487" width="82" height="22" rx="11" fill="#FFFFFF" stroke="#7C3AED" stroke-opacity="0.45"/>
-<text x="960" y="502" class="el" fill="#7C3AED" text-anchor="middle">1st choice</text>
-<path d="M645,546 V626 H1502 V575" fill="none" stroke="#7C3AED" stroke-width="1.6" stroke-opacity="0.9" stroke-dasharray="6 5" marker-end="url(#arrow-7C3AED)"/>
-<rect x="883.8" y="615" width="152.4" height="22" rx="11" fill="#FFFFFF" stroke="#7C3AED" stroke-opacity="0.45"/>
-<text x="960" y="630" class="el" fill="#7C3AED" text-anchor="middle">overflow or quota out</text>
-<path d="M40 678 h34" stroke="#475569" stroke-width="2" marker-end="url(#arrow-475569)"/>
-<text x="84" y="682" class="lg">request path</text>
-<path d="M190 678 h34" stroke="#475569" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arrow-475569)"/>
-<text x="234" y="682" class="lg">optional / background</text>
-<circle cx="406" cy="678" r="6" fill="#0891B2"/>
-<text x="418" y="682" class="lg">Frontend</text>
-<circle cx="510" cy="678" r="6" fill="#059669"/>
-<text x="522" y="682" class="lg">API</text>
-<circle cx="576.5" cy="678" r="6" fill="#7C3AED"/>
-<text x="588.5" y="682" class="lg">AI</text>
-<circle cx="635.5" cy="678" r="6" fill="#DB2777"/>
-<text x="647.5" y="682" class="lg">Database</text>
-<circle cx="739.5" cy="678" r="6" fill="#EA580C"/>
-<text x="751.5" y="682" class="lg">External</text>
-<circle cx="843.5" cy="678" r="6" fill="#D97706"/>
-<text x="855.5" y="682" class="lg">Ops</text>
+<rect x="1095" y="337" width="50" height="22" rx="11" fill="#FFFFFF" stroke="#EA580C" stroke-opacity="0.45"/>
+<text x="1120" y="352" class="el" fill="#EA580C" text-anchor="middle">HTTPS</text>
+<path d="M1150,348 V434.5 H1226" fill="none" stroke="#EA580C" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-EA580C)"/>
+<path d="M1150,348 V521.5 H1226" fill="none" stroke="#EA580C" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-EA580C)"/>
+<path d="M1090,498 H1175 V698 H1226" fill="none" stroke="#7C3AED" stroke-width="2" stroke-opacity="0.9"  marker-end="url(#arrow-7C3AED)"/>
+<rect x="1134" y="584" width="82" height="22" rx="11" fill="#FFFFFF" stroke="#7C3AED" stroke-opacity="0.45"/>
+<text x="1175" y="599" class="el" fill="#7C3AED" text-anchor="middle">1st choice</text>
+<path d="M945,546 V800 H1502 V750" fill="none" stroke="#7C3AED" stroke-width="1.6" stroke-opacity="0.9" stroke-dasharray="6 5" marker-end="url(#arrow-7C3AED)"/>
+<rect x="983.8" y="789" width="152.4" height="22" rx="11" fill="#FFFFFF" stroke="#7C3AED" stroke-opacity="0.45"/>
+<text x="1060" y="804" class="el" fill="#7C3AED" text-anchor="middle">overflow or quota out</text>
+<path d="M40 850 h34" stroke="#475569" stroke-width="2" marker-end="url(#arrow-475569)"/>
+<text x="84" y="854" class="lg">request path</text>
+<path d="M190 850 h34" stroke="#475569" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arrow-475569)"/>
+<text x="234" y="854" class="lg">optional / background</text>
+<circle cx="406" cy="850" r="6" fill="#0891B2"/>
+<text x="418" y="854" class="lg">Frontend</text>
+<circle cx="510" cy="850" r="6" fill="#059669"/>
+<text x="522" y="854" class="lg">API</text>
+<circle cx="576.5" cy="850" r="6" fill="#7C3AED"/>
+<text x="588.5" y="854" class="lg">AI</text>
+<circle cx="635.5" cy="850" r="6" fill="#DB2777"/>
+<text x="647.5" y="854" class="lg">Database</text>
+<circle cx="739.5" cy="850" r="6" fill="#EA580C"/>
+<text x="751.5" y="854" class="lg">External</text>
+<circle cx="843.5" cy="850" r="6" fill="#D97706"/>
+<text x="855.5" y="854" class="lg">Ops</text>
 </svg>

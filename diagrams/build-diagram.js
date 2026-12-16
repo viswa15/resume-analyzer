@@ -1,4 +1,4 @@
-// Builds the resume-analyzer architecture diagram as an SVG, in a dark (neon) or light theme.
+// Builds the Shortlist architecture diagram as an SVG, in a dark (neon) or light theme.
 // Usage: node diagrams/build-diagram.js <out.svg> [dark|light]
 const fs = require('fs');
 
@@ -36,6 +36,9 @@ const ICONS = {
   briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   cloud: '<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5A4.3 4.3 0 0 0 7 18z"/>',
+  mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  activity: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
   github: '<path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-6.9a5.4 5.4 0 0 0-1.5-3.7 5 5 0 0 0-.1-3.8s-1.2-.4-3.9 1.5a13.4 13.4 0 0 0-7 0C6.3 1.6 5.1 2 5.1 2a5 5 0 0 0-.1 3.8A5.4 5.4 0 0 0 3.5 9.5c0 5.4 3.3 6.5 6.4 6.9a3.4 3.4 0 0 0-.9 2.6V22"/>',
 };
 
@@ -80,55 +83,61 @@ function edge(d, color, { dashed = false, label, lx, ly } = {}) {
 }
 
 // ---------- layout ----------
-const W = 1660, H = 720;
+const W = 1660, H = 890;
 
-// Column 1: client, frontend, ops
+// Column 1: client, frontend, scheduled jobs
 group({ x: 40, y: 110, w: 270, h: 136, title: 'Client', color: C.cyan, ic: 'globe' });
 node('user', { x: 70, y: 150, w: 210, title: 'User', lines: ['any modern web browser'], color: C.cyan, ic: 'user' });
 
 group({ x: 40, y: 276, w: 270, h: 154, title: 'Vercel', color: C.cyan, ic: 'cloud' });
-node('web', { x: 70, y: 316, w: 210, title: 'Web App', lines: ['TanStack Start · React 19', 'Tailwind · sonner toasts'], color: C.cyan, ic: 'monitor' });
+node('web', { x: 70, y: 316, w: 210, title: 'Web App', lines: ['TanStack Start · React 19', 'Tailwind · /admin dashboard'], color: C.cyan, ic: 'monitor' });
 
-group({ x: 40, y: 460, w: 270, h: 136, title: 'GitHub Actions', color: C.amber, ic: 'github' });
-node('gha', { x: 70, y: 500, w: 210, title: 'Keep-awake cron', lines: ['pings /api/health · 10 min'], color: C.amber, ic: 'clock' });
+group({ x: 40, y: 460, w: 270, h: 175, title: 'cron-job.org', color: C.amber, ic: 'clock' });
+node('cron', { x: 70, y: 500, w: 210, title: 'Scheduled jobs', lines: ['keep-awake ping · 10 min', 'feedback reminders · hourly', 'job alerts · daily 09:00 IST'], color: C.amber, ic: 'clock' });
 
 // Column 2: Render API
 group({ x: 470, y: 110, w: 650, h: 474, title: 'Render · Express 5 API', color: C.green, ic: 'server' });
-node('mw', { x: 500, y: 150, w: 290, title: 'Middleware', lines: ['helmet · CORS allowlist · JWT auth', 'zod validation · per-account limits'], color: C.green, ic: 'shield' });
-node('routes', { x: 800, y: 150, w: 290, title: 'REST Routes', lines: ['auth · resumes · applications', 'jobs · insights · Swagger docs'], color: C.green, ic: 'route' });
+node('mw', { x: 500, y: 150, w: 290, title: 'Middleware', lines: ['helmet · CORS allowlist · JWT auth', 'zod validation · daily AI/voice limits'], color: C.green, ic: 'shield' });
+node('routes', { x: 800, y: 150, w: 290, title: 'REST Routes', lines: ['auth · resumes · jobs · applications', 'voice · feedback · admin · internal'], color: C.green, ic: 'route' });
 node('ai', { x: 500, y: 300, w: 290, title: 'AI Services', lines: ['analysis · chat · bullet rewrite', 'JD match · tailor · cover letter'], color: C.purple, ic: 'sparkles' });
-node('local', { x: 800, y: 300, w: 290, title: 'Local Services', lines: ['PDF parse · ATS score', 'job ranking · PDF export'], color: C.green, ic: 'file' });
-node('chain', { x: 500, y: 450, w: 290, title: 'Model Chain', lines: ['per-model RPM limits', 'spillover · daily-quota cooldown'], color: C.purple, ic: 'link' });
+node('local', { x: 800, y: 300, w: 290, title: 'Local Services', lines: ['PDF parse · ATS score · job ranking', 'PDF export · voice proxy · email'], color: C.green, ic: 'file' });
+node('usage', { x: 500, y: 450, w: 260, title: 'Usage & Admin', lines: ['every request and model call', 'failure reasons · kept 30 days'], color: C.amber, ic: 'activity' });
+node('chain', { x: 800, y: 450, w: 290, title: 'Model Chain', lines: ['per-model RPM limits', 'spillover · daily-quota cooldown'], color: C.purple, ic: 'link' });
 
 // Column 3: data, external, LLMs
 group({ x: 1200, y: 110, w: 420, h: 145, title: 'Database', color: C.pink, ic: 'db' });
 node('db', { x: 1230, y: 159, w: 360, title: 'Neon Postgres', lines: ['us-west-2 · pooled connections'], color: C.pink, ic: 'db', tag: 'serverless' });
 
-group({ x: 1200, y: 269, w: 420, h: 136, title: 'External APIs', color: C.orange, ic: 'globe' });
+group({ x: 1200, y: 269, w: 420, h: 311, title: 'External APIs', color: C.orange, ic: 'globe' });
 node('adzuna', { x: 1230, y: 309, w: 360, title: 'Adzuna', lines: ['job search · 1 call returns 20 jobs'], color: C.orange, ic: 'briefcase' });
+node('eleven', { x: 1230, y: 396, w: 360, title: 'ElevenLabs', lines: ['speech to text · read aloud · voice agent'], color: C.orange, ic: 'mic' });
+node('resend', { x: 1230, y: 483, w: 360, title: 'Resend', lines: ['sign-in codes · job alerts · reminders'], color: C.orange, ic: 'mail' });
 
-group({ x: 1200, y: 435, w: 420, h: 158, title: 'LLM Providers', color: C.purple, ic: 'cpu' });
-node('gemini', { x: 1230, y: 475, w: 172, title: 'Gemini', lines: ['3 Flash models', 'tried in order'], color: C.purple, ic: 'sparkles' });
-node('groq', { x: 1414, y: 475, w: 176, title: 'Groq', lines: ['gpt-oss-120b', 'qwen3.8-27b'], color: C.purple, ic: 'zap', tag: 'opt' });
+group({ x: 1200, y: 610, w: 420, h: 158, title: 'LLM Providers', color: C.purple, ic: 'cpu' });
+node('gemini', { x: 1230, y: 650, w: 172, title: 'Gemini', lines: ['3 Flash models', 'tried in order'], color: C.purple, ic: 'sparkles' });
+node('groq', { x: 1414, y: 650, w: 176, title: 'Groq', lines: ['gpt-oss-120b', 'qwen3.8-27b'], color: C.purple, ic: 'zap', tag: 'opt' });
 
 // ---------- edges ----------
 const n = nodes;
 edge(`M${n.user.cx},${n.user.b} V${n.web.y - 4}`, C.cyan, { label: 'HTTPS', lx: n.user.cx, ly: 261 });
 edge(`M${n.web.r},${n.web.cy} H380 V${n.mw.cy} H${n.mw.x - 4}`, C.cyan, { label: 'REST + SSE · JWT', lx: 380, ly: 280 });
-edge(`M${n.gha.r},${n.gha.cy} H448 V${n.mw.b - 14} H${n.mw.x - 4}`, C.amber, { dashed: true, label: 'keep-awake', lx: 368, ly: n.gha.cy });
+edge(`M${n.cron.r},${n.cron.cy} H448 V${n.mw.b - 14} H${n.mw.x - 4}`, C.amber, { dashed: true, label: 'scheduled calls', lx: 368, ly: n.cron.cy });
 edge(`M${n.mw.r},${n.mw.cy} H${n.routes.x - 4}`, C.green);
 edge(`M${n.routes.x + 60},${n.routes.b} V${n.routes.b + 20} H${n.ai.cx} V${n.ai.y - 4}`, C.purple);
 edge(`M${n.local.cx},${n.routes.b} V${n.local.y - 4}`, C.green);
-edge(`M${n.ai.cx},${n.ai.b} V${n.chain.y - 4}`, C.purple);
+edge(`M${n.ai.cx},${n.ai.b} V425 H${n.chain.cx} V${n.chain.y - 4}`, C.purple);
+edge(`M${n.chain.x},${n.chain.cy} H${n.usage.r + 4}`, C.amber, { dashed: true });
 edge(`M${n.routes.r},${n.routes.cy} H${n.db.x - 4}`, C.pink, { label: 'SQL', lx: 1160, ly: n.routes.cy });
-edge(`M${n.local.r},${n.local.cy} H${n.adzuna.x - 4}`, C.orange, { label: 'HTTPS', lx: 1160, ly: n.local.cy });
-edge(`M${n.chain.r},${n.chain.cy} H1160 V${n.gemini.cy} H${n.gemini.x - 4}`, C.purple, { label: '1st choice', lx: 960, ly: n.chain.cy });
-edge(`M${n.chain.cx},${n.chain.b} V626 H${n.groq.cx} V${n.groq.b + 4}`, C.purple, { dashed: true, label: 'overflow or quota out', lx: 960, ly: 626 });
+edge(`M${n.local.r},${n.local.cy} H${n.adzuna.x - 4}`, C.orange, { label: 'HTTPS', lx: 1120, ly: n.local.cy });
+edge(`M1150,${n.local.cy} V${n.eleven.cy} H${n.eleven.x - 4}`, C.orange);
+edge(`M1150,${n.local.cy} V${n.resend.cy} H${n.resend.x - 4}`, C.orange);
+edge(`M${n.chain.r},${n.chain.cy} H1175 V${n.gemini.cy} H${n.gemini.x - 4}`, C.purple, { label: '1st choice', lx: 1175, ly: 595 });
+edge(`M${n.chain.cx},${n.chain.b} V800 H${n.groq.cx} V${n.groq.b + 4}`, C.purple, { dashed: true, label: 'overflow or quota out', lx: 1060, ly: 800 });
 
 // ---------- legend ----------
 const legend = [];
 let lx = 40;
-const ly = 678;
+const ly = 850;
 legend.push(`<path d="M${lx} ${ly} h34" stroke="${T.neutral}" stroke-width="2" marker-end="url(#arrow-${T.neutral.slice(1)})"/>`);
 legend.push(`<text x="${lx + 44}" y="${ly + 4}" class="lg">request path</text>`);
 lx += 150;
@@ -169,8 +178,8 @@ text { font-family: 'Segoe UI', Inter, Helvetica, Arial, sans-serif; }
 <rect width="${W}" height="${H}" fill="${T.bg}"/>
 <rect width="${W}" height="${H}" fill="url(#grid)"/>
 <rect width="${W}" height="${H}" fill="url(#vignette)"/>
-<text x="40" y="52" class="h1">Resume Analyzer · System Architecture</text>
-<text x="40" y="78" class="h2">AI resume analysis, chat, tailoring and job search · Vercel + Render + Neon · Gemini with Groq overflow</text>
+<text x="40" y="52" class="h1">Shortlist · System Architecture</text>
+<text x="40" y="78" class="h2">AI resume analysis, chat, tailoring, job search and voice · Vercel + Render + Neon · Gemini with Groq overflow</text>
 ${out.join('\n')}
 ${edges.join('\n')}
 ${legend.join('\n')}

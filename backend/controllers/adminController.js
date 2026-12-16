@@ -41,6 +41,7 @@ const mergeModels = (rows) => {
     rpmLimit: null,
     usedThisMinute: 0,
     dailyQuotaExhaustedUntil: null,
+    overloadedUntil: null,
     configured: false,
     ...empty,
     ...numbers,

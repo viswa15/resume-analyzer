@@ -178,6 +178,7 @@ function FailuresPanel({ failures, onOpenUser }: { failures: AdminStats["failure
 function modelState(model: AdminModel) {
   if (!model.configured) return { text: "No longer configured", tone: "text-muted-foreground" };
   if (model.dailyQuotaExhaustedUntil) return { text: `Daily quota used up, resting until ${dateTime(model.dailyQuotaExhaustedUntil)}`, tone: "text-destructive" };
+  if (model.overloadedUntil) return { text: `Slow or overloaded, tried last until ${dateTime(model.overloadedUntil)}`, tone: "text-amber-400" };
   if (model.rpmLimit && model.usedThisMinute >= model.rpmLimit) return { text: "At its per-minute limit", tone: "text-amber-400" };
   return { text: "Ready", tone: "text-emerald-400" };
 }

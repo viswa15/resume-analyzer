@@ -42,7 +42,40 @@ describe('AI call time limits', () => {
     expect(err.statusCode ?? err.status).toBe(504);
     expect(Date.now() - started).toBeLessThan(600); // 250ms budget, not 6 x 100ms + retries
     const called = chain.filter((entry) => entry.model.generateContent.mock.calls.length > 0).length;
-    expect(called).toBeLessThan(6);
+    expect(called).toBeGreaterThan(2); // the budget is shared out, so backups still get a turn
+  });
+
+  it('leaves time for a working backup after several models hang', async () => {
+    // Its own copy of the client with roomier limits, so timer overhead under a busy
+    // test run can't decide the result. Old behaviour: 1000 + 1000 + 500ms on the hung
+    // models and the budget ran out. Now: 1000 + 750 + 375ms, leaving the backup ~375ms.
+    let client;
+    const saved = { attempt: process.env.AI_ATTEMPT_TIMEOUT_MS, total: process.env.AI_TOTAL_TIMEOUT_MS };
+    process.env.AI_ATTEMPT_TIMEOUT_MS = '1000';
+    process.env.AI_TOTAL_TIMEOUT_MS = '2500';
+    jest.isolateModules(() => { client = require('../utils/geminiClient'); });
+    process.env.AI_ATTEMPT_TIMEOUT_MS = saved.attempt;
+    process.env.AI_TOTAL_TIMEOUT_MS = saved.total;
+
+    const chain = [
+      { name: uniqueName('hang-1'), model: hangingModel() },
+      { name: uniqueName('hang-2'), model: hangingModel() },
+      { name: uniqueName('hang-3'), model: hangingModel() },
+      { name: uniqueName('backup'), model: replyingModel('backup answer') },
+    ];
+    await expect(client.generateWithRetry(chain, 'p')).resolves.toBe('backup answer');
+  });
+
+  it('tries a model that just timed out last on the next request', async () => {
+    const flaky = { name: uniqueName('flaky'), model: hangingModel() };
+    const ok = { name: uniqueName('steady'), model: replyingModel('steady answer') };
+
+    await generateWithRetry([flaky, ok], 'p');
+    const started = Date.now();
+    await expect(generateWithRetry([flaky, ok], 'p')).resolves.toBe('steady answer');
+
+    expect(flaky.model.generateContent).toHaveBeenCalledTimes(1); // not called again
+    expect(Date.now() - started).toBeLessThan(80); // no wait on the hung model
   });
 
   it('times out a stream that sends nothing, then streams from the next model', async () => {

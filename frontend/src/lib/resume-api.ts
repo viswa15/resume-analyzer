@@ -24,6 +24,8 @@ export type AdminModel = {
   usedThisMinute: number;
   /** Set while the model is resting after using up its daily quota. */
   dailyQuotaExhaustedUntil: string | null;
+  /** Set while the model is tried last after a recent timeout or 5xx. */
+  overloadedUntil: string | null;
   callsToday: number; okToday: number; failedToday: number; rateLimitedToday: number;
   calls30d: number; ok30d: number; failed30d: number; timeouts30d: number; backupAnswers30d: number;
   avgMs: number | null;

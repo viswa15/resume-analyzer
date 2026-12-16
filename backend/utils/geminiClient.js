@@ -33,11 +33,20 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // 95th-percentile duration per attempt).
 //  - per attempt: one call to one model. A timed-out model is not retried
 //    (a hung model tends to hang again); we fall forward to the next one.
+//    While later models are still waiting, one attempt may use at most half
+//    of the remaining time (but never less than a third of the per-attempt
+//    limit), so two hung models can't use up the whole budget before the
+//    backups get a turn.
 //  - overall: everything for one request, including rate-limit waits,
 //    backoff and fallbacks, so the worst case stays bounded however many
 //    models are configured.
-const ATTEMPT_TIMEOUT_MS = Number(process.env.AI_ATTEMPT_TIMEOUT_MS) || 45_000;
+const ATTEMPT_TIMEOUT_MS = Number(process.env.AI_ATTEMPT_TIMEOUT_MS) || 30_000;
 const TOTAL_TIMEOUT_MS = Number(process.env.AI_TOTAL_TIMEOUT_MS) || 90_000;
+const MIN_ATTEMPT_MS = Math.round(ATTEMPT_TIMEOUT_MS / 3);
+
+const attemptLimitMs = (remaining, hasLater) => (hasLater
+  ? Math.min(ATTEMPT_TIMEOUT_MS, Math.max(remaining / 2, MIN_ATTEMPT_MS), remaining)
+  : Math.min(ATTEMPT_TIMEOUT_MS, remaining));
 const TIMEOUT_MESSAGE = 'The AI service took too long to respond. Please try again in a moment.';
 
 const timeoutError = (name, ms) => {
@@ -130,6 +139,26 @@ const isCoolingDown = (name) => Date.now() < (dailyQuotaExhaustedUntil.get(name)
 const markDailyQuotaExhausted = (name, err) => {
   dailyQuotaExhaustedUntil.set(name, err.retryAfterMs ? Date.now() + err.retryAfterMs : nextPacificMidnightMs());
 };
+
+// A model that just timed out or answered 5xx ("This model is currently
+// experiencing high demand") is usually still struggling a minute later.
+// For AI_OVERLOAD_COOLDOWN_MS after that, requests try it LAST instead of
+// first, so they go straight to a model that is answering. It isn't skipped:
+// if every model is struggling it still gets its turn.
+const OVERLOAD_COOLDOWN_MS = Number(process.env.AI_OVERLOAD_COOLDOWN_MS) || 120_000;
+const overloadedUntil = new Map(); // model name -> timestamp ms
+const isOverloaded = (name) => Date.now() < (overloadedUntil.get(name) || 0);
+const markOverloaded = (name) => overloadedUntil.set(name, Date.now() + OVERLOAD_COOLDOWN_MS);
+const isServerError = (status) => status >= 500 && status < 600;
+
+/** The chain with struggling models moved to the end, keeping the configured order otherwise. */
+const orderChain = (chain, label) => {
+  const busy = chain.filter((entry) => isOverloaded(entry.name));
+  if (!busy.length || busy.length === chain.length) return chain;
+  logger.info(`AI models tried last for now because they recently failed: ${busy.map((entry) => entry.name).join(', ')}`, { label });
+  return [...chain.filter((entry) => !isOverloaded(entry.name)), ...busy];
+};
+const hasLaterModel = (ordered, index) => ordered.slice(index + 1).some((entry) => !isCoolingDown(entry.name));
 
 /**
  * Reserves a rate-limit slot on chain[index] for a request. If that model is
@@ -232,10 +261,12 @@ const generateWithRetry = async (chain, prompt, { maxRetries = 1, label } = {}) 
   let lastErr;
   const startedAt = Date.now();
   const remainingMs = () => TOTAL_TIMEOUT_MS - (Date.now() - startedAt);
+  const ordered = orderChain(chain, label);
 
-  for (let modelIndex = 0; modelIndex < chain.length; modelIndex += 1) {
-    const { name, model } = chain[modelIndex];
-    const hasFallback = modelIndex < chain.length - 1;
+  for (let index = 0; index < ordered.length; index += 1) {
+    const { name, model } = ordered[index];
+    const modelIndex = chain.indexOf(ordered[index]); // configured position, for the admin page
+    const hasFallback = hasLaterModel(ordered, index);
     const fallbackNote = hasFallback ? ', falling back to the next configured model' : '';
 
     if (isCoolingDown(name)) {
@@ -248,12 +279,12 @@ const generateWithRetry = async (chain, prompt, { maxRetries = 1, label } = {}) 
 
     for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
       if (attempt === 0) {
-        if (!(await reserveSlot(chain, modelIndex))) {
+        if (!(await reserveSlot(ordered, index))) {
           brokeToNextModel = true;
           break;
         }
       } else {
-        await limiterFor(chain[modelIndex]).acquire();
+        await limiterFor(ordered[index]).acquire();
       }
 
       if (remainingMs() <= 0) {
@@ -265,7 +296,7 @@ const generateWithRetry = async (chain, prompt, { maxRetries = 1, label } = {}) 
       try {
         const response = await withTimeout(
           model.generateContent(prompt).then((result) => result.response),
-          Math.min(ATTEMPT_TIMEOUT_MS, remainingMs()),
+          attemptLimitMs(remainingMs(), hasFallback),
           name,
         );
 
@@ -290,6 +321,7 @@ const generateWithRetry = async (chain, prompt, { maxRetries = 1, label } = {}) 
           });
         }
 
+        overloadedUntil.delete(name);
         logAttempt('info', { name, label, ms: Date.now() - attemptStart, outcome: 'ok', attempt, position: modelIndex });
         return text;
       } catch (err) {
@@ -299,9 +331,21 @@ const generateWithRetry = async (chain, prompt, { maxRetries = 1, label } = {}) 
         logAttempt('warn', { name, label, ms: Date.now() - attemptStart, outcome: err.isTimeout ? 'timeout' : 'error', attempt, status, message: err.message, position: modelIndex });
 
         if (err.isTimeout) {
+          markOverloaded(name);
           logger.error(`AI call to "${name}" timed out${fallbackNote}`, { message: err.message });
           brokeToNextModel = true;
           break;
+        }
+
+        // Overloaded ("high demand") or erroring: retrying the same model right
+        // away rarely helps, so use the next one while there is one.
+        if (isServerError(status)) {
+          markOverloaded(name);
+          if (hasFallback) {
+            logger.error(`Gemini call to "${name}" failed with ${status}${fallbackNote}`, { message: err.message, status });
+            brokeToNextModel = true;
+            break;
+          }
         }
 
         if (isRateLimit && isDailyQuotaError(err)) {
@@ -378,9 +422,12 @@ const streamWithFallback = async (chain, prompt, onChunk, { label = 'stream' } =
   let lastErr;
   const startedAt = Date.now();
   const remainingMs = () => TOTAL_TIMEOUT_MS - (Date.now() - startedAt);
+  const ordered = orderChain(chain, label);
 
-  for (let modelIndex = 0; modelIndex < chain.length; modelIndex += 1) {
-    const { name, model } = chain[modelIndex];
+  for (let index = 0; index < ordered.length; index += 1) {
+    const { name, model } = ordered[index];
+    const modelIndex = chain.indexOf(ordered[index]);
+    const hasFallback = hasLaterModel(ordered, index);
     if (isCoolingDown(name)) {
       lastErr = new ApiError(429, DAILY_QUOTA_MESSAGE);
       continue;
@@ -391,9 +438,9 @@ const streamWithFallback = async (chain, prompt, onChunk, { label = 'stream' } =
 
     for (let attempt = 0; attempt < 2; attempt += 1) {
       if (attempt === 0) {
-        if (!(await reserveSlot(chain, modelIndex))) break; // a later model has room
+        if (!(await reserveSlot(ordered, index))) break; // a later model has room
       } else {
-        await limiterFor(chain[modelIndex]).acquire();
+        await limiterFor(ordered[index]).acquire();
       }
 
       if (remainingMs() <= 0) {
@@ -404,7 +451,7 @@ const streamWithFallback = async (chain, prompt, onChunk, { label = 'stream' } =
       // The time limit covers the wait for the FIRST chunk only: once text is
       // flowing the model is clearly alive, and a long answer is legitimate.
       const attemptStart = Date.now();
-      const firstChunkDeadline = Math.min(ATTEMPT_TIMEOUT_MS, remainingMs());
+      const firstChunkDeadline = attemptLimitMs(remainingMs(), hasFallback);
       try {
         const result = await withTimeout(model.generateContentStream(prompt), firstChunkDeadline, name);
         const iterator = result.stream[Symbol.asyncIterator]();
@@ -422,6 +469,7 @@ const streamWithFallback = async (chain, prompt, onChunk, { label = 'stream' } =
           full += piece;
           onChunk(piece);
         }
+        overloadedUntil.delete(name);
         recordModelCall({ model: name, label, outcome: 'ok', position: modelIndex, durationMs: Date.now() - attemptStart });
         logger.info(`AI call ok: ${label} on "${name}" in ${Date.now() - attemptStart}ms (first chunk ${firstChunkMs ?? '-'}ms)`, {
           aiCall: true, model: name, label, durationMs: Date.now() - attemptStart, firstChunkMs, outcome: 'ok', attempt: attempt + 1,
@@ -433,8 +481,16 @@ const streamWithFallback = async (chain, prompt, onChunk, { label = 'stream' } =
         const status = extractStatus(err);
         logAttempt('warn', { name, label, ms: Date.now() - attemptStart, outcome: err.isTimeout ? 'timeout' : 'error', attempt, status, message: err.message, position: modelIndex });
         if (err.isTimeout) {
+          markOverloaded(name);
           logger.error(`AI stream from "${name}" sent nothing before the time limit, trying the next model`, { message: err.message });
           break;
+        }
+        if (isServerError(status)) {
+          markOverloaded(name);
+          if (hasFallback) {
+            logger.error(`Gemini stream from "${name}" failed with ${status}, trying the next model`, { message: err.message, status });
+            break;
+          }
         }
 
         if (status === 429 && isDailyQuotaError(err)) {
@@ -469,8 +525,9 @@ const streamWithFallback = async (chain, prompt, onChunk, { label = 'stream' } =
 
 /**
  * The configured model chain as the admin page shows it: order, per-minute
- * limit and how much of it is in use right now, and whether the model is
- * resting after hitting its daily quota. In-memory, so it covers this server
+ * limit and how much of it is in use right now, whether the model is
+ * resting after hitting its daily quota, and whether it's being tried last
+ * after a recent timeout or 5xx. In-memory, so it covers this server
  * process since its last restart.
  */
 const modelStatus = () => {
@@ -480,6 +537,7 @@ const modelStatus = () => {
   ];
   return entries.map((entry, position) => {
     const until = dailyQuotaExhaustedUntil.get(entry.name);
+    const busyUntil = overloadedUntil.get(entry.name);
     return {
       name: entry.name,
       provider: entry.provider,
@@ -487,6 +545,7 @@ const modelStatus = () => {
       rpmLimit: entry.rpm,
       usedThisMinute: limiters.has(entry.name) ? limiters.get(entry.name).inUse() : 0,
       dailyQuotaExhaustedUntil: until && until > Date.now() ? new Date(until).toISOString() : null,
+      overloadedUntil: busyUntil && busyUntil > Date.now() ? new Date(busyUntil).toISOString() : null,
     };
   });
 };

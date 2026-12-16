@@ -124,3 +124,44 @@ describe('Groq daily limit', () => {
     expect(groq.model.generateContent).toHaveBeenCalledTimes(1); // cooled down on the second call
   });
 });
+
+describe('an overloaded model (503 high demand)', () => {
+  const overloaded = () => Object.assign(
+    new Error('[503 Service Unavailable] This model is currently experiencing high demand.'),
+    { status: 503 },
+  );
+
+  it('moves to the next model at once instead of retrying, then tries the busy one last', async () => {
+    const busy = { name: uniqueName('busy-503'), model: { generateContent: jest.fn().mockRejectedValue(overloaded()) } };
+    const backup = { name: uniqueName('backup-503'), model: geminiLike('backup answer') };
+
+    const started = Date.now();
+    expect(await generateWithRetry([busy, backup], 'p')).toBe('backup answer');
+    expect(Date.now() - started).toBeLessThan(500); // no 1s backoff on the busy model
+    expect(busy.model.generateContent).toHaveBeenCalledTimes(1);
+
+    expect(await generateWithRetry([busy, backup], 'p')).toBe('backup answer');
+    expect(busy.model.generateContent).toHaveBeenCalledTimes(1); // second request went to the backup first
+  });
+
+  it('still retries the last model once, since there is nothing to fall back to', async () => {
+    const only = {
+      name: uniqueName('only-503'),
+      model: { generateContent: jest.fn().mockRejectedValueOnce(overloaded()).mockResolvedValue({
+        response: { promptFeedback: undefined, candidates: [{ finishReason: 'STOP' }], text: () => 'second try' },
+      }) },
+    };
+    expect(await generateWithRetry([only], 'p')).toBe('second try');
+    expect(only.model.generateContent).toHaveBeenCalledTimes(2);
+  });
+
+  it('streams from the next model at once when the first is overloaded', async () => {
+    const busy = { name: uniqueName('busy-503-stream'), model: { generateContentStream: jest.fn().mockRejectedValue(overloaded()) } };
+    const backup = {
+      name: uniqueName('backup-503-stream'),
+      model: { generateContentStream: jest.fn().mockResolvedValue({ stream: (async function* s() { yield { text: () => 'ok' }; })() }) },
+    };
+    expect(await streamWithFallback([busy, backup], 'p', () => {})).toBe('ok');
+    expect(busy.model.generateContentStream).toHaveBeenCalledTimes(1);
+  });
+});
